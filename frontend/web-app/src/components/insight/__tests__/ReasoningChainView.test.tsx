@@ -5,7 +5,7 @@
  */
 
 import React from 'react'
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
@@ -145,21 +145,21 @@ describe('ReasoningChainView', () => {
     const user = userEvent.setup()
     const handleNodeAction = vi.fn()
 
-    render(
-      <ReasoningChainView
-        chain={mockChain}
-        defaultExpanded
-        onNodeAction={handleNodeAction}
-      />
-    )
+    render(<ReasoningChainView chain={mockChain} defaultExpanded onNodeAction={handleNodeAction} />)
 
     // Expand node-2 (pending node) - get first occurrence
     const node2Titles = screen.getAllByText('市场状态分析')
     await user.click(node2Titles[0])
 
-    // Click confirm button - there might be multiple, get all
-    const confirmButtons = screen.getAllByRole('button', { name: /确认/ })
-    await user.click(confirmButtons[0])
+    // Wait for the collapsible content to be visible and find confirm button by text
+    await waitFor(() => {
+      expect(screen.getByText('确认')).toBeInTheDocument()
+    })
+
+    // Click confirm button - find by text content
+    const confirmButton = screen.getByText('确认').closest('button')
+    expect(confirmButton).toBeTruthy()
+    await user.click(confirmButton!)
 
     expect(handleNodeAction).toHaveBeenCalledWith('node-2', 'confirm', undefined)
   })
@@ -169,11 +169,7 @@ describe('ReasoningChainView', () => {
     const handleBranchSelect = vi.fn()
 
     render(
-      <ReasoningChainView
-        chain={mockChain}
-        defaultExpanded
-        onBranchSelect={handleBranchSelect}
-      />
+      <ReasoningChainView chain={mockChain} defaultExpanded onBranchSelect={handleBranchSelect} />
     )
 
     // Expand node-3 (has branches) - get first occurrence
@@ -188,13 +184,7 @@ describe('ReasoningChainView', () => {
   })
 
   it('renders only highlighted nodes in highlight_only mode', () => {
-    render(
-      <ReasoningChainView
-        chain={mockChain}
-        displayMode="highlight_only"
-        defaultExpanded
-      />
-    )
+    render(<ReasoningChainView chain={mockChain} displayMode="highlight_only" defaultExpanded />)
 
     // Only node-1 and node-3 are highlighted
     expect(screen.getAllByText('理解用户意图').length).toBeGreaterThan(0)
@@ -288,20 +278,23 @@ describe('ReasoningNodeView', () => {
     const title = screen.getAllByText('决策：选择RSI策略')[0]
     await user.click(title)
 
-    // Check action buttons exist
-    const buttons = screen.getAllByRole('button')
-    const buttonTexts = buttons.map((b) => b.textContent)
-    expect(buttonTexts.some((t) => t?.includes('确认'))).toBe(true)
-    expect(buttonTexts.some((t) => t?.includes('质疑'))).toBe(true)
-    expect(buttonTexts.some((t) => t?.includes('修改'))).toBe(true)
-    expect(buttonTexts.some((t) => t?.includes('跳过'))).toBe(true)
+    // Wait for confirm button to be visible after expansion
+    await waitFor(() => {
+      expect(screen.getByText('确认')).toBeInTheDocument()
+    })
 
-    // Click confirm - find button with "确认" text
-    const confirmButton = buttons.find((b) => b.textContent?.includes('确认'))
-    if (confirmButton) {
-      await user.click(confirmButton)
-      expect(handleAction).toHaveBeenCalledWith('confirm')
-    }
+    // Check action buttons exist - get fresh references
+    expect(screen.getByText('确认')).toBeInTheDocument()
+    expect(screen.getByText('质疑')).toBeInTheDocument()
+    expect(screen.getByText('修改')).toBeInTheDocument()
+    expect(screen.getByText('跳过')).toBeInTheDocument()
+
+    // Click confirm button - find by text and get closest button element
+    const confirmButton = screen.getByText('确认').closest('button')
+    expect(confirmButton).toBeTruthy()
+    await user.click(confirmButton!)
+
+    expect(handleAction).toHaveBeenCalledWith('confirm')
   })
 
   it('highlights active node', () => {

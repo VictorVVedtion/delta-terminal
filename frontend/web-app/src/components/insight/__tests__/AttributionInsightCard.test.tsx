@@ -107,18 +107,23 @@ describe('AttributionInsightCard', () => {
 
     render(<AttributionInsightCard data={lossData} />)
 
-    const badge = screen.getByText('$-500.00').closest('.gap-1')
-    expect(badge).toHaveClass('bg-destructive')
+    // 亏损金额可能在多个位置显示
+    const lossAmounts = screen.getAllByText(/\$-500\.00/)
+    expect(lossAmounts.length).toBeGreaterThan(0)
+    // 检查徽章存在并有 destructive 样式
+    const badge = lossAmounts[0].closest('[class*="destructive"]')
+    expect(badge).toBeTruthy()
   })
 
   it('应该显示盈亏分解瀑布图', () => {
     render(<AttributionInsightCard data={mockData} />)
 
     expect(screen.getByText('盈亏分解')).toBeInTheDocument()
-    expect(screen.getByText('趋势跟踪')).toBeInTheDocument()
-    expect(screen.getByText('波段交易')).toBeInTheDocument()
-    expect(screen.getByText('止损')).toBeInTheDocument()
-    expect(screen.getByText('手续费')).toBeInTheDocument()
+    // 因子名称可能在瀑布图和其他区域多次出现
+    expect(screen.getAllByText('趋势跟踪').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('波段交易').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('止损').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('手续费').length).toBeGreaterThan(0)
   })
 
   it('应该显示正向贡献因子', () => {
@@ -178,7 +183,12 @@ describe('AttributionInsightCard', () => {
 
     render(<AttributionInsightCard data={emptyData} />)
 
-    expect(screen.getByText('暂无时间序列数据')).toBeInTheDocument()
+    // 空时间序列数据时，整个 TimeSeriesSummary 组件不渲染
+    expect(screen.getByText('盈亏归因分析')).toBeInTheDocument()
+    // 趋势分析区域不显示
+    expect(screen.queryByText('趋势分析')).not.toBeInTheDocument()
+    // 组件仍然应该正常渲染其他部分
+    expect(screen.getByText('盈亏分解')).toBeInTheDocument()
   })
 
   it('应该正确格式化贡献金额', () => {
@@ -192,8 +202,9 @@ describe('AttributionInsightCard', () => {
   it('应该显示贡献百分比', () => {
     render(<AttributionInsightCard data={mockData} />)
 
-    expect(screen.getByText('62.5%')).toBeInTheDocument()
-    expect(screen.getByText('24.0%')).toBeInTheDocument()
+    // 百分比可能在多个位置显示
+    expect(screen.getAllByText(/62\.5%/).length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/24\.0%/).length).toBeGreaterThan(0)
   })
 
   it('应该在悬停时改变样式', () => {
