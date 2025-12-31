@@ -1,6 +1,7 @@
 import { FastifyInstance } from 'fastify';
 import { TemplateService } from '../services/template.service.js';
 import { z } from 'zod';
+import type { AuthenticatedRequest, CreateTemplateRequest, ListTemplatesQuery } from '../types/strategy.js';
 
 const createTemplateSchema = z.object({
   name: z.string().min(1).max(100),
@@ -8,21 +9,32 @@ const createTemplateSchema = z.object({
   category: z.string(),
   type: z.enum(['SPOT', 'FUTURES', 'GRID', 'DCA', 'ARBITRAGE', 'CUSTOM']),
   riskLevel: z.enum(['LOW', 'MEDIUM', 'HIGH', 'EXTREME']).optional(),
-  config: z.record(z.any()),
+  config: z.record(z.unknown()),
   tags: z.array(z.string()).optional(),
   isPublic: z.boolean().optional(),
 });
 
+const listTemplatesQuerySchema = z.object({
+  page: z.coerce.number().optional(),
+  pageSize: z.coerce.number().optional(),
+  category: z.string().optional(),
+  type: z.enum(['SPOT', 'FUTURES', 'GRID', 'DCA', 'ARBITRAGE', 'CUSTOM']).optional(),
+  isOfficial: z.coerce.boolean().optional(),
+  tags: z.array(z.string()).optional(),
+  sortBy: z.enum(['createdAt', 'usageCount', 'rating']).optional(),
+  sortOrder: z.enum(['asc', 'desc']).optional(),
+});
+
 export async function templateRoutes(fastify: FastifyInstance, service: TemplateService) {
   fastify.post('/templates', async (request, _reply) => {
-    const userId = (request as any).user.id;
-    const data = createTemplateSchema.parse(request.body);
-    const template = await service.createTemplate(userId, data as any);
+    const { user } = request as AuthenticatedRequest;
+    const data = createTemplateSchema.parse(request.body) as CreateTemplateRequest;
+    const template = await service.createTemplate(user.id, data);
     return { success: true, data: template };
   });
 
   fastify.get('/templates', async (request, _reply) => {
-    const query = request.query as any;
+    const query = listTemplatesQuerySchema.parse(request.query) as ListTemplatesQuery;
     const result = await service.listTemplates(query);
     return { success: true, ...result };
   });

@@ -1,6 +1,7 @@
 import { FastifyInstance } from 'fastify';
 import { StrategyService } from '../services/strategy.service.js';
 import { z } from 'zod';
+import type { AuthenticatedRequest, CreateStrategyRequest, ListStrategiesQuery, UpdateStrategyRequest } from '../types/strategy.js';
 
 const createStrategySchema = z.object({
   name: z.string().min(1).max(100),
@@ -10,23 +11,34 @@ const createStrategySchema = z.object({
   symbol: z.string(),
   initialCapital: z.number().positive(),
   riskLevel: z.enum(['LOW', 'MEDIUM', 'HIGH', 'EXTREME']).optional(),
-  config: z.record(z.any()),
+  config: z.record(z.unknown()),
   templateId: z.string().uuid().optional(),
   autoStart: z.boolean().optional(),
 });
 
+const listStrategiesQuerySchema = z.object({
+  page: z.coerce.number().optional(),
+  pageSize: z.coerce.number().optional(),
+  status: z.enum(['DRAFT', 'ACTIVE', 'PAUSED', 'STOPPED', 'ARCHIVED', 'ERROR']).optional(),
+  type: z.enum(['SPOT', 'FUTURES', 'GRID', 'DCA', 'ARBITRAGE', 'CUSTOM']).optional(),
+  exchange: z.string().optional(),
+  symbol: z.string().optional(),
+  sortBy: z.enum(['createdAt', 'updatedAt', 'profitRate', 'totalTrades']).optional(),
+  sortOrder: z.enum(['asc', 'desc']).optional(),
+});
+
 export async function strategyRoutes(fastify: FastifyInstance, service: StrategyService) {
   fastify.post('/strategies', async (request, _reply) => {
-    const userId = (request as any).user.id;
-    const data = createStrategySchema.parse(request.body);
-    const strategy = await service.createStrategy(userId, data as any);
+    const { user } = request as AuthenticatedRequest;
+    const data = createStrategySchema.parse(request.body) as CreateStrategyRequest;
+    const strategy = await service.createStrategy(user.id, data);
     return { success: true, data: strategy };
   });
 
   fastify.get('/strategies', async (request, _reply) => {
-    const userId = (request as any).user.id;
-    const query = request.query as any;
-    const result = await service.getUserStrategies(userId, query);
+    const { user } = request as AuthenticatedRequest;
+    const query = listStrategiesQuerySchema.parse(request.query) as ListStrategiesQuery;
+    const result = await service.getUserStrategies(user.id, query);
     return { success: true, ...result };
   });
 
@@ -41,7 +53,8 @@ export async function strategyRoutes(fastify: FastifyInstance, service: Strategy
 
   fastify.put('/strategies/:id', async (request, _reply) => {
     const { id } = request.params as { id: string };
-    const strategy = await service.updateStrategy(id, request.body as any);
+    const data = request.body as UpdateStrategyRequest;
+    const strategy = await service.updateStrategy(id, data);
     return { success: true, data: strategy };
   });
 

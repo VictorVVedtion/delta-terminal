@@ -1923,9 +1923,9 @@ ${passed ? '✅ 策略通过回测验证，可以进行 Paper 部署。' : '⚠�
                 onClick={() => {
                   setInput(prompt)
                 }}
-                className="text-xs hover:border-primary/50 hover:bg-primary/10 hover:text-primary"
+                className="text-xs hover:border-primary/50 hover:bg-primary/10 hover:text-primary max-w-full truncate"
               >
-                {prompt}
+                <span className="truncate">{prompt}</span>
               </Button>
             ))}
           </div>

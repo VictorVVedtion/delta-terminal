@@ -1,7 +1,7 @@
 'use client'
 
-import { AnimatePresence,motion } from 'framer-motion'
-import React, { useCallback } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
+import React, { useCallback, useEffect, useState } from 'react'
 
 import { CanvasPanel } from '@/components/canvas/CanvasPanel'
 import { FunctionalSidebar } from '@/components/sidebar'
@@ -43,6 +43,20 @@ interface A2UILayoutProps {
 }
 
 export function A2UILayout({ children, showSidebar = true }: A2UILayoutProps) {
+  // 检测是否为移动端视口 (md breakpoint = 768px)
+  const [isMobile, setIsMobile] = useState(false)
+
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 768)
+    }
+    // 初始检测
+    checkMobile()
+    // 监听窗口大小变化
+    window.addEventListener('resize', checkMobile)
+    return () => window.removeEventListener('resize', checkMobile)
+  }, [])
+
   // 使用全局 store 管理 Canvas 状态
   const {
     activeInsight,
@@ -198,8 +212,10 @@ export function A2UILayout({ children, showSidebar = true }: A2UILayoutProps) {
             'pb-[100px] md:pb-0', // 移动端底部导航空间
           )}
           animate={{
-            marginLeft: showSidebar ? 260 : 0,
-            marginRight: canvasOpen ? 480 : 0
+            // 移动端不应用 sidebar margin，避免内容被推出屏幕
+            marginLeft: !isMobile && showSidebar ? 260 : 0,
+            // Canvas 在移动端全屏覆盖，不需要 margin
+            marginRight: !isMobile && canvasOpen ? 480 : 0
           }}
           transition={{ type: 'spring', stiffness: 300, damping: 30 }}
         >

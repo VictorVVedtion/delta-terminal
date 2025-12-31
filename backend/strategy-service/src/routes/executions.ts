@@ -1,6 +1,7 @@
 import { FastifyInstance } from 'fastify';
 import { ExecutionService } from '../services/execution.service.js';
 import { z } from 'zod';
+import type { ListExecutionsQuery } from '../types/strategy.js';
 
 const executeStrategySchema = z.object({
   strategyId: z.string().uuid(),
@@ -9,7 +10,18 @@ const executeStrategySchema = z.object({
   type: z.enum(['MARKET', 'LIMIT']),
   amount: z.number().positive(),
   price: z.number().positive().optional(),
-  signalData: z.record(z.any()).optional(),
+  signalData: z.record(z.unknown()).optional(),
+});
+
+const listExecutionsQuerySchema = z.object({
+  page: z.coerce.number().optional(),
+  pageSize: z.coerce.number().optional(),
+  strategyId: z.string().uuid().optional(),
+  status: z.enum(['PENDING', 'RUNNING', 'SUCCESS', 'FAILED', 'CANCELLED']).optional(),
+  exchange: z.string().optional(),
+  symbol: z.string().optional(),
+  startDate: z.string().optional(),
+  endDate: z.string().optional(),
 });
 
 export async function executionRoutes(fastify: FastifyInstance, service: ExecutionService) {
@@ -20,7 +32,7 @@ export async function executionRoutes(fastify: FastifyInstance, service: Executi
   });
 
   fastify.get('/executions', async (request, _reply) => {
-    const query = request.query as any;
+    const query = listExecutionsQuerySchema.parse(request.query) as ListExecutionsQuery;
     const result = await service.listExecutions(query);
     return { success: true, ...result };
   });

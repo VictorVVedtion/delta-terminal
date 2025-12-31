@@ -167,18 +167,18 @@ function StrategiesContent() {
 
   return (
     <A2UILayout>
-      <div className="flex-1 overflow-auto p-6">
-        <div className="max-w-6xl mx-auto space-y-6">
+      <div className="flex-1 overflow-auto p-4 sm:p-6">
+        <div className="max-w-6xl mx-auto space-y-4 sm:space-y-6">
           {/* 页面标题 */}
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-2xl font-bold">策略管理</h1>
-              <p className="text-muted-foreground">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div className="min-w-0">
+              <h1 className="text-xl sm:text-2xl font-bold truncate">策略管理</h1>
+              <p className="text-sm text-muted-foreground line-clamp-2">
                 管理您的交易策略，查看运行状态和历史表现
               </p>
             </div>
-            <Link href="/chat">
-              <Button className="gap-2">
+            <Link href="/chat" className="shrink-0">
+              <Button className="gap-2 w-full sm:w-auto">
                 <Bot className="h-4 w-4" />
                 AI 创建策略
               </Button>
@@ -231,7 +231,7 @@ function StrategiesContent() {
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
                     <div className="p-4 rounded-lg bg-muted/50 space-y-2">
                       <TermTooltip term="grid" showIcon>
                         <span className="font-medium">网格策略</span>
@@ -288,7 +288,7 @@ function StrategiesContent() {
                     </CardContent>
                   </Card>
                 ) : (
-                  <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                  <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
                     {agents.map((agent) => {
                       const isRunning = agent.status === 'live' || agent.status === 'paper'
                       const healthScore = scores[agent.id]

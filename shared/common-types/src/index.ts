@@ -9,6 +9,7 @@ export * from './strategy.types';
 export * from './order.types';
 export * from './market.types';
 export * from './common.types';
+export * from './api';
 
 // A2UI System Types
 export * from './insight.types';

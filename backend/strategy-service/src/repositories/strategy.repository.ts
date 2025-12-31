@@ -1,6 +1,6 @@
 // 策略数据仓库层
 
-import { PrismaClient, Strategy, StrategyStatus } from '@prisma/client';
+import { PrismaClient, Prisma, Strategy, StrategyStatus } from '@prisma/client';
 // StrategyType imported from Prisma but used via types/strategy.ts
 import type { CreateStrategyRequest, UpdateStrategyRequest, ListStrategiesQuery } from '../types/strategy.js';
 
@@ -19,10 +19,10 @@ export class StrategyRepository {
         riskLevel: data.riskLevel,
         initialCapital: data.initialCapital,
         currentCapital: data.initialCapital,
-        config: data.config as any,
-        indicators: data.indicators as any,
-        conditions: data.conditions as any,
-        actions: data.actions as any,
+        config: data.config as unknown as Prisma.InputJsonValue,
+        indicators: data.indicators as unknown as Prisma.InputJsonValue,
+        conditions: data.conditions as unknown as Prisma.InputJsonValue,
+        actions: data.actions as unknown as Prisma.InputJsonValue,
         templateId: data.templateId,
         autoStart: data.autoStart,
         maxOrders: data.maxOrders,
@@ -60,7 +60,7 @@ export class StrategyRepository {
       sortOrder = 'desc',
     } = query;
 
-    const where: any = { userId };
+    const where: Prisma.StrategyWhereInput = { userId };
     if (status) where.status = status;
     if (type) where.type = type;
     if (exchange) where.exchange = exchange;
@@ -85,10 +85,10 @@ export class StrategyRepository {
       data: {
         name: data.name,
         description: data.description,
-        config: data.config as any,
-        indicators: data.indicators as any,
-        conditions: data.conditions as any,
-        actions: data.actions as any,
+        config: data.config as unknown as Prisma.InputJsonValue,
+        indicators: data.indicators as unknown as Prisma.InputJsonValue,
+        conditions: data.conditions as unknown as Prisma.InputJsonValue,
+        actions: data.actions as unknown as Prisma.InputJsonValue,
       },
     });
   }

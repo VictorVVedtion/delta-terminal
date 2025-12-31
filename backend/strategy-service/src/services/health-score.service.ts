@@ -9,7 +9,7 @@
  * - 市场适应性 (10%): 运行时长, 调整频率, 市场覆盖
  */
 
-import { PrismaClient, HealthLevel, TrendDirection, RiskLevel } from '@prisma/client'
+import { PrismaClient, Prisma, HealthLevel, TrendDirection, RiskLevel } from '@prisma/client'
 import type { Decimal } from '@prisma/client/runtime/library'
 
 const prisma = new PrismaClient()
@@ -483,7 +483,7 @@ export async function saveHealthScore(strategyId: string, result: HealthScoreRes
       stability: dimensions.stability.score,
       executionQuality: dimensions.executionQuality.score,
       marketAdaptability: dimensions.marketAdaptability.score,
-      dimensionDetails: dimensions,
+      dimensionDetails: dimensions as unknown as Prisma.InputJsonValue,
       nextUpdateAt: new Date(Date.now() + 60 * 60 * 1000), // 1小时后更新
     },
     update: {
@@ -496,7 +496,7 @@ export async function saveHealthScore(strategyId: string, result: HealthScoreRes
       stability: dimensions.stability.score,
       executionQuality: dimensions.executionQuality.score,
       marketAdaptability: dimensions.marketAdaptability.score,
-      dimensionDetails: dimensions,
+      dimensionDetails: dimensions as unknown as Prisma.InputJsonValue,
       calculatedAt: new Date(),
       nextUpdateAt: new Date(Date.now() + 60 * 60 * 1000),
     },
@@ -538,7 +538,7 @@ export async function getHealthScore(strategyId: string) {
     level: existing.level,
     trend: existing.trend,
     trendValue: Number(existing.trendValue),
-    dimensions: existing.dimensionDetails as HealthScoreResult['dimensions'],
+    dimensions: existing.dimensionDetails as unknown as HealthScoreResult['dimensions'],
   }
 }
 

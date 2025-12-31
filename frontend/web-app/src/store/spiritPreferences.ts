@@ -7,3 +7,4 @@
  */
 
 export { useSpiritPreferences, useSpiritStore } from './spiritStore'
+

@@ -2,6 +2,7 @@ import Fastify, { FastifyRequest, FastifyReply } from 'fastify';
 import cors from '@fastify/cors';
 import helmet from '@fastify/helmet';
 import jwt from '@fastify/jwt';
+import type { FastifyJwtNamespace } from '@fastify/jwt';
 import rateLimit from '@fastify/rate-limit';
 import websocket from '@fastify/websocket';
 import { PrismaClient } from '@prisma/client';
@@ -19,10 +20,13 @@ import { perpetualRoutes } from './routes/perpetual.js';
 import { spiritRoutes } from './routes/spirit.js';
 import { healthScoreRoutes } from './routes/health-score.js';
 
-// 扩展 Fastify 类型以支持 authenticate 方法
+// 扩展 Fastify 类型以支持 JWT 和 authenticate 方法
 declare module 'fastify' {
-  interface FastifyInstance {
+  interface FastifyInstance extends FastifyJwtNamespace<{ namespace: 'jwt' }> {
     authenticate: (request: FastifyRequest, reply: FastifyReply) => Promise<void>;
+  }
+  interface FastifyRequest {
+    jwtVerify: () => Promise<void>;
   }
 }
 
@@ -53,7 +57,7 @@ export async function buildApp() {
   await fastify.register(websocket as any);
 
   // JWT 认证装饰器
-  fastify.decorate('authenticate', async function (request: any, reply: any) {
+  fastify.decorate('authenticate', async function (request: FastifyRequest, reply: FastifyReply) {
     try {
       await request.jwtVerify();
     } catch (err) {
@@ -84,7 +88,7 @@ export async function buildApp() {
   // 注册路由
   await fastify.register(
     async (instance) => {
-      instance.addHook('onRequest', fastify.authenticate as any);
+      instance.addHook('onRequest', fastify.authenticate);
       await strategyRoutes(instance, strategyService);
       await templateRoutes(instance, templateService);
       await executionRoutes(instance, executionService);
@@ -96,7 +100,7 @@ export async function buildApp() {
   // 健康评分路由 (需要认证)
   await fastify.register(
     async (instance) => {
-      instance.addHook('onRequest', fastify.authenticate as any);
+      instance.addHook('onRequest', fastify.authenticate);
       await healthScoreRoutes(instance);
     },
     { prefix: '/api/v1/health-scores' }

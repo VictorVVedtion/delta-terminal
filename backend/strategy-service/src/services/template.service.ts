@@ -1,4 +1,4 @@
-import { PrismaClient, StrategyTemplate } from '@prisma/client';
+import { PrismaClient, Prisma, StrategyTemplate } from '@prisma/client';
 import type { CreateTemplateRequest, ListTemplatesQuery } from '../types/strategy.js';
 
 export class TemplateService {
@@ -12,10 +12,10 @@ export class TemplateService {
         category: data.category,
         type: data.type,
         riskLevel: data.riskLevel,
-        config: data.config as any,
-        indicators: data.indicators as any,
-        conditions: data.conditions as any,
-        actions: data.actions as any,
+        config: data.config as unknown as Prisma.InputJsonValue,
+        indicators: data.indicators as unknown as Prisma.InputJsonValue,
+        conditions: data.conditions as unknown as Prisma.InputJsonValue,
+        actions: data.actions as unknown as Prisma.InputJsonValue,
         author: userId,
         isPublic: data.isPublic ?? true,
         tags: data.tags || [],
@@ -35,7 +35,7 @@ export class TemplateService {
   async listTemplates(query: ListTemplatesQuery) {
     const { page = 1, pageSize = 20, category, type, isOfficial, sortBy = 'createdAt', sortOrder = 'desc' } = query;
 
-    const where: any = { isPublic: true };
+    const where: Prisma.StrategyTemplateWhereInput = { isPublic: true };
     if (category) where.category = category;
     if (type) where.type = type;
     if (isOfficial !== undefined) where.isOfficial = isOfficial;

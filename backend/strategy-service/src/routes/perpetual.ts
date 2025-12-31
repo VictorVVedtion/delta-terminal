@@ -6,7 +6,9 @@
 
 import { FastifyInstance } from 'fastify';
 import { z } from 'zod';
-import { PerpetualService } from '../services/perpetual.service.js';
+import { PerpetualExchange } from '@prisma/client';
+import { PerpetualService, type CreatePositionInput, type UpdatePositionInput, type UpdateAccountInput } from '../services/perpetual.service.js';
+import type { AuthenticatedRequest } from '../types/strategy.js';
 
 // =============================================================================
 // Validation Schemas
@@ -95,8 +97,8 @@ export async function perpetualRoutes(fastify: FastifyInstance, service: Perpetu
    * GET /perpetual/accounts
    */
   fastify.get('/perpetual/accounts', async (request) => {
-    const userId = (request as any).user.id;
-    const accounts = await service.getUserAccounts(userId);
+    const { user } = request as AuthenticatedRequest;
+    const accounts = await service.getUserAccounts(user.id);
     return { success: true, data: accounts };
   });
 
@@ -105,16 +107,16 @@ export async function perpetualRoutes(fastify: FastifyInstance, service: Perpetu
    * GET /perpetual/accounts/:exchange
    */
   fastify.get('/perpetual/accounts/:exchange', async (request, reply) => {
-    const userId = (request as any).user.id;
+    const { user } = request as AuthenticatedRequest;
     const { exchange } = request.params as { exchange: string };
 
     // 验证交易所
-    const validExchanges = ['hyperliquid', 'binance', 'okx', 'bybit', 'bitget'];
-    if (!validExchanges.includes(exchange)) {
+    const validExchanges: PerpetualExchange[] = ['hyperliquid', 'binance', 'okx', 'bybit', 'bitget'];
+    if (!validExchanges.includes(exchange as PerpetualExchange)) {
       return reply.code(400).send({ success: false, error: 'Invalid exchange' });
     }
 
-    const account = await service.getAccountByExchange(userId, exchange as any);
+    const account = await service.getAccountByExchange(user.id, exchange as PerpetualExchange);
     if (!account) {
       return reply.code(404).send({ success: false, error: 'Account not found' });
     }
@@ -127,18 +129,19 @@ export async function perpetualRoutes(fastify: FastifyInstance, service: Perpetu
    * POST /perpetual/accounts
    */
   fastify.post('/perpetual/accounts', async (request, reply) => {
-    const userId = (request as any).user.id;
+    const { user } = request as AuthenticatedRequest;
     const data = createAccountSchema.parse(request.body);
+    const exchangeType = data.exchange as PerpetualExchange;
 
     // 检查是否已存在
-    const existing = await service.getAccountByExchange(userId, data.exchange as any);
+    const existing = await service.getAccountByExchange(user.id, exchangeType);
     if (existing) {
       return reply.code(409).send({ success: false, error: 'Account already exists for this exchange' });
     }
 
     const account = await service.createAccount({
-      userId,
-      exchange: data.exchange as any,
+      userId: user.id,
+      exchange: exchangeType,
       walletAddress: data.walletAddress,
     });
 
@@ -151,10 +154,10 @@ export async function perpetualRoutes(fastify: FastifyInstance, service: Perpetu
    */
   fastify.put('/perpetual/accounts/:id', async (request, reply) => {
     const { id } = request.params as { id: string };
-    const data = updateAccountSchema.parse(request.body);
+    const data = updateAccountSchema.parse(request.body) as UpdateAccountInput;
 
     try {
-      const account = await service.updateAccount(id, data as any);
+      const account = await service.updateAccount(id, data);
       return { success: true, data: account };
     } catch (error) {
       return reply.code(404).send({ success: false, error: 'Account not found' });
@@ -210,8 +213,8 @@ export async function perpetualRoutes(fastify: FastifyInstance, service: Perpetu
    * POST /perpetual/positions
    */
   fastify.post('/perpetual/positions', async (request) => {
-    const data = createPositionSchema.parse(request.body);
-    const position = await service.upsertPosition(data as any);
+    const data = createPositionSchema.parse(request.body) as CreatePositionInput;
+    const position = await service.upsertPosition(data);
     return { success: true, data: position };
   });
 
@@ -221,10 +224,10 @@ export async function perpetualRoutes(fastify: FastifyInstance, service: Perpetu
    */
   fastify.put('/perpetual/positions/:id', async (request, reply) => {
     const { id } = request.params as { id: string };
-    const data = updatePositionSchema.parse(request.body);
+    const data = updatePositionSchema.parse(request.body) as UpdatePositionInput;
 
     try {
-      const position = await service.updatePosition(id, data as any);
+      const position = await service.updatePosition(id, data);
       return { success: true, data: position };
     } catch (error) {
       return reply.code(404).send({ success: false, error: 'Position not found' });

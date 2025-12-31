@@ -1,4 +1,4 @@
-import { PrismaClient, StrategyExecution, ExecutionStatus } from '@prisma/client';
+import { PrismaClient, Prisma, StrategyExecution, ExecutionStatus } from '@prisma/client';
 import type { ExecuteStrategyRequest, ListExecutionsQuery } from '../types/strategy.js';
 
 export class ExecutionService {
@@ -17,7 +17,7 @@ export class ExecutionService {
         exchange: '',
         symbol: '',
         status: ExecutionStatus.PENDING,
-        signalData: data.signalData as any,
+        signalData: data.signalData as Prisma.InputJsonValue,
       },
     });
   }
@@ -43,7 +43,7 @@ export class ExecutionService {
       endDate,
     } = query;
 
-    const where: any = {};
+    const where: Prisma.StrategyExecutionWhereInput = {};
     if (strategyId) where.strategyId = strategyId;
     if (status) where.status = status;
     if (exchange) where.exchange = exchange;
@@ -83,7 +83,11 @@ export class ExecutionService {
     };
   }
 
-  async updateExecutionStatus(id: string, status: ExecutionStatus, data?: any) {
+  async updateExecutionStatus(
+    id: string,
+    status: ExecutionStatus,
+    data?: Partial<Omit<Prisma.StrategyExecutionUpdateInput, 'status' | 'completedAt'>>
+  ) {
     return this.prisma.strategyExecution.update({
       where: { id },
       data: {

@@ -1,6 +1,20 @@
 // 策略服务类型定义
 
+import type { FastifyRequest } from 'fastify';
+
 // Decimal type from Prisma is used via string conversion in responses
+
+// 认证用户信息
+export interface AuthUser {
+  id: string;
+  email: string;
+  role: string;
+}
+
+// 认证请求类型
+export interface AuthenticatedRequest extends FastifyRequest {
+  user: AuthUser;
+}
 
 // 策略状态
 export enum StrategyStatus {

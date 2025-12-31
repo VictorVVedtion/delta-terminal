@@ -119,7 +119,7 @@ function ExchangeSettingsSection() {
           </span>
           <div className="h-px flex-1 bg-border" />
         </div>
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid gap-4 grid-cols-1 sm:grid-cols-2">
           {CEX_EXCHANGES.map((exchange) => {
             const account = getAccountForExchange(exchange.id)
             return (
@@ -147,7 +147,7 @@ function ExchangeSettingsSection() {
           </span>
           <div className="h-px flex-1 bg-border" />
         </div>
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
           {PERP_DEX_EXCHANGES.map((exchange) => {
             const account = getAccountForExchange(exchange.id)
             return (
@@ -679,42 +679,42 @@ function SettingsContent() {
 
   return (
     <MainLayout>
-      <div className="container max-w-4xl py-6 space-y-6">
+      <div className="container max-w-4xl px-4 sm:px-6 py-4 sm:py-6 space-y-4 sm:space-y-6">
         {/* Header */}
         <div className="flex items-center gap-3">
-          <Settings className="h-8 w-8 text-primary" />
-          <div>
-            <h1 className="text-2xl font-bold">设置</h1>
-            <p className="text-muted-foreground">管理您的账户和应用偏好</p>
+          <Settings className="h-6 w-6 sm:h-8 sm:w-8 text-primary shrink-0" />
+          <div className="min-w-0">
+            <h1 className="text-xl sm:text-2xl font-bold">设置</h1>
+            <p className="text-sm text-muted-foreground truncate">管理您的账户和应用偏好</p>
           </div>
         </div>
 
         {/* Tabs */}
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-6">
-            <TabsTrigger value="exchanges" className="gap-1.5 text-xs px-2">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4 sm:space-y-6">
+          <TabsList className="grid w-full grid-cols-3 sm:grid-cols-6 h-auto gap-1">
+            <TabsTrigger value="exchanges" className="gap-1 sm:gap-1.5 text-xs px-1.5 sm:px-2 py-2">
               <Link2 className="h-4 w-4 shrink-0" />
-              <span>交易所</span>
+              <span className="hidden sm:inline">交易所</span>
             </TabsTrigger>
-            <TabsTrigger value="ai" className="gap-1.5 text-xs px-2">
+            <TabsTrigger value="ai" className="gap-1 sm:gap-1.5 text-xs px-1.5 sm:px-2 py-2">
               <Brain className="h-4 w-4 shrink-0" />
-              <span>AI</span>
+              <span className="hidden sm:inline">AI</span>
             </TabsTrigger>
-            <TabsTrigger value="notifications" className="gap-1.5 text-xs px-2">
+            <TabsTrigger value="notifications" className="gap-1 sm:gap-1.5 text-xs px-1.5 sm:px-2 py-2">
               <Bell className="h-4 w-4 shrink-0" />
-              <span>通知</span>
+              <span className="hidden sm:inline">通知</span>
             </TabsTrigger>
-            <TabsTrigger value="security" className="gap-1.5 text-xs px-2">
+            <TabsTrigger value="security" className="gap-1 sm:gap-1.5 text-xs px-1.5 sm:px-2 py-2">
               <Shield className="h-4 w-4 shrink-0" />
-              <span>安全</span>
+              <span className="hidden sm:inline">安全</span>
             </TabsTrigger>
-            <TabsTrigger value="profile" className="gap-1.5 text-xs px-2">
+            <TabsTrigger value="profile" className="gap-1 sm:gap-1.5 text-xs px-1.5 sm:px-2 py-2">
               <User className="h-4 w-4 shrink-0" />
-              <span>资料</span>
+              <span className="hidden sm:inline">资料</span>
             </TabsTrigger>
-            <TabsTrigger value="appearance" className="gap-1.5 text-xs px-2">
+            <TabsTrigger value="appearance" className="gap-1 sm:gap-1.5 text-xs px-1.5 sm:px-2 py-2">
               <Palette className="h-4 w-4 shrink-0" />
-              <span>外观</span>
+              <span className="hidden sm:inline">外观</span>
             </TabsTrigger>
           </TabsList>
 

@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import React from 'react'
+import { describe, it, expect, beforeEach, vi } from 'vitest'
 
 import { type BacktestSummary, DeployCanvas, type PaperPerformance } from '../DeployCanvas'
 
@@ -41,8 +42,8 @@ const defaultProps = {
   strategyName: 'Test Strategy',
   symbol: 'BTC/USDT',
   isOpen: true,
-  onDeploy: jest.fn().mockResolvedValue(undefined),
-  onCancel: jest.fn(),
+  onDeploy: vi.fn().mockResolvedValue(undefined),
+  onCancel: vi.fn(),
   isLoading: false,
 }
 
@@ -52,7 +53,7 @@ const defaultProps = {
 
 describe('DeployCanvas', () => {
   beforeEach(() => {
-    jest.clearAllMocks()
+    vi.clearAllMocks()
   })
 
   describe('Rendering', () => {
@@ -154,7 +155,7 @@ describe('DeployCanvas', () => {
 
   describe('Interactions', () => {
     it('triggers onCancel when ESC key is pressed', () => {
-      const onCancel = jest.fn()
+      const onCancel = vi.fn()
       render(
         <DeployCanvas
           {...defaultProps}
@@ -169,7 +170,7 @@ describe('DeployCanvas', () => {
     })
 
     it('triggers onCancel when backdrop is clicked', async () => {
-      const onCancel = jest.fn()
+      const onCancel = vi.fn()
       render(
         <DeployCanvas
           {...defaultProps}
@@ -188,7 +189,7 @@ describe('DeployCanvas', () => {
 
     it('triggers onCancel when close button is clicked', async () => {
       const user = userEvent.setup()
-      const onCancel = jest.fn()
+      const onCancel = vi.fn()
       render(
         <DeployCanvas
           {...defaultProps}
@@ -205,7 +206,7 @@ describe('DeployCanvas', () => {
 
     it('triggers onDeploy with correct config in Paper mode', async () => {
       const user = userEvent.setup()
-      const onDeploy = jest.fn().mockResolvedValue(undefined)
+      const onDeploy = vi.fn().mockResolvedValue(undefined)
       render(
         <DeployCanvas
           {...defaultProps}
@@ -228,7 +229,7 @@ describe('DeployCanvas', () => {
 
     it('triggers onCancel when cancel button is clicked', async () => {
       const user = userEvent.setup()
-      const onCancel = jest.fn()
+      const onCancel = vi.fn()
       render(
         <DeployCanvas
           {...defaultProps}
@@ -283,7 +284,7 @@ describe('DeployCanvas', () => {
 
     it('triggers onDeploy with confirmationToken in Live mode', async () => {
       const user = userEvent.setup()
-      const onDeploy = jest.fn().mockResolvedValue(undefined)
+      const onDeploy = vi.fn().mockResolvedValue(undefined)
       render(
         <DeployCanvas
           {...defaultProps}
