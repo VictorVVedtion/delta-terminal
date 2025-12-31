@@ -31,7 +31,7 @@
 
 **关键要点**:
 - ✨ 采用微服务架构，支持独立部署和扩展
-- ✨ 事件驱动设计，使用 RabbitMQ 异步处理
+- ✨ 事件驱动设计，使用 BullMQ 异步处理
 - ✨ 云原生部署，使用 Kubernetes 容器编排
 - ✨ 99.9% 可用性目标，<100ms API 响应
 
@@ -46,7 +46,7 @@
 - 后端技术栈 (Node.js Fastify, Python FastAPI)
 - AI 与机器学习 (LangChain, Claude API, Pinecone)
 - 数据存储 (PostgreSQL, Redis, TimescaleDB)
-- 基础设施 (Docker, Kubernetes, RabbitMQ)
+- 基础设施 (Docker, Kubernetes, BullMQ)
 - 监控与日志 (Prometheus, Grafana)
 
 **适用人群**: 全体开发人员

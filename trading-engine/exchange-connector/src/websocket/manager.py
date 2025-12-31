@@ -5,6 +5,7 @@ from .base import BaseWebSocket
 from .binance_ws import BinanceWebSocket
 from .okx_ws import OKXWebSocket
 from .bybit_ws import BybitWebSocket
+from .hyperliquid_ws import HyperliquidWebSocket
 
 logger = logging.getLogger(__name__)
 
@@ -92,6 +93,10 @@ class WebSocketManager:
             # Bybit 支持 category 参数: spot, linear, inverse, option
             category = kwargs.pop('category', 'spot')
             return BybitWebSocket(testnet=testnet, category=category, **kwargs)
+        elif exchange_id == 'hyperliquid':
+            # Hyperliquid 支持 wallet_address 参数用于账户订阅
+            wallet_address = kwargs.pop('wallet_address', None)
+            return HyperliquidWebSocket(testnet=testnet, wallet_address=wallet_address, **kwargs)
         else:
             raise ValueError(f"不支持的交易所 WebSocket: {exchange_id}")
 

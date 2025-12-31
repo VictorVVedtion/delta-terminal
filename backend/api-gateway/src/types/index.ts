@@ -18,6 +18,7 @@ export interface ServiceRouteConfig {
   strategy: ServiceConfig;
   trading: ServiceConfig;
   data: ServiceConfig;
+  spirit: ServiceConfig;
 }
 
 /**

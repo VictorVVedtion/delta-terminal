@@ -108,7 +108,7 @@ sequenceDiagram
     participant Web as Web 应用
     participant Gateway as API Gateway
     participant Strategy as 策略服务
-    participant MQ as RabbitMQ
+    participant MQ as BullMQ
     participant Signal as 信号分析器
     participant Executor as 订单执行器
     participant Risk as 风险管理器
@@ -210,7 +210,7 @@ sequenceDiagram
     participant Collector as 数据采集器
     participant Redis as Redis
     participant TSDB as TimescaleDB
-    participant MQ as RabbitMQ
+    participant MQ as BullMQ
     participant Signal as 信号分析器
 
     Binance->>Collector: 推送 Tick 数据
@@ -261,7 +261,187 @@ CREATE INDEX idx_symbol_time ON market_ticks (symbol, time DESC);
 
 ---
 
-### 4. 回测数据流程
+### 4. 永续合约账户与仓位数据流程
+
+永续合约交易的账户和仓位实时同步流程。
+
+```mermaid
+sequenceDiagram
+    participant Exchange as 交易所 (Hyperliquid)
+    participant Connector as Exchange Connector
+    participant Redis as Redis Pub/Sub
+    participant Backend as Strategy Service
+    participant WS as WebSocket Gateway
+    participant Frontend as Web 应用
+    participant User
+
+    Note over Exchange,User: 账户/仓位实时同步流程
+
+    Exchange->>Connector: WebSocket 推送账户状态
+    Connector->>Connector: 解析 clearinghouseState
+
+    par 并行处理
+        Connector->>Redis: 发布 perpetual.account.update
+        and
+        Connector->>Backend: 持久化账户快照 (每5分钟)
+    end
+
+    Redis->>WS: 订阅账户更新
+    WS->>Frontend: 推送账户数据
+    Frontend->>Frontend: 更新 perpetualAccountStore
+    Frontend-->>User: 实时显示账户权益
+
+    Note over Exchange,User: 仓位更新流程
+
+    Exchange->>Connector: 仓位变更事件
+    Connector->>Connector: 计算未实现盈亏
+    Connector->>Connector: 计算爆仓价格
+
+    alt 接近强平
+        Connector->>Redis: 发布 liquidation.warning
+        Redis->>WS: 推送强平预警
+        WS->>Frontend: 紧急通知
+        Frontend-->>User: 强平预警弹窗
+    end
+
+    Connector->>Redis: 发布 perpetual.position.update
+    Redis->>WS: 订阅仓位更新
+    WS->>Frontend: 推送仓位数据
+    Frontend-->>User: 实时显示仓位
+```
+
+**永续合约数据结构**:
+
+```typescript
+// 永续合约账户 (基于 Hyperliquid clearinghouseState)
+interface PerpetualAccount {
+  id: string;
+  userId: string;
+  exchange: 'hyperliquid' | 'binance' | 'okx';
+
+  // 账户价值
+  totalEquity: number;        // 总权益 = 余额 + 未实现盈亏
+  availableBalance: number;   // 可用余额
+  withdrawable: number;       // 可提取金额
+
+  // 保证金信息
+  crossMarginSummary: {
+    accountValue: number;
+    totalMarginUsed: number;
+    totalNotionalPosition: number;
+  };
+
+  // 风险指标
+  marginRatio: number;        // 保证金率 (%)
+  riskLevel: 'safe' | 'warning' | 'danger' | 'liquidation';
+
+  // 盈亏汇总
+  totalUnrealizedPnl: number;
+  dailyRealizedPnl: number;
+
+  // 持仓列表
+  positions: PerpetualPosition[];
+
+  updatedAt: number;
+}
+
+// 永续合约持仓
+interface PerpetualPosition {
+  id: string;
+  coin: string;               // BTC, ETH
+  symbol: string;             // BTC-PERP
+
+  // 持仓信息
+  side: 'long' | 'short';
+  size: number;               // 持仓数量
+  notionalValue: number;      // 名义价值 (USD)
+
+  // 价格信息
+  entryPrice: number;         // 入场价
+  markPrice: number;          // 标记价
+  liquidationPrice: number;   // 爆仓价
+
+  // 杠杆与保证金
+  leverage: {
+    type: 'cross' | 'isolated';
+    value: number;
+  };
+  marginUsed: number;
+  initialMargin: number;
+  maintenanceMargin: number;
+
+  // 盈亏
+  unrealizedPnl: number;
+  unrealizedPnlPercent: number;
+  returnOnEquity: number;     // ROE
+
+  // 止盈止损
+  takeProfitPrice: number | null;
+  stopLossPrice: number | null;
+}
+
+// 爆仓价计算公式
+// Long: liquidationPrice = entryPrice × (1 - 1/leverage + maintenanceMarginRate)
+// Short: liquidationPrice = entryPrice × (1 + 1/leverage - maintenanceMarginRate)
+```
+
+**保证金计算服务**:
+
+```typescript
+// 保证金计算
+class MarginCalculationService {
+  // 计算初始保证金
+  calculateInitialMargin(size: number, markPrice: number, leverage: number): number {
+    return (size * markPrice) / leverage;
+  }
+
+  // 计算维持保证金 (Hyperliquid: 0.5 / maxLeverage)
+  calculateMaintenanceMargin(initialMargin: number, maxLeverage: number): number {
+    const maintenanceRate = 0.5 / maxLeverage;
+    return initialMargin * maintenanceRate;
+  }
+
+  // 计算爆仓价格 (Cross Margin)
+  calculateLiquidationPrice(
+    side: 'long' | 'short',
+    entryPrice: number,
+    leverage: number,
+    maintenanceRate: number
+  ): number {
+    if (side === 'long') {
+      return entryPrice * (1 - 1/leverage + maintenanceRate);
+    } else {
+      return entryPrice * (1 + 1/leverage - maintenanceRate);
+    }
+  }
+
+  // 计算未实现盈亏
+  calculateUnrealizedPnl(
+    side: 'long' | 'short',
+    entryPrice: number,
+    markPrice: number,
+    size: number
+  ): number {
+    if (side === 'long') {
+      return (markPrice - entryPrice) * size;
+    } else {
+      return (entryPrice - markPrice) * size;
+    }
+  }
+
+  // 计算风险等级
+  calculateRiskLevel(marginRatio: number): RiskLevel {
+    if (marginRatio >= 150) return 'safe';
+    if (marginRatio >= 120) return 'warning';
+    if (marginRatio >= 110) return 'danger';
+    return 'liquidation';
+  }
+}
+```
+
+---
+
+### 5. 回测数据流程
 
 用户上传策略代码，系统使用历史数据回测。
 
@@ -272,7 +452,7 @@ sequenceDiagram
     participant Gateway as API Gateway
     participant Backtest as 回测引擎
     participant TSDB as TimescaleDB
-    participant MQ as RabbitMQ
+    participant MQ as BullMQ
     participant Analytics as 分析服务
 
     User->>Web: 提交回测任务
@@ -477,6 +657,55 @@ interface AccountUpdateEvent {
     timestamp: number;
   };
 }
+
+// 5. 永续合约账户更新推送
+interface PerpetualAccountUpdateEvent {
+  channel: 'perpetual.account.update';
+  data: {
+    accountId: string;
+    totalEquity: number;
+    availableBalance: number;
+    marginRatio: number;
+    riskLevel: 'safe' | 'warning' | 'danger' | 'liquidation';
+    totalUnrealizedPnl: number;
+    timestamp: number;
+  };
+}
+
+// 6. 永续合约仓位更新推送
+interface PerpetualPositionUpdateEvent {
+  channel: 'perpetual.position.update';
+  data: {
+    accountId: string;
+    position: {
+      id: string;
+      coin: string;
+      side: 'long' | 'short';
+      size: number;
+      entryPrice: number;
+      markPrice: number;
+      liquidationPrice: number | null;
+      unrealizedPnl: number;
+      leverage: number;
+    };
+    updateType: 'open' | 'update' | 'close' | 'liquidate';
+    timestamp: number;
+  };
+}
+
+// 7. 强平预警推送
+interface LiquidationWarningEvent {
+  channel: 'perpetual.liquidation.warning';
+  data: {
+    accountId: string;
+    positionId: string;
+    coin: string;
+    marginRatio: number;
+    distanceToLiquidation: number;
+    severity: 'warning' | 'danger' | 'critical';
+    timestamp: number;
+  };
+}
 ```
 
 ### 客户端订阅示例
@@ -573,10 +802,14 @@ erDiagram
     USER ||--o{ STRATEGY : creates
     USER ||--o{ API_KEY : owns
     USER ||--o{ ORDER : places
+    USER ||--o{ PERPETUAL_ACCOUNT : owns
     STRATEGY ||--o{ EXECUTION : generates
     STRATEGY ||--o{ BACKTEST : has
+    STRATEGY ||--o{ PERPETUAL_POSITION : manages
     EXECUTION ||--o{ ORDER : creates
     ORDER }o--|| EXCHANGE : executes_on
+    PERPETUAL_ACCOUNT ||--o{ PERPETUAL_POSITION : contains
+    PERPETUAL_POSITION }o--|| EXCHANGE : trades_on
 
     USER {
         string id PK
@@ -634,6 +867,36 @@ erDiagram
         date endDate
         json result
         datetime createdAt
+    }
+
+    PERPETUAL_ACCOUNT {
+        string id PK
+        string userId FK
+        string exchange
+        decimal totalEquity
+        decimal availableBalance
+        decimal marginRatio
+        string riskLevel
+        decimal totalUnrealizedPnl
+        datetime updatedAt
+    }
+
+    PERPETUAL_POSITION {
+        string id PK
+        string accountId FK
+        string strategyId FK
+        string coin
+        string symbol
+        string side
+        decimal size
+        decimal entryPrice
+        decimal markPrice
+        decimal liquidationPrice
+        int leverage
+        string marginMode
+        decimal unrealizedPnl
+        datetime openedAt
+        datetime updatedAt
     }
 ```
 
@@ -712,6 +975,63 @@ CREATE TABLE market_ticks (
 
 SELECT create_hypertable('market_ticks', 'time');
 CREATE INDEX idx_market_ticks_symbol ON market_ticks (symbol, time DESC);
+
+-- 永续合约账户表
+CREATE TABLE perpetual_accounts (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  exchange VARCHAR(50) NOT NULL,
+  wallet_address VARCHAR(100),
+  total_equity NUMERIC(20, 8) DEFAULT 0,
+  available_balance NUMERIC(20, 8) DEFAULT 0,
+  withdrawable NUMERIC(20, 8) DEFAULT 0,
+  margin_ratio NUMERIC(10, 4) DEFAULT 999,
+  risk_level VARCHAR(20) DEFAULT 'safe',
+  total_unrealized_pnl NUMERIC(20, 8) DEFAULT 0,
+  daily_realized_pnl NUMERIC(20, 8) DEFAULT 0,
+  total_realized_pnl NUMERIC(20, 8) DEFAULT 0,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW(),
+  CONSTRAINT check_risk_level CHECK (risk_level IN ('safe', 'warning', 'danger', 'liquidation')),
+  CONSTRAINT unique_user_exchange UNIQUE (user_id, exchange)
+);
+
+CREATE INDEX idx_perpetual_accounts_user_id ON perpetual_accounts(user_id);
+CREATE INDEX idx_perpetual_accounts_exchange ON perpetual_accounts(exchange);
+
+-- 永续合约持仓表
+CREATE TABLE perpetual_positions (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  account_id UUID NOT NULL REFERENCES perpetual_accounts(id) ON DELETE CASCADE,
+  strategy_id UUID REFERENCES strategies(id) ON DELETE SET NULL,
+  coin VARCHAR(20) NOT NULL,
+  symbol VARCHAR(50) NOT NULL,
+  side VARCHAR(10) NOT NULL,
+  size NUMERIC(20, 8) NOT NULL,
+  notional_value NUMERIC(20, 8) NOT NULL,
+  entry_price NUMERIC(20, 8) NOT NULL,
+  mark_price NUMERIC(20, 8) NOT NULL,
+  liquidation_price NUMERIC(20, 8),
+  leverage INTEGER NOT NULL DEFAULT 1,
+  margin_mode VARCHAR(10) NOT NULL DEFAULT 'cross',
+  margin_used NUMERIC(20, 8) DEFAULT 0,
+  initial_margin NUMERIC(20, 8) DEFAULT 0,
+  maintenance_margin NUMERIC(20, 8) DEFAULT 0,
+  unrealized_pnl NUMERIC(20, 8) DEFAULT 0,
+  unrealized_pnl_percent NUMERIC(10, 4) DEFAULT 0,
+  return_on_equity NUMERIC(10, 4) DEFAULT 0,
+  take_profit_price NUMERIC(20, 8),
+  stop_loss_price NUMERIC(20, 8),
+  opened_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW(),
+  CONSTRAINT check_side CHECK (side IN ('long', 'short')),
+  CONSTRAINT check_margin_mode CHECK (margin_mode IN ('cross', 'isolated'))
+);
+
+CREATE INDEX idx_perpetual_positions_account_id ON perpetual_positions(account_id);
+CREATE INDEX idx_perpetual_positions_strategy_id ON perpetual_positions(strategy_id);
+CREATE INDEX idx_perpetual_positions_coin ON perpetual_positions(coin);
+CREATE INDEX idx_perpetual_positions_symbol ON perpetual_positions(symbol);
 ```
 
 ---

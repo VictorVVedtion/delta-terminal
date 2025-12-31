@@ -1,8 +1,9 @@
 import { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
 import httpProxy from 'http-proxy';
-import type { ServerResponse } from 'http';
+import type { ServerResponse, IncomingMessage } from 'http';
 import { config } from '../config/index.js';
 import { authenticateJWT } from '../middleware/auth.js';
+import type { AuthenticatedRequest, JWTPayload } from '../types/index.js';
 
 /**
  * 创建 HTTP 代理实例
@@ -32,13 +33,36 @@ proxy.on('error', (err, req, res) => {
 });
 
 /**
+ * 注入用户上下文到请求头
+ * 将认证后的用户信息传递给下游服务
+ */
+function injectUserContext(req: IncomingMessage, user?: JWTPayload): void {
+  if (user) {
+    req.headers['x-user-id'] = user.userId;
+    req.headers['x-user-email'] = user.email;
+    req.headers['x-user-role'] = user.role;
+  }
+  // 移除敏感的 Authorization 头部（可选，根据安全需求）
+  // delete req.headers['authorization'];
+}
+
+/**
+ * 代理配置选项
+ */
+interface ProxyRequestOptions {
+  /** 是否注入用户上下文 */
+  injectUser?: boolean;
+}
+
+/**
  * 通用代理处理函数
  */
 async function proxyRequest(
   request: FastifyRequest,
   reply: FastifyReply,
   target: string,
-  pathPrefix: string
+  pathPrefix: string,
+  options: ProxyRequestOptions = {}
 ) {
   try {
     // 移除路径前缀
@@ -51,6 +75,15 @@ async function proxyRequest(
       from: request.url,
       to: proxyTarget,
     }, '代理请求');
+
+    // 注入用户上下文
+    if (options.injectUser) {
+      const authRequest = request as AuthenticatedRequest;
+      if (authRequest.user) {
+        injectUserContext(request.raw, authRequest.user);
+        request.log.debug({ userId: authRequest.user.userId }, '已注入用户上下文');
+      }
+    }
 
     // 使用原生 HTTP 响应对象进行代理
     proxy.web(
@@ -129,7 +162,8 @@ export async function proxyRoutes(app: FastifyInstance): Promise<void> {
         request,
         reply,
         config.services.user.url,
-        '/api/users'
+        '/api/users',
+        { injectUser: true }
       );
     }
   );
@@ -153,7 +187,8 @@ export async function proxyRoutes(app: FastifyInstance): Promise<void> {
         request,
         reply,
         config.services.strategy.url,
-        '/api/strategies'
+        '/api/strategies',
+        { injectUser: true }
       );
     }
   );
@@ -177,7 +212,8 @@ export async function proxyRoutes(app: FastifyInstance): Promise<void> {
         request,
         reply,
         config.services.trading.url,
-        '/api/trading'
+        '/api/trading',
+        { injectUser: true }
       );
     }
   );
@@ -201,7 +237,35 @@ export async function proxyRoutes(app: FastifyInstance): Promise<void> {
         request,
         reply,
         config.services.data.url,
-        '/api/data'
+        '/api/data',
+        { injectUser: true }
+      );
+    }
+  );
+
+  /**
+   * Spirit 服务代理
+   * 路径: /api/spirit/*
+   * 需要 JWT 认证
+   * 提供 AI 驱动的交易信号分析和事件流
+   */
+  app.all(
+    '/api/spirit/*',
+    {
+      preHandler: authenticateJWT,
+      schema: {
+        tags: ['Spirit'],
+        security: [{ bearerAuth: [] }],
+        description: 'Spirit AI 服务 - 实时信号分析与事件推送',
+      },
+    },
+    async (request, reply) => {
+      await proxyRequest(
+        request,
+        reply,
+        config.services.spirit.url,
+        '/api/spirit',
+        { injectUser: true }
       );
     }
   );

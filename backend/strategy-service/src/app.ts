@@ -10,10 +10,12 @@ import { StrategyRepository } from './repositories/strategy.repository.js';
 import { StrategyService } from './services/strategy.service.js';
 import { TemplateService } from './services/template.service.js';
 import { ExecutionService } from './services/execution.service.js';
+import { PerpetualService } from './services/perpetual.service.js';
 import { SpiritDaemon } from './services/spirit/daemon.js';
 import { strategyRoutes } from './routes/strategies.js';
 import { templateRoutes } from './routes/templates.js';
 import { executionRoutes } from './routes/executions.js';
+import { perpetualRoutes } from './routes/perpetual.js';
 import { spiritRoutes } from './routes/spirit.js';
 
 // 扩展 Fastify 类型以支持 authenticate 方法
@@ -68,6 +70,7 @@ export async function buildApp() {
   const strategyService = new StrategyService(strategyRepository);
   const templateService = new TemplateService(prisma);
   const executionService = new ExecutionService(prisma);
+  const perpetualService = new PerpetualService(prisma);
   
   // 初始化 Spirit Daemon
   const spiritDaemon = new SpiritDaemon(fastify.log);
@@ -84,6 +87,7 @@ export async function buildApp() {
       await strategyRoutes(instance, strategyService);
       await templateRoutes(instance, templateService);
       await executionRoutes(instance, executionService);
+      await perpetualRoutes(instance, perpetualService);
     },
     { prefix: '/api/v1' }
   );

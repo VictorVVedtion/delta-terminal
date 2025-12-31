@@ -1,43 +1,9 @@
-import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+/**
+ * @deprecated 此文件已弃用，所有 Spirit 相关状态已合并到 spiritStore.ts
+ *
+ * 为了向后兼容，此文件重新导出 useSpiritStore
+ * 请在新代码中直接使用:
+ *   import { useSpiritStore } from './spiritStore'
+ */
 
-interface SpiritPreferences {
-  notifications: {
-    p0: boolean; // Critical (Risk)
-    p1: boolean; // High (Signals)
-    p2: boolean; // Normal (Execution)
-  };
-  soundEnabled: boolean;
-  
-  toggleNotification: (priority: 'p0' | 'p1' | 'p2') => void;
-  toggleSound: () => void;
-}
-
-export const useSpiritPreferences = create<SpiritPreferences>()(
-  persist(
-    (set) => ({
-      notifications: {
-        p0: true,
-        p1: true,
-        p2: false
-      },
-      soundEnabled: true,
-
-      toggleNotification: (priority) => set((state) => ({
-        notifications: {
-          ...state.notifications,
-          [priority]: !state.notifications[priority]
-        }
-      })),
-
-      toggleSound: () => set((state) => ({
-        soundEnabled: !state.soundEnabled
-      }))
-    }),
-    {
-      name: 'spirit-preferences', // local storage key
-    }
-  )
-);
-
-
+export { useSpiritPreferences, useSpiritStore } from './spiritStore'

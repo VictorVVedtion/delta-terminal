@@ -10,12 +10,17 @@ import { defineConfig, devices } from '@playwright/test'
  * - ai-monitor: 监控测试 (SC23-SC26)
  * - ai-error: 错误处理测试 (SC27-SC31)
  * - ai-advanced: 高级功能测试 (SC32-SC35)
+ * - spirit-realtime: Spirit 实时事件流测试
+ * - spirit-preferences: Spirit 偏好设置测试
+ * - user-context: 用户上下文传递测试
  *
  * 运行命令:
- * - pnpm test:e2e           # 运行所有测试
- * - pnpm test:e2e:chat      # 仅聊天流程
- * - pnpm test:e2e:backtest  # 仅回测部署
- * - pnpm test:e2e:ci        # CI 模式
+ * - pnpm test:e2e                 # 运行所有测试
+ * - pnpm test:e2e:chat            # 仅聊天流程
+ * - pnpm test:e2e:backtest        # 仅回测部署
+ * - pnpm test:e2e:spirit          # Spirit 相关测试
+ * - pnpm test:e2e:user-context    # 用户上下文测试
+ * - pnpm test:e2e:ci              # CI 模式
  */
 
 // 环境变量
@@ -96,6 +101,30 @@ export default defineConfig({
     {
       name: 'ai-advanced',
       testMatch: /ai-advanced-features\.spec\.ts/,
+      use: { ...devices['Desktop Chrome'] },
+    },
+
+    // === Spirit 相关测试 ===
+    {
+      name: 'spirit-realtime',
+      testMatch: /spirit-realtime\.spec\.ts/,
+      use: { ...devices['Desktop Chrome'] },
+    },
+    {
+      name: 'spirit-preferences',
+      testMatch: /spirit-preferences\.spec\.ts/,
+      use: { ...devices['Desktop Chrome'] },
+    },
+    {
+      name: 'spirit',
+      testMatch: /spirit-.*\.spec\.ts/,
+      use: { ...devices['Desktop Chrome'] },
+    },
+
+    // === 用户上下文测试 ===
+    {
+      name: 'user-context',
+      testMatch: /user-context\.spec\.ts/,
       use: { ...devices['Desktop Chrome'] },
     },
 

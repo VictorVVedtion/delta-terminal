@@ -24,6 +24,10 @@
     "test:e2e:error": "playwright test --project=ai-error",
     "test:e2e:advanced": "playwright test --project=ai-advanced",
     "test:e2e:ai": "playwright test ai-chat-flow ai-backtest-deploy ai-monitor ai-error-handling ai-advanced-features",
+    "test:e2e:spirit": "playwright test --project=spirit",
+    "test:e2e:spirit-realtime": "playwright test --project=spirit-realtime",
+    "test:e2e:spirit-preferences": "playwright test --project=spirit-preferences",
+    "test:e2e:user-context": "playwright test --project=user-context",
     "test:e2e:ci": "CI=true playwright test --project=chromium"
   },
   "dependencies": {

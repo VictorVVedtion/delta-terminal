@@ -294,3 +294,133 @@ model BacktestResult {
   @@index([createdAt])
   @@map("backtest_results")
 }
+
+// =============================================================================
+// 永续合约账户与仓位 (Perpetual Futures)
+// =============================================================================
+
+// 永续合约支持的交易所
+enum PerpetualExchange {
+  hyperliquid
+  binance
+  okx
+  bybit
+  bitget
+}
+
+// 账户风险等级
+enum AccountRiskLevel {
+  safe         // 安全 (保证金率 >= 150%)
+  warning      // 警告 (120% - 150%)
+  danger       // 危险 (110% - 120%)
+  liquidation  // 强平风险 (< 110%)
+}
+
+// 仓位方向
+enum PositionSide {
+  long
+  short
+}
+
+// 保证金模式
+enum MarginMode {
+  cross     // 全仓
+  isolated  // 逐仓
+}
+
+// 永续合约账户
+model PerpetualAccount {
+  id                String            @id @default(uuid())
+  userId            String            // 用户ID
+  exchange          PerpetualExchange // 交易所
+  walletAddress     String?           // 钱包地址 (如 Hyperliquid)
+
+  // 账户价值
+  totalEquity       Decimal           @default(0) @db.Decimal(20, 8) // 总权益
+  availableBalance  Decimal           @default(0) @db.Decimal(20, 8) // 可用余额
+  withdrawable      Decimal           @default(0) @db.Decimal(20, 8) // 可提取金额
+
+  // 保证金信息
+  crossAccountValue       Decimal     @default(0) @db.Decimal(20, 8) // 全仓账户价值
+  crossMarginUsed         Decimal     @default(0) @db.Decimal(20, 8) // 全仓已用保证金
+  crossNotionalPosition   Decimal     @default(0) @db.Decimal(20, 8) // 全仓名义持仓
+  crossMaintenanceMargin  Decimal     @default(0) @db.Decimal(20, 8) // 全仓维持保证金
+
+  // 风险指标
+  marginRatio       Decimal           @default(999) @db.Decimal(10, 4) // 保证金率 (%)
+  riskLevel         AccountRiskLevel  @default(safe)                   // 风险等级
+
+  // 盈亏汇总
+  totalUnrealizedPnl Decimal          @default(0) @db.Decimal(20, 8) // 总未实现盈亏
+  dailyRealizedPnl   Decimal          @default(0) @db.Decimal(20, 8) // 当日已实现盈亏
+  totalRealizedPnl   Decimal          @default(0) @db.Decimal(20, 8) // 总已实现盈亏
+
+  // 时间戳
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+
+  // 关联关系
+  positions         PerpetualPosition[]
+
+  @@unique([userId, exchange])
+  @@index([userId])
+  @@index([exchange])
+  @@index([riskLevel])
+  @@map("perpetual_accounts")
+}
+
+// 永续合约持仓
+model PerpetualPosition {
+  id                String            @id @default(uuid())
+  accountId         String
+  account           PerpetualAccount  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  strategyId        String?           // 关联策略 (可选)
+
+  // 交易对信息
+  coin              String            // 币种 (BTC, ETH)
+  symbol            String            // 完整符号 (BTC-PERP)
+
+  // 持仓信息
+  side              PositionSide      // 方向
+  size              Decimal           @db.Decimal(20, 8) // 持仓数量
+  notionalValue     Decimal           @db.Decimal(20, 8) // 名义价值 (USD)
+
+  // 价格信息
+  entryPrice        Decimal           @db.Decimal(20, 8) // 入场价
+  markPrice         Decimal           @db.Decimal(20, 8) // 标记价
+  liquidationPrice  Decimal?          @db.Decimal(20, 8) // 爆仓价
+
+  // 杠杆与保证金
+  leverage          Int               @default(1)        // 杠杆倍数
+  maxLeverage       Int               @default(50)       // 最大杠杆
+  marginMode        MarginMode        @default(cross)    // 保证金模式
+  leverageRawUsd    Decimal?          @db.Decimal(20, 8) // 逐仓 USD 价值
+  marginUsed        Decimal           @default(0) @db.Decimal(20, 8) // 已用保证金
+  initialMargin     Decimal           @default(0) @db.Decimal(20, 8) // 初始保证金
+  maintenanceMargin Decimal           @default(0) @db.Decimal(20, 8) // 维持保证金
+
+  // 盈亏
+  unrealizedPnl        Decimal        @default(0) @db.Decimal(20, 8)  // 未实现盈亏
+  unrealizedPnlPercent Decimal        @default(0) @db.Decimal(10, 4)  // 未实现盈亏 (%)
+  returnOnEquity       Decimal        @default(0) @db.Decimal(10, 4)  // ROE (%)
+
+  // 资金费用累计
+  cumFundingAllTime    Decimal        @default(0) @db.Decimal(20, 8)  // 累计资金费 (全部)
+  cumFundingSinceChange Decimal       @default(0) @db.Decimal(20, 8)  // 累计资金费 (自变更)
+  cumFundingSinceOpen  Decimal        @default(0) @db.Decimal(20, 8)  // 累计资金费 (自开仓)
+
+  // 止盈止损
+  takeProfitPrice   Decimal?          @db.Decimal(20, 8) // 止盈价
+  stopLossPrice     Decimal?          @db.Decimal(20, 8) // 止损价
+
+  // 时间戳
+  openedAt          DateTime          @default(now())    // 开仓时间
+  updatedAt         DateTime          @updatedAt
+
+  @@index([accountId])
+  @@index([strategyId])
+  @@index([coin])
+  @@index([symbol])
+  @@index([side])
+  @@map("perpetual_positions")
+}

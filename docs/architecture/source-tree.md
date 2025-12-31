@@ -447,7 +447,7 @@ src/
 **依赖**:
 - Prisma (ORM)
 - PostgreSQL (数据库)
-- RabbitMQ (事件发布)
+- BullMQ (事件发布)
 
 ---
 
@@ -500,7 +500,7 @@ src/
 
 **依赖**:
 - CCXT (交易所接口)
-- RabbitMQ (消息队列)
+- BullMQ (消息队列)
 - Redis (幂等性)
 
 #### risk-manager
@@ -535,7 +535,7 @@ src/
 - WebSocket (实时连接)
 - TimescaleDB (时序数据库)
 - Redis (缓存)
-- RabbitMQ (事件发布)
+- BullMQ (事件发布)
 
 #### backtest-engine
 

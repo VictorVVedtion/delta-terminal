@@ -1876,7 +1876,7 @@ ${passed ? '✅ 策略通过回测验证，可以进行 Paper 部署。' : '⚠�
                       nodes: streamingNodes,
                       status: isStreaming ? 'in_progress' : 'completed',
                       overall_confidence: 0.85,
-                      confirmed_count: 0,
+                      confirmed_count: streamingNodes.filter(n => n.status === 'confirmed' || n.status === 'auto').length,
                       total_count: streamingNodes.length,
                       created_at: new Date().toISOString(),
                       updated_at: new Date().toISOString(),

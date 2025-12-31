@@ -623,6 +623,43 @@ async def analyze_strategy(strategy_code: str, market_data: dict):
     return message.content[0].text
 ```
 
+### Supabase (BaaS 平台)
+
+**选型理由**:
+- ✅ 开源 Firebase 替代方案
+- ✅ 内置 PostgreSQL + 认证系统
+- ✅ 实时订阅能力
+- ✅ Row Level Security (RLS)
+- ✅ 自托管或云托管灵活选择
+
+**版本要求**: `@supabase/supabase-js ^2.39.0`
+
+**使用场景**:
+```typescript
+// lib/supabase.ts
+import { createClient } from '@supabase/supabase-js';
+
+const supabase = createClient(
+  process.env.NEXT_PUBLIC_SUPABASE_URL!,
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+);
+
+// 用户认证
+const { data: { user }, error } = await supabase.auth.signInWithPassword({
+  email: 'user@example.com',
+  password: 'password123'
+});
+
+// 实时订阅策略状态变更
+supabase
+  .channel('strategy-updates')
+  .on('postgres_changes',
+    { event: 'UPDATE', schema: 'public', table: 'strategies' },
+    (payload) => console.log('Strategy updated:', payload)
+  )
+  .subscribe();
+```
+
 ### Pinecone (向量数据库)
 
 **选型理由**:
@@ -856,45 +893,58 @@ spec:
           periodSeconds: 10
 ```
 
-### RabbitMQ 3.12+
+### BullMQ 5.x (消息队列)
 
-**版本要求**: `^3.12.0`
+**选型理由**:
+- ✅ 基于 Redis，无需额外部署消息中间件
+- ✅ 轻量级，适合中小规模场景
+- ✅ 内置任务重试、延迟任务、优先级队列
+- ✅ TypeScript 原生支持
+- ✅ 可视化监控 (Bull Board)
+
+**版本要求**: `bullmq ^5.7.0`
 
 **示例**:
 ```typescript
-// shared/utils/rabbitmq.ts
-import amqp from 'amqplib';
+// backend/strategy-service/src/services/queue.ts
+import { Queue, Worker, Job } from 'bullmq';
 
-export class MessageQueue {
-  private connection: amqp.Connection;
-  private channel: amqp.Channel;
+const connection = { host: 'localhost', port: 6379 };
 
-  async connect() {
-    this.connection = await amqp.connect('amqp://localhost');
-    this.channel = await this.connection.createChannel();
-  }
+// 创建队列
+export const strategyQueue = new Queue('strategy-execution', { connection });
 
-  async publish(exchange: string, routingKey: string, message: object) {
-    await this.channel.assertExchange(exchange, 'topic', { durable: true });
-    this.channel.publish(
-      exchange,
-      routingKey,
-      Buffer.from(JSON.stringify(message))
-    );
-  }
+// 添加任务
+await strategyQueue.add('execute', {
+  strategyId: 'strategy-001',
+  action: 'start',
+  params: { symbol: 'BTC/USDT' }
+}, {
+  attempts: 3,
+  backoff: { type: 'exponential', delay: 1000 }
+});
 
-  async subscribe(queue: string, callback: (msg: any) => void) {
-    await this.channel.assertQueue(queue, { durable: true });
-    this.channel.consume(queue, (msg) => {
-      if (msg) {
-        const content = JSON.parse(msg.content.toString());
-        callback(content);
-        this.channel.ack(msg);
-      }
-    });
-  }
-}
+// 处理任务
+const worker = new Worker('strategy-execution', async (job: Job) => {
+  console.log(`Processing job ${job.id}: ${job.name}`);
+  const { strategyId, action } = job.data;
+
+  // 执行策略逻辑
+  await executeStrategy(strategyId, action);
+
+  return { success: true };
+}, { connection });
+
+worker.on('completed', (job) => {
+  console.log(`Job ${job.id} completed`);
+});
+
+worker.on('failed', (job, err) => {
+  console.error(`Job ${job?.id} failed:`, err.message);
+});
 ```
+
+> **注意**: 项目已从 RabbitMQ 迁移至 BullMQ，以简化基础设施并利用现有 Redis 集群。
 
 ### Prometheus + Grafana
 
@@ -975,6 +1025,7 @@ fastify.addHook('onResponse', (request, reply, done) => {
 | socket.io | `^4.6.0` | WebSocket |
 | zustand | `^4.4.0` | 状态管理 |
 | @tanstack/react-query | `^5.0.0` | 数据请求 |
+| @supabase/supabase-js | `^2.39.0` | BaaS/认证 |
 
 ### Python 生态
 
@@ -1003,7 +1054,7 @@ fastify.addHook('onResponse', (request, reply, done) => {
 |-----|------|------|
 | Docker | `^24.0.0` | 容器化 |
 | Kubernetes | `^1.28.0` | 容器编排 |
-| RabbitMQ | `^3.12.0` | 消息队列 |
+| BullMQ | `^5.7.0` | 消息队列 (基于Redis) |
 | Prometheus | `^2.48.0` | 监控 |
 | Grafana | `^10.2.0` | 可视化 |
 

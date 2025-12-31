@@ -4,6 +4,7 @@ from .base import BaseConnector
 from .binance import BinanceConnector
 from .okx import OKXConnector
 from .bybit import BybitConnector
+from .hyperliquid import HyperliquidConnector
 
 
 class ConnectorFactory:
@@ -13,6 +14,7 @@ class ConnectorFactory:
         'binance': BinanceConnector,
         'okx': OKXConnector,
         'bybit': BybitConnector,
+        'hyperliquid': HyperliquidConnector,
     }
 
     _instances: Dict[str, BaseConnector] = {}

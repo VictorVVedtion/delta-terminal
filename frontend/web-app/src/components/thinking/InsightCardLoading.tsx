@@ -1,6 +1,5 @@
 'use client'
 
-import { AnimatePresence,motion } from 'framer-motion'
 import React from 'react'
 
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
@@ -82,20 +81,19 @@ function ThinkingPhase({
   thinking?: ThinkingProcess
   className?: string
 }) {
-  // 使用传入的 thinking 数据（现在由 useInsightLoadingState 提供模拟数据）
+  // 如果没有 thinking 数据，显示默认的思考状态
   const defaultProcess: ThinkingProcess = thinking ?? {
     process_id: 'default',
     user_message: '',
     status: 'thinking',
     todos: [
-      { id: '1', description: '分析用户意图', status: 'in_progress' },
-      { id: '2', description: '检索策略模式', status: 'pending' },
+      { id: '1', description: '分析用户意图', status: 'completed' },
+      { id: '2', description: '检索因子库', status: 'in_progress' },
       { id: '3', description: '评估风控约束', status: 'pending' },
       { id: '4', description: '生成策略配置', status: 'pending' },
     ],
     tool_history: [],
     started_at: Date.now(),
-    progress: { percentage: 0 },
   }
 
   return (
@@ -110,7 +108,7 @@ function ThinkingPhase({
           {/* Icon + Title with partial data */}
           <div className="flex items-center gap-3">
             <div className="h-10 w-10 rounded-lg bg-[hsl(var(--rb-cyan))]/10 flex items-center justify-center">
-              <span className="text-lg animate-pulse">🎯</span>
+              <span className="text-lg">🎯</span>
             </div>
             <div className="space-y-1">
               <Skeleton className="h-4 w-32" animation="shimmer" />
@@ -118,7 +116,7 @@ function ThinkingPhase({
             </div>
           </div>
           {/* Status badge */}
-          <div className="px-2 py-1 rounded-full bg-[hsl(var(--rb-cyan))]/10 text-[hsl(var(--rb-cyan))] text-xs font-medium animate-pulse">
+          <div className="px-2 py-1 rounded-full bg-[hsl(var(--rb-cyan))]/10 text-[hsl(var(--rb-cyan))] text-xs font-medium">
             生成中
           </div>
         </div>
@@ -129,7 +127,7 @@ function ThinkingPhase({
         <ThinkingIndicator process={defaultProcess} defaultExpanded />
 
         {/* Metrics skeleton with partial shimmer */}
-        <div className="grid grid-cols-3 gap-3 opacity-50">
+        <div className="grid grid-cols-3 gap-3">
           {[1, 2, 3].map((i) => (
             <div key={i} className="space-y-1">
               <Skeleton className="h-3 w-12" animation="shimmer" />
@@ -203,9 +201,7 @@ function FillingPhase({
               {metric.loading ? (
                 <Skeleton className="h-5 w-16" animation="shimmer" />
               ) : (
-                <motion.span
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
+                <span
                   className={cn(
                     'text-lg font-bold block',
                     metric.key === 'return' && 'text-[hsl(var(--rb-green))]',
@@ -215,7 +211,7 @@ function FillingPhase({
                   {metric.key === 'return' && `+${metric.value}%`}
                   {metric.key === 'winRate' && `${metric.value}%`}
                   {metric.key === 'maxDrawdown' && `-${metric.value}%`}
-                </motion.span>
+                </span>
               )}
             </div>
           ))}
@@ -251,49 +247,23 @@ export function InsightCardLoading({ state, className }: InsightCardLoadingProps
   const thinkingProps = state.thinking !== undefined ? { thinking: state.thinking } : {}
   const partialDataProps = state.partial_data !== undefined ? { partialData: state.partial_data } : {}
 
-  return (
-    <AnimatePresence mode="wait">
-      {state.phase === 'skeleton' && (
-        <motion.div
-          key="skeleton"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.2 }}
-        >
-          <SkeletonPhase {...cnProps} />
-        </motion.div>
-      )}
-      
-      {state.phase === 'thinking' && (
-        <motion.div
-          key="thinking"
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0, scale: 1.05 }}
-          transition={{ duration: 0.3 }}
-        >
-          <ThinkingPhase {...thinkingProps} {...cnProps} />
-        </motion.div>
-      )}
-
-      {state.phase === 'filling' && (
-        <motion.div
-          key="filling"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.3 }}
-        >
-          <FillingPhase {...partialDataProps} {...cnProps} />
-        </motion.div>
-      )}
-    </AnimatePresence>
-  )
+  switch (state.phase) {
+    case 'skeleton':
+      return <SkeletonPhase {...cnProps} />
+    case 'thinking':
+      return <ThinkingPhase {...thinkingProps} {...cnProps} />
+    case 'filling':
+      return <FillingPhase {...partialDataProps} {...cnProps} />
+    case 'ready':
+      // Ready 状态应该渲染真正的 InsightCard
+      return null
+    default:
+      return <SkeletonPhase {...cnProps} />
+  }
 }
 
 // =============================================================================
-// Hook: useInsightLoadingState (Unchanged)
+// Hook: useInsightLoadingState
 // =============================================================================
 
 interface UseInsightLoadingStateOptions {
@@ -310,74 +280,24 @@ export function useInsightLoadingState(
 ) {
   const { skeletonDuration = 500, autoProgress = true } = options
   const [phase, setPhase] = React.useState<InsightLoadingPhase>('skeleton')
-  const [simulatedProgress, setSimulatedProgress] = React.useState(0)
-  const [simulatedTodos, setSimulatedTodos] = React.useState<ThinkingProcess['todos']>([
-    { id: '1', description: '分析用户意图', status: 'pending' },
-    { id: '2', description: '检索策略模式', status: 'pending' },
-    { id: '3', description: '评估风控约束', status: 'pending' },
-    { id: '4', description: '生成策略配置', status: 'pending' },
-  ])
 
   React.useEffect(() => {
     if (!isLoading) {
       setPhase('ready')
-      setSimulatedProgress(100)
       return
     }
 
-    // 开始加载时重置
+    // 开始加载时重置为 skeleton
     setPhase('skeleton')
-    setSimulatedProgress(0)
-    setSimulatedTodos([
-      { id: '1', description: '分析用户意图', status: 'pending' },
-      { id: '2', description: '检索策略模式', status: 'pending' },
-      { id: '3', description: '评估风控约束', status: 'pending' },
-      { id: '4', description: '生成策略配置', status: 'pending' },
-    ])
 
     if (!autoProgress) return
 
-    // 阶段 1: skeleton → thinking (0.5s)
-    const timer1 = setTimeout(() => {
+    // 自动切换到 thinking 阶段
+    const timer = setTimeout(() => {
       setPhase('thinking')
-      setSimulatedTodos(prev => prev.map((t, i) =>
-        i === 0 ? { ...t, status: 'completed' as const } :
-        i === 1 ? { ...t, status: 'in_progress' as const } : t
-      ))
-      setSimulatedProgress(25)
     }, skeletonDuration)
 
-    // 阶段 2: 模拟进度更新 (1.5s)
-    const timer2 = setTimeout(() => {
-      setSimulatedTodos(prev => prev.map((t, i) =>
-        i <= 1 ? { ...t, status: 'completed' as const } :
-        i === 2 ? { ...t, status: 'in_progress' as const } : t
-      ))
-      setSimulatedProgress(50)
-    }, skeletonDuration + 1000)
-
-    // 阶段 3: 模拟进度更新 (2.5s)
-    const timer3 = setTimeout(() => {
-      setSimulatedTodos(prev => prev.map((t, i) =>
-        i <= 2 ? { ...t, status: 'completed' as const } :
-        i === 3 ? { ...t, status: 'in_progress' as const } : t
-      ))
-      setSimulatedProgress(75)
-    }, skeletonDuration + 2000)
-
-    // 阶段 4: 切换到 filling (3s)
-    const timer4 = setTimeout(() => {
-      setPhase('filling')
-      setSimulatedTodos(prev => prev.map(t => ({ ...t, status: 'completed' as const })))
-      setSimulatedProgress(90)
-    }, skeletonDuration + 3000)
-
-    return () => {
-      clearTimeout(timer1)
-      clearTimeout(timer2)
-      clearTimeout(timer3)
-      clearTimeout(timer4)
-    }
+    return () => { clearTimeout(timer); }
   }, [isLoading, skeletonDuration, autoProgress])
 
   // 根据 thinkingProcess 状态自动切换到 filling
@@ -387,25 +307,10 @@ export function useInsightLoadingState(
     }
   }, [thinkingProcess?.status, phase])
 
-  // 构建模拟的 thinking process（当没有真实数据时）
-  const currentStep = simulatedTodos.find(t => t.status === 'in_progress')?.description ?? '处理中...'
-  const simulatedThinking: ThinkingProcess = thinkingProcess ?? {
-    process_id: 'simulated',
-    user_message: '',
-    status: phase === 'thinking' ? 'thinking' : phase === 'filling' ? 'generating' : 'idle',
-    todos: simulatedTodos,
-    tool_history: [],
-    started_at: Date.now(),
-    progress: {
-      percentage: simulatedProgress,
-      current_step: currentStep,
-    },
-  }
-
   // 只在有值时包含属性，避免 exactOptionalPropertyTypes 问题
   const state: InsightLoadingState = {
     phase,
-    thinking: simulatedThinking,
+    ...(thinkingProcess ? { thinking: thinkingProcess } : {}),
   }
 
   return {

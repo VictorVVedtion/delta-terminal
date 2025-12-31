@@ -358,6 +358,108 @@ interface KillSwitchAction {
 }
 ```
 
+### 6.4 策略健康评分系统
+
+持续监控策略健康度，提供可视化评分和预警：
+
+```typescript
+interface StrategyHealthScore {
+  strategyId: string;
+  overallScore: number;        // 0-100 综合健康分
+  lastUpdated: string;         // ISO 8601
+
+  // 各维度评分 (0-100)
+  dimensions: {
+    performance: number;       // 收益表现
+    risk: number;              // 风险控制
+    stability: number;         // 稳定性
+    execution: number;         // 执行质量
+    marketFit: number;         // 市场适配度
+  };
+
+  // 健康状态
+  status: HealthStatus;
+
+  // AI 诊断建议
+  diagnosis: HealthDiagnosis[];
+}
+
+type HealthStatus =
+  | "excellent"    // 90-100: 优秀
+  | "good"         // 70-89:  良好
+  | "warning"      // 50-69:  预警
+  | "critical"     // 30-49:  危险
+  | "inactive";    // 策略已暂停
+
+interface HealthDiagnosis {
+  dimension: keyof StrategyHealthScore['dimensions'];
+  issue: string;           // 问题描述
+  severity: "low" | "medium" | "high";
+  suggestion: string;      // AI 建议
+  autoFixAvailable: boolean;
+}
+```
+
+#### 评分维度详解
+
+| 维度 | 权重 | 计算因素 |
+|-----|------|---------|
+| **收益表现** | 25% | 累计收益率、夏普比率、索提诺比率 |
+| **风险控制** | 25% | 最大回撤、波动率、亏损交易占比 |
+| **稳定性** | 20% | 收益波动、连续亏损次数、回撤恢复时间 |
+| **执行质量** | 15% | 滑点控制、成交率、延迟指标 |
+| **市场适配** | 15% | 近期表现 vs 历史、市场相关性、信号有效性 |
+
+#### 健康状态指示器
+
+```
+┌────────────────────────────────────────────────────────────┐
+│  策略健康状态                                               │
+│                                                            │
+│  ┌─────────────────────────────────────────────┐          │
+│  │  综合健康分: 78 / 100                  良好  │          │
+│  │  ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░░             │          │
+│  └─────────────────────────────────────────────┘          │
+│                                                            │
+│  各维度评分:                                                │
+│  ├─ 收益表现 ████████░░ 85                                 │
+│  ├─ 风险控制 ███████░░░ 72                                 │
+│  ├─ 稳定性   ██████████ 90                                 │
+│  ├─ 执行质量 ████████░░ 80                                 │
+│  └─ 市场适配 █████░░░░░ 55  ⚠️                             │
+│                                                            │
+│  AI 诊断:                                                   │
+│  ⚠️ 市场适配度偏低，近期市场环境变化较大                      │
+│     建议: 考虑调整策略参数或暂时降低仓位                      │
+└────────────────────────────────────────────────────────────┘
+```
+
+#### 健康预警阈值
+
+```typescript
+const healthAlertThresholds: Record<HealthStatus, number> = {
+  excellent: 90,
+  good: 70,
+  warning: 50,
+  critical: 30,
+  inactive: 0,
+};
+
+// 自动预警规则
+interface HealthAlertRule {
+  trigger: string;
+  action: "notify" | "suggest_pause" | "force_pause";
+  cooldown: number;  // 秒
+}
+
+const healthAlertRules: HealthAlertRule[] = [
+  { trigger: "overallScore < 50", action: "notify", cooldown: 3600 },
+  { trigger: "overallScore < 30", action: "suggest_pause", cooldown: 1800 },
+  { trigger: "risk < 30 && performance < 30", action: "force_pause", cooldown: 0 },
+  { trigger: "stability 连续3天下降", action: "notify", cooldown: 86400 },
+];
+```
+
 ---
 
 ## 7. InsightCard 设计

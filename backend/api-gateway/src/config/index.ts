@@ -24,6 +24,7 @@ const envSchema = z.object({
   STRATEGY_SERVICE_URL: z.string().url().default('http://localhost:3003'),
   TRADING_ENGINE_URL: z.string().url().default('http://localhost:3004'),
   DATA_PIPELINE_URL: z.string().url().default('http://localhost:3005'),
+  SPIRIT_SERVICE_URL: z.string().url().default('http://localhost:3006'),
   
   CORS_ORIGIN: z.string().default('http://localhost:3100'),
   CORS_CREDENTIALS: z.string().transform(val => val === 'true').default('true'),
@@ -100,6 +101,11 @@ export const config: AppConfig = {
     data: {
       url: env.DATA_PIPELINE_URL,
       timeout: 15000,
+      retries: 2,
+    },
+    spirit: {
+      url: env.SPIRIT_SERVICE_URL,
+      timeout: 10000,
       retries: 2,
     },
   },

@@ -25,21 +25,26 @@ interface TabsProps extends React.HTMLAttributes<HTMLDivElement> {
 
 const Tabs = React.forwardRef<HTMLDivElement, TabsProps>(
   ({ defaultValue, value, onValueChange, className, children, ...props }, ref) => {
-    const [activeTab, setActiveTab] = React.useState(value ?? defaultValue ?? '')
+    // 非受控模式：使用内部状态
+    const [internalTab, setInternalTab] = React.useState(defaultValue ?? '')
+
+    // 判断是否为受控模式
+    const isControlled = value !== undefined
+
+    // 受控模式使用外部 value，非受控使用内部状态
+    const activeTab = isControlled ? value : internalTab
 
     const handleTabChange = React.useCallback(
       (newValue: string) => {
-        setActiveTab(newValue)
+        // 非受控模式：更新内部状态
+        if (!isControlled) {
+          setInternalTab(newValue)
+        }
+        // 无论哪种模式都调用回调
         onValueChange?.(newValue)
       },
-      [onValueChange]
+      [isControlled, onValueChange]
     )
-
-    React.useEffect(() => {
-      if (value !== undefined) {
-        setActiveTab(value)
-      }
-    }, [value])
 
     return (
       <TabsContext.Provider value={{ activeTab, setActiveTab: handleTabChange }}>
@@ -72,13 +77,25 @@ interface TabsTriggerProps extends React.ButtonHTMLAttributes<HTMLButtonElement>
 }
 
 const TabsTrigger = React.forwardRef<HTMLButtonElement, TabsTriggerProps>(
-  ({ className, value, ...props }, ref) => {
+  ({ className, value, onClick, ...props }, ref) => {
     const { activeTab, setActiveTab } = useTabs()
     const isActive = activeTab === value
+
+    const handleClick = React.useCallback(
+      (e: React.MouseEvent<HTMLButtonElement>) => {
+        setActiveTab(value)
+        onClick?.(e)
+      },
+      [setActiveTab, value, onClick]
+    )
 
     return (
       <button
         ref={ref}
+        type="button"
+        role="tab"
+        aria-selected={isActive}
+        data-state={isActive ? 'active' : 'inactive'}
         className={cn(
           "inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
           isActive
@@ -86,7 +103,7 @@ const TabsTrigger = React.forwardRef<HTMLButtonElement, TabsTriggerProps>(
             : "text-muted-foreground hover:text-foreground",
           className
         )}
-        onClick={() => { setActiveTab(value); }}
+        onClick={handleClick}
         {...props}
       />
     )

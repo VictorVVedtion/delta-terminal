@@ -124,7 +124,7 @@ graph TB
     end
 
     subgraph "消息队列"
-        MQ["RabbitMQ<br/>(异步任务)"]
+        MQ["BullMQ<br/>(基于Redis异步任务)"]
     end
 
     subgraph "监控 & 日志"
@@ -235,7 +235,7 @@ sequenceDiagram
 
 | 服务名称 | 职责 | 端口 | 依赖 |
 |---------|------|------|------|
-| **order-executor** | 订单执行逻辑 | 8101 | CCXT, RabbitMQ |
+| **order-executor** | 订单执行逻辑 | 8101 | CCXT, BullMQ |
 | **risk-manager** | 风险控制引擎 | 8102 | PostgreSQL, Redis |
 | **exchange-connector** | 交易所 API 封装 | 8103 | CCXT, WebSocket |
 
@@ -317,16 +317,16 @@ query GetUserDashboard($userId: ID!) {
 
 **适用场景**: 事件驱动、长时间任务、解耦服务
 
-#### RabbitMQ 交换机设计
+#### BullMQ 队列设计
 
 ```
-Exchange: delta.events (topic)
-├── Routing Key: strategy.created
-├── Routing Key: strategy.activated
-├── Routing Key: order.created
-├── Routing Key: order.filled
-├── Routing Key: signal.generated
-└── Routing Key: market.tick
+Queue: delta.events (基于 Redis)
+├── Job Type: strategy.created
+├── Job Type: strategy.activated
+├── Job Type: order.created
+├── Job Type: order.filled
+├── Job Type: signal.generated
+└── Job Type: market.tick
 ```
 
 #### 消息格式
@@ -417,7 +417,7 @@ graph TB
         PG_CLUSTER["PostgreSQL Cluster<br/>(Primary + Replicas)"]
         REDIS_CLUSTER["Redis Cluster<br/>(6 nodes)"]
         TSDB_CLUSTER["TimescaleDB Cluster"]
-        RABBITMQ_CLUSTER["RabbitMQ Cluster<br/>(3 nodes)"]
+        BULLMQ["BullMQ<br/>(基于 Redis Cluster)"]
     end
 
     INGRESS --> WEB_POD1
@@ -438,7 +438,7 @@ graph TB
     USER_POD -.-> PG_CLUSTER
     GATEWAY_POD -.-> REDIS_CLUSTER
     COLLECTOR_POD -.-> TSDB_CLUSTER
-    EXECUTOR_POD -.-> RABBITMQ_CLUSTER
+    EXECUTOR_POD -.-> BULLMQ
 ```
 
 ### 资源配置
@@ -514,7 +514,7 @@ spec:
 
 - **用户分片**: 按 userId 哈希分片存储
 - **时序数据**: TimescaleDB 自动按时间分区
-- **消息队列**: RabbitMQ 使用多个队列并行处理
+- **消息队列**: BullMQ 使用多个队列并行处理 (基于 Redis)
 
 ### 4. 缓存策略
 

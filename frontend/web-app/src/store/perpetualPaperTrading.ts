@@ -20,7 +20,6 @@ import type {
   ClosePositionResult,
   SetTpSlParams,
   PositionSide,
-  MarginMode,
 } from '@/types/perpetualPaperTrading'
 import {
   DEFAULT_PERPETUAL_PAPER_CONFIG,
@@ -36,7 +35,6 @@ import {
   checkLiquidation,
   generateId,
 } from '@/types/perpetualPaperTrading'
-import type { RiskLevel } from '@/types/perpetual'
 
 // =============================================================================
 // State Types
