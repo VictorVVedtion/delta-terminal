@@ -5,6 +5,7 @@
 ### 1. 部署 Python 后端到 Railway
 
 #### NLP Processor (AI 服务)
+
 ```bash
 cd ai-engine/nlp-processor
 
@@ -20,6 +21,7 @@ railway up
 ```
 
 **需要配置的环境变量 (Railway Dashboard):**
+
 - `OPENROUTER_API_KEY`: OpenRouter API 密钥
 - `LLM_MODEL`: `anthropic/claude-sonnet-4.5`
 - `ENVIRONMENT`: `production`
@@ -27,6 +29,7 @@ railway up
 - `SECRET_KEY`: 随机生成的 JWT 密钥
 
 #### Backtest Engine (回测服务)
+
 ```bash
 cd data-pipeline/backtest-engine
 
@@ -35,6 +38,7 @@ railway up
 ```
 
 **需要配置的环境变量:**
+
 - `ENVIRONMENT`: `production`
 - `CORS_ORIGINS`: `["https://your-vercel-app.vercel.app"]`
 
@@ -57,12 +61,14 @@ vercel --prod
 ## 本地开发
 
 1. 启动 NLP Processor:
+
 ```bash
 cd ai-engine/nlp-processor
 make dev  # 或 uvicorn src.main:app --reload --port 8001
 ```
 
 2. 启动前端:
+
 ```bash
 cd frontend/web-app
 # 创建 .env.local 并设置 NLP_PROCESSOR_URL=http://localhost:8001
@@ -71,11 +77,11 @@ pnpm dev
 
 ## 服务端口
 
-| 服务 | 本地端口 | 说明 |
-|------|----------|------|
-| Frontend | 3000 | Next.js Web App |
-| NLP Processor | 8001 | AI 服务 |
-| Backtest Engine | 8003 | 回测服务 |
+| 服务            | 本地端口 | 说明            |
+| --------------- | -------- | --------------- |
+| Frontend        | 3000     | Next.js Web App |
+| NLP Processor   | 8001     | AI 服务         |
+| Backtest Engine | 8003     | 回测服务        |
 
 ## 健康检查
 

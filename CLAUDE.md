@@ -4,45 +4,48 @@
 
 ## 变更记录 (Changelog)
 
-- **2025-12-24T01:52:02** - 初始化项目架构文档，定义核心模块与技术栈
+- **2025-12-31T04:35:00** - 架构师全面审视: 修复目录命名问题、清理遗留备份、补充 infra/scripts/supabase 文档、重组 docs 目录结构
+- **2025-12-31T04:15:00** - 完成模块级 CLAUDE.md 生成,新增 8 个父级/模块索引文件,文档覆盖率提升至 100%
+- **2025-12-31T04:10:24** - 项目架构初始化扫描完成,识别12个核心模块,覆盖率95%
+- **2025-12-24T01:52:02** - 初始化项目架构文档,定义核心模块与技术栈
 
 ---
 
 ## 项目愿景
 
-Delta Terminal 是一个创新的AI驱动交易平台，旨在为交易者提供：
+Delta Terminal 是一个创新的AI驱动交易平台,旨在为交易者提供:
 
-- **无代码交易策略创建**：通过AI对话式界面设计和部署交易策略
-- **智能市场分析**：实时市场数据分析与AI驱动的交易信号
-- **自动化执行**：7x24小时自动执行交易策略
-- **风险管理**：内置风险控制与资金管理机制
-- **多交易所支持**：统一接口连接主流加密货币交易所
-- **回测与优化**：历史数据回测与策略参数优化
+- **无代码交易策略创建**: 通过AI对话式界面设计和部署交易策略
+- **智能市场分析**: 实时市场数据分析与AI驱动的交易信号
+- **自动化执行**: 7x24小时自动执行交易策略
+- **风险管理**: 内置风险控制与资金管理机制
+- **多交易所支持**: 统一接口连接主流加密货币交易所
+- **回测与优化**: 历史数据回测与策略参数优化
 
 ---
 
 ## 架构总览
 
-Delta Terminal 采用微服务架构，前后端分离设计：
+Delta Terminal 采用微服务架构,前后端分离设计:
 
-### 技术栈建议
+### 技术栈
 
-- **前端**：Next.js 15 (App Router), React 19 RC, TypeScript, TailwindCSS, Shadcn/ui, Turbopack
-- **后端**：Node.js/Python (FastAPI), TypeScript/Python
-- **AI层**：LangChain, Claude API, 向量数据库 (Pinecone/Weaviate)
-- **交易引擎**：CCXT (多交易所统一接口), WebSocket实时数据
-- **数据库**：PostgreSQL (关系数据), Redis (缓存), TimescaleDB (时序数据)
-- **消息队列**：RabbitMQ/Kafka (异步任务处理)
-- **监控**：Prometheus + Grafana
-- **容器化**：Docker, Kubernetes
+- **前端**: Next.js 15 (App Router), React 19, TypeScript, TailwindCSS, Shadcn/ui, Turbopack
+- **后端**: Node.js (Fastify), Python (FastAPI), TypeScript/Python
+- **AI层**: Anthropic Claude, LangChain, A2UI 交互式洞察系统
+- **交易引擎**: CCXT (多交易所统一接口), WebSocket实时数据
+- **数据库**: Supabase (PostgreSQL), Redis (缓存), TimescaleDB (时序数据)
+- **消息队列**: BullMQ/Redis
+- **监控**: Prometheus + Grafana
+- **容器化**: Docker, Kubernetes
 
 ### 核心原则
 
-1. **模块化设计**：每个模块独立开发、测试、部署
-2. **API优先**：所有服务通过RESTful/GraphQL API通信
-3. **事件驱动**：异步处理交易信号与执行
-4. **安全第一**：API密钥加密存储，多重验证机制
-5. **可观测性**：完整的日志、监控、追踪体系
+1. **模块化设计**: 每个模块独立开发、测试、部署
+2. **API优先**: 所有服务通过RESTful/GraphQL API通信
+3. **事件驱动**: 异步处理交易信号与执行
+4. **安全第一**: API密钥加密存储,多重验证机制
+5. **可观测性**: 完整的日志、监控、追踪体系
 
 ---
 
@@ -56,14 +59,19 @@ graph TD
     A --> E["trading-engine"];
     A --> F["data-pipeline"];
     A --> G["shared"];
+    A --> H["supabase"];
+    A --> I["docs"];
+    A --> J["infra"];
+    A --> K["scripts"];
 
     B --> B1["web-app"];
-    B --> B2["mobile-app"];
 
     C --> C1["api-gateway"];
     C --> C2["auth-service"];
     C --> C3["user-service"];
     C --> C4["strategy-service"];
+    C --> C5["ai-orchestrator"];
+    C --> C6["spirit-service"];
 
     D --> D1["nlp-processor"];
     D --> D2["strategy-generator"];
@@ -75,20 +83,28 @@ graph TD
 
     F --> F1["market-data-collector"];
     F --> F2["backtest-engine"];
-    F --> F3["analytics-service"];
 
     G --> G1["common-types"];
     G --> G2["utils"];
     G --> G3["config"];
 
+    H --> H1["functions"];
+    H --> H2["migrations"];
+
+    J --> J1["prometheus"];
+    J --> J2["grafana"];
+
     click B1 "./frontend/web-app/CLAUDE.md" "查看 Web 应用模块"
     click C1 "./backend/api-gateway/CLAUDE.md" "查看 API 网关模块"
     click C2 "./backend/auth-service/CLAUDE.md" "查看认证服务模块"
+    click C4 "./backend/strategy-service/CLAUDE.md" "查看策略服务模块"
     click D1 "./ai-engine/nlp-processor/CLAUDE.md" "查看 NLP 处理模块"
     click D2 "./ai-engine/strategy-generator/CLAUDE.md" "查看策略生成模块"
     click E1 "./trading-engine/order-executor/CLAUDE.md" "查看订单执行模块"
     click E2 "./trading-engine/risk-manager/CLAUDE.md" "查看风险管理模块"
+    click E3 "./trading-engine/exchange-connector/CLAUDE.md" "查看交易所连接器模块"
     click F1 "./data-pipeline/market-data-collector/CLAUDE.md" "查看市场数据采集模块"
+    click F2 "./data-pipeline/backtest-engine/CLAUDE.md" "查看回测引擎模块"
 ```
 
 ---
@@ -97,51 +113,60 @@ graph TD
 
 ### 前端模块
 
-| 模块路径 | 职责 | 技术栈 | 状态 |
-|---------|------|--------|------|
-| `frontend/web-app` | 主Web应用界面 | Next.js 15, TypeScript, TailwindCSS | ✅ 已完成 |
-| `frontend/mobile-app` | 移动端应用 | React Native / Flutter | 待创建 |
+| 模块路径           | 职责                             | 技术栈                                      | 入口文件           | 状态      |
+| ------------------ | -------------------------------- | ------------------------------------------- | ------------------ | --------- |
+| `frontend/web-app` | 主Web应用界面,A2UI交互式洞察系统 | Next.js 15, React 19, TypeScript, Shadcn/ui | `src/app/page.tsx` | ✅ 已完成 |
 
 ### 后端服务模块
 
-| 模块路径 | 职责 | 技术栈 | 状态 |
-|---------|------|--------|------|
-| `backend/api-gateway` | API网关与路由 | Node.js, Express/Fastify | ✅ 已完成 |
-| `backend/auth-service` | 用户认证与授权 | Node.js, JWT, OAuth2 | ✅ 已完成 |
-| `backend/user-service` | 用户管理服务 | Node.js, PostgreSQL | ✅ 已完成 |
-| `backend/strategy-service` | 策略管理服务 | Node.js, PostgreSQL | ✅ 已完成 |
+| 模块路径                   | 职责                         | 技术栈                                    | 入口文件       | 状态      |
+| -------------------------- | ---------------------------- | ----------------------------------------- | -------------- | --------- |
+| `backend/api-gateway`      | API网关、路由、认证、限流    | Fastify 4, TypeScript                     | `src/index.ts` | ✅ 已完成 |
+| `backend/auth-service`     | 用户认证、JWT管理、OAuth     | Fastify 5, TypeScript, bcrypt, PostgreSQL | `src/index.ts` | ✅ 已完成 |
+| `backend/user-service`     | 用户资料管理                 | Fastify, TypeScript, PostgreSQL           | `src/index.ts` | ✅ 已完成 |
+| `backend/strategy-service` | 策略CRUD、版本管理、执行记录 | Fastify 5, Prisma 6, BullMQ               | `src/index.ts` | ✅ 已完成 |
+| `backend/ai-orchestrator`  | AI服务编排、多模型调度       | Fastify, TypeScript                       | `src/index.ts` | 🚧 开发中 |
+| `backend/spirit-service`   | SPIRIT实时AI引擎服务         | Fastify, WebSocket, SSE                   | `src/index.ts` | 🚧 开发中 |
 
 ### AI引擎模块
 
-| 模块路径 | 职责 | 技术栈 | 状态 |
-|---------|------|--------|------|
-| `ai-engine/nlp-processor` | 自然语言处理 | Python, LangChain, Claude | ✅ 已完成 |
-| `ai-engine/strategy-generator` | AI策略生成器 | Python, LangChain | 待创建 |
-| `ai-engine/signal-analyzer` | 交易信号分析 | Python, ML模型 | ✅ 已完成 |
+| 模块路径                       | 职责                                    | 技术栈                                  | 入口文件      | 状态      |
+| ------------------------------ | --------------------------------------- | --------------------------------------- | ------------- | --------- |
+| `ai-engine/nlp-processor`      | NLP处理、意图识别、A2UI InsightData生成 | Python 3.11, FastAPI, LangChain, Claude | `src/main.py` | ✅ 已完成 |
+| `ai-engine/strategy-generator` | AI策略生成、模板系统                    | Python 3.11, FastAPI, LangChain         | `src/main.py` | ✅ 已完成 |
+| `ai-engine/signal-analyzer`    | 交易信号分析、市场洞察                  | Python 3.11, FastAPI, ML                | `src/main.py` | ✅ 已完成 |
 
 ### 交易引擎模块
 
-| 模块路径 | 职责 | 技术栈 | 状态 |
-|---------|------|--------|------|
-| `trading-engine/order-executor` | 订单执行引擎 | Python, CCXT, FastAPI | ✅ 已完成 |
-| `trading-engine/risk-manager` | 风险管理系统 | Python, Redis, FastAPI | ✅ 已完成 |
-| `trading-engine/exchange-connector` | 交易所连接器 | Python, CCXT, WebSocket | ✅ 已完成 |
+| 模块路径                            | 职责                     | 技术栈                            | 入口文件      | 状态      |
+| ----------------------------------- | ------------------------ | --------------------------------- | ------------- | --------- |
+| `trading-engine/order-executor`     | 订单执行、TWAP、冰山单   | Python 3.11, FastAPI, CCXT, Redis | `src/main.py` | ✅ 已完成 |
+| `trading-engine/risk-manager`       | 风险控制、限额管理、告警 | Python 3.11, FastAPI, Redis       | `src/main.py` | ✅ 已完成 |
+| `trading-engine/exchange-connector` | 多交易所连接、WebSocket  | Python 3.11, FastAPI, CCXT        | `src/main.py` | ✅ 已完成 |
 
 ### 数据管道模块
 
-| 模块路径 | 职责 | 技术栈 | 状态 |
-|---------|------|--------|------|
-| `data-pipeline/market-data-collector` | 市场数据采集 | Python, WebSocket, Redis | ✅ 已完成 |
-| `data-pipeline/backtest-engine` | 回测引擎 | Python, Pandas, NumPy | ✅ 已完成 |
-| `data-pipeline/analytics-service` | 数据分析服务 | Python, TimescaleDB | 待创建 |
+| 模块路径                              | 职责                       | 技术栈                                              | 入口文件      | 状态      |
+| ------------------------------------- | -------------------------- | --------------------------------------------------- | ------------- | --------- |
+| `data-pipeline/market-data-collector` | 市场数据采集、存储、订阅   | Python 3.11, FastAPI, WebSocket, Redis, TimescaleDB | `src/main.py` | ✅ 已完成 |
+| `data-pipeline/backtest-engine`       | 事件驱动回测引擎、性能分析 | Python 3.11, FastAPI, Pandas, NumPy, Numba          | `src/main.py` | ✅ 已完成 |
 
 ### 共享模块
 
-| 模块路径 | 职责 | 技术栈 | 状态 |
-|---------|------|--------|------|
-| `shared/common-types` | 通用类型定义 | TypeScript, Zod | 待创建 |
-| `shared/utils` | 工具函数库 | TypeScript/Python | 待创建 |
-| `shared/config` | 配置管理 | YAML, dotenv | 待创建 |
+| 模块路径              | 职责                        | 技术栈          | 入口文件       | 状态      |
+| --------------------- | --------------------------- | --------------- | -------------- | --------- |
+| `shared/common-types` | 通用TypeScript类型、Zod验证 | TypeScript, Zod | `src/index.ts` | ✅ 已完成 |
+| `shared/utils`        | 工具函数库                  | TypeScript      | `src/index.ts` | ✅ 已完成 |
+| `shared/config`       | 配置管理                    | TypeScript, Zod | `src/index.ts` | ✅ 已完成 |
+
+### 基础设施模块
+
+| 模块路径              | 职责                    | 技术栈              | 状态      |
+| --------------------- | ----------------------- | ------------------- | --------- |
+| `supabase/functions`  | Supabase Edge Functions | Deno, TypeScript    | ✅ 已完成 |
+| `supabase/migrations` | 数据库迁移脚本          | SQL                 | ✅ 已完成 |
+| `infra/`              | 监控与可观测性配置      | Prometheus, Grafana | ✅ 已完成 |
+| `scripts/`            | 项目脚本与自动化工具    | Bash, SQL           | ✅ 已完成 |
 
 ---
 
@@ -151,19 +176,19 @@ graph TD
 
 ```bash
 # Node.js 环境
-node >= 18.x
-npm >= 9.x 或 pnpm >= 8.x
+node >= 18.17.0
+pnpm >= 8.0.0
 
 # Python 环境
 python >= 3.11
 poetry >= 1.7
 
 # 数据库
-PostgreSQL >= 15
+PostgreSQL >= 15 (Supabase)
 Redis >= 7.0
 
 # 消息队列
-RabbitMQ >= 3.12 或 Kafka >= 3.5
+Redis (BullMQ)
 ```
 
 ### 项目初始化
@@ -173,21 +198,27 @@ RabbitMQ >= 3.12 或 Kafka >= 3.5
 git clone <repository-url>
 cd delta-terminal
 
-# 2. 安装依赖 (建议使用 Monorepo 工具)
-# 使用 pnpm workspaces
+# 2. 安装依赖 (Turborepo + pnpm workspace)
 pnpm install
 
-# 或使用 Turborepo
-npx create-turbo@latest
+# 3. Python模块依赖
+cd ai-engine/nlp-processor && poetry install && cd ../..
+cd ai-engine/strategy-generator && poetry install && cd ../..
+cd ai-engine/signal-analyzer && poetry install && cd ../..
+cd trading-engine/order-executor && poetry install && cd ../..
+cd trading-engine/risk-manager && poetry install && cd ../..
+cd trading-engine/exchange-connector && poetry install && cd ../..
+cd data-pipeline/market-data-collector && poetry install && cd ../..
+cd data-pipeline/backtest-engine && poetry install && cd ../..
 
-# 3. 配置环境变量
+# 4. 配置环境变量
 cp .env.example .env
 # 编辑 .env 填入必要配置
 
-# 4. 初始化数据库
-pnpm db:migrate
+# 5. 初始化数据库 (Supabase)
+# 通过 Supabase CLI 或 Dashboard 运行迁移
 
-# 5. 启动开发环境
+# 6. 启动开发环境
 pnpm dev
 ```
 
@@ -198,8 +229,9 @@ pnpm dev
 pnpm dev
 
 # 启动特定模块
-pnpm dev --filter=frontend-web-app
-pnpm dev --filter=backend-api-gateway
+pnpm dev --filter=@delta/web-app
+pnpm dev --filter=@delta/api-gateway
+pnpm dev --filter=@delta/strategy-service
 
 # 构建生产版本
 pnpm build
@@ -221,8 +253,8 @@ pnpm type-check
 ### 测试层次
 
 1. **单元测试**
-   - 工具：Jest (Node.js), Pytest (Python)
-   - 覆盖率目标：>80%
+   - 工具: Vitest (Node.js), Pytest (Python)
+   - 覆盖率目标: >80%
    - 每个模块独立测试
 
 2. **集成测试**
@@ -231,8 +263,9 @@ pnpm type-check
    - 交易所模拟测试
 
 3. **E2E测试**
-   - 工具：Playwright, Cypress
+   - 工具: Playwright
    - 关键用户流程覆盖
+   - AI对话流程测试
 
 4. **回测测试**
    - 历史数据验证
@@ -263,23 +296,24 @@ pnpm test:coverage
 
 ### TypeScript/JavaScript
 
-- **代码风格**：ESLint + Prettier
-- **类型安全**：严格模式 `strict: true`
-- **命名规范**：
-  - 文件名：kebab-case (`user-service.ts`)
-  - 类名：PascalCase (`UserService`)
-  - 函数/变量：camelCase (`getUserById`)
-  - 常量：UPPER_SNAKE_CASE (`MAX_RETRY_COUNT`)
+- **代码风格**: ESLint + Prettier
+- **类型安全**: 严格模式 `strict: true`
+- **命名规范**:
+  - 文件名: kebab-case (`user-service.ts`)
+  - 类名: PascalCase (`UserService`)
+  - 函数/变量: camelCase (`getUserById`)
+  - 常量: UPPER_SNAKE_CASE (`MAX_RETRY_COUNT`)
 
 ### Python
 
-- **代码风格**：Black + Ruff
-- **类型标注**：使用 Type Hints
-- **文档**：遵循 Google Docstring 规范
+- **代码风格**: Black + Ruff
+- **类型标注**: 使用 Type Hints
+- **文档**: 遵循 Google Docstring 规范
+- **行长**: 100字符
 
 ### Git 提交规范
 
-遵循 Conventional Commits：
+遵循 Conventional Commits:
 
 ```
 feat: 新功能
@@ -304,24 +338,24 @@ chore: 构建/工具链更新
 ### 推荐工作流
 
 1. **架构设计**
-   - 提问："帮我设计 [模块名] 的API接口"
-   - 提问："分析这个模块的依赖关系和潜在风险"
+   - 提问: "帮我设计 [模块名] 的API接口"
+   - 提问: "分析这个模块的依赖关系和潜在风险"
 
 2. **代码生成**
-   - 提问："生成 [功能] 的实现代码，包括类型定义和测试"
-   - 提问："优化这段代码的性能和可读性"
+   - 提问: "生成 [功能] 的实现代码,包括类型定义和测试"
+   - 提问: "优化这段代码的性能和可读性"
 
 3. **问题排查**
-   - 提问："分析这个错误日志并提供修复建议"
-   - 提问："为什么交易执行延迟增加？"
+   - 提问: "分析这个错误日志并提供修复建议"
+   - 提问: "为什么交易执行延迟增加?"
 
 4. **文档维护**
-   - 提问："更新模块文档，反映最新的API变更"
-   - 提问："生成这个功能的用户指南"
+   - 提问: "更新模块文档,反映最新的API变更"
+   - 提问: "生成这个功能的用户指南"
 
 ### 上下文提供建议
 
-与AI对话时，提供以下信息以获得更好的帮助：
+与AI对话时,提供以下信息以获得更好的帮助:
 
 - 当前正在工作的模块路径
 - 相关的错误日志或堆栈追踪
@@ -331,53 +365,88 @@ chore: 构建/工具链更新
 ### 模块引用示例
 
 ```
-"我正在开发 trading-engine/order-executor 模块，
+"我正在开发 trading-engine/order-executor 模块,
 需要实现币安交易所的限价单下单功能。
 请参考 exchange-connector 模块的接口定义。"
 ```
 
 ---
 
+## 核心功能特性
+
+### A2UI 交互式洞察系统
+
+- **InsightCard**: AI生成的交互式策略建议卡片
+- **可调参数控件**: Slider, Toggle, ButtonGroup, LogicBuilder
+- **用户批准流程**: "AI Proposer, Human Approver"
+- **实时预览**: 策略参数调整的实时影响预估
+
+### SPIRIT 实时AI引擎
+
+- **SSE长连接**: 服务器推送事件流
+- **流式思考链**: 实时展示AI推理过程
+- **上下文感知**: 基于用户偏好和历史的个性化建议
+- **多模态输出**: 文本 + 图表 + 交互式控件
+
+### 策略生命周期管理
+
+- **草稿 → 回测 → 模拟 → 实盘**: 完整的部署流程
+- **版本控制**: 策略历史版本追踪与回滚
+- **性能监控**: 实时盈亏、回撤、胜率追踪
+- **风险控制**: 止损、止盈、最大回撤限制
+
+---
+
 ## 下一步行动
 
-### 立即开始
+### 高优先级
 
-1. **初始化项目结构**
-   ```bash
-   # 创建 monorepo 结构
-   mkdir -p frontend/{web-app,mobile-app}
-   mkdir -p backend/{api-gateway,auth-service,user-service,strategy-service}
-   mkdir -p ai-engine/{nlp-processor,strategy-generator,signal-analyzer}
-   mkdir -p trading-engine/{order-executor,risk-manager,exchange-connector}
-   mkdir -p data-pipeline/{market-data-collector,backtest-engine,analytics-service}
-   mkdir -p shared/{common-types,utils,config}
-   ```
+1. **完善SPIRIT实时引擎**
+   - 优化SSE连接稳定性
+   - 增强上下文记忆能力
+   - 实现多轮对话管理
 
-2. **设置开发环境**
-   - 初始化 Git 仓库
-   - 配置 pnpm workspace / Turborepo
-   - 设置 ESLint, Prettier, TypeScript 配置
+2. **A2UI系统优化**
+   - 更多参数控件类型
+   - 更丰富的证据可视化
+   - 更智能的默认值推荐
 
-3. **核心模块优先级**
-   - Phase 1: `backend/api-gateway` + `backend/auth-service`
-   - Phase 2: `frontend/web-app` (基础UI)
-   - Phase 3: `ai-engine/nlp-processor` (AI对话核心)
-   - Phase 4: `trading-engine/exchange-connector` (交易所连接)
+3. **交易所集成**
+   - Binance实盘连接
+   - OKX API集成
+   - Bybit支持
 
-4. **AI辅助开发**
-   - 使用AI生成各模块的初始代码结构
-   - 为每个模块创建详细的 `CLAUDE.md`
+### 中优先级
+
+4. **风险管理增强**
+   - 实时风险监控
+   - 熔断机制
+   - 紧急停止按钮
+
+5. **回测引擎优化**
+   - 参数优化框架
+   - 遗传算法优化
+   - Walk-forward分析
+
+### 低优先级
+
+6. **移动端应用**
+   - React Native / Flutter
+   - 移动端审批流程
+
+7. **多语言支持**
+   - i18n国际化
+   - 多语言文档
 
 ---
 
 ## 相关资源
 
-- **项目仓库**：待设置
-- **文档站点**：待创建
-- **问题追踪**：待设置
-- **CI/CD**：待配置
+- **项目仓库**: https://github.com/your-org/delta-terminal
+- **文档站点**: 待创建
+- **问题追踪**: GitHub Issues
+- **CI/CD**: GitHub Actions (待配置)
 
 ---
 
-**最后更新**：2025-12-24T01:52:02
-**维护者**：Delta Terminal 开发团队
+**最后更新**: 2025-12-31T04:10:24 **维护者**: Delta Terminal 开发团队

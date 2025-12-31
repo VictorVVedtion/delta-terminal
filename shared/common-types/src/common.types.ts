@@ -1,56 +1,19 @@
-import { z } from 'zod';
+import { z } from 'zod'
+
+// Note: ApiResponse, ApiResponseSchema, PaginatedResponse are exported from './api.ts'
+// to avoid duplicate exports
 
 /**
- * 通用响应结构
- */
-export const ApiResponseSchema = z.object({
-  success: z.boolean(),
-  data: z.unknown().optional(),
-  error: z
-    .object({
-      code: z.string(),
-      message: z.string(),
-      details: z.unknown().optional(),
-    })
-    .optional(),
-  timestamp: z.string().datetime(),
-});
-
-export type ApiResponse<T = unknown> = {
-  success: boolean;
-  data?: T;
-  error?: {
-    code: string;
-    message: string;
-    details?: unknown;
-  };
-  timestamp: string;
-};
-
-/**
- * 分页参数
+ * 分页参数 (legacy - 使用 api.ts 中的 PaginationParamsSchema)
  */
 export const PaginationSchema = z.object({
   page: z.number().int().positive().default(1),
   limit: z.number().int().positive().max(100).default(20),
   sortBy: z.string().optional(),
   sortOrder: z.enum(['asc', 'desc']).default('desc'),
-});
+})
 
-export type Pagination = z.infer<typeof PaginationSchema>;
-
-/**
- * 分页响应
- */
-export type PaginatedResponse<T> = ApiResponse<{
-  items: T[];
-  pagination: {
-    page: number;
-    limit: number;
-    total: number;
-    totalPages: number;
-  };
-}>;
+export type Pagination = z.infer<typeof PaginationSchema>
 
 /**
  * 错误代码枚举

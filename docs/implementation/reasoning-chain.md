@@ -11,6 +11,7 @@
 ✅ **文件**: `/frontend/web-app/src/types/reasoning.ts`
 
 已完整定义的类型:
+
 - `ReasoningNode` - 推理节点(理解、分析、决策、推荐、警告、分支)
 - `ReasoningChain` - 完整推理链
 - `ReasoningEvidence` - 证据支撑
@@ -21,6 +22,7 @@
 ✅ **文件**: `/frontend/web-app/src/types/insight.ts`
 
 `InsightData` 接口已支持:
+
 ```typescript
 reasoning_chain?: ReasoningChain
 show_reasoning?: boolean
@@ -32,6 +34,7 @@ reasoning_display_mode?: ReasoningDisplayMode
 ✅ **文件**: `/frontend/web-app/src/components/insight/ReasoningChainView.tsx`
 
 实现的组件:
+
 - **ReasoningChainView** - 推理链主视图
   - 展开/收起控制
   - 进度显示(已确认步骤/总步骤)
@@ -56,6 +59,7 @@ reasoning_display_mode?: ReasoningDisplayMode
 ✅ **文件**: `/frontend/web-app/src/components/insight/InsightMessage.tsx`
 
 已集成逻辑:
+
 ```typescript
 // 检查是否有推理链
 const hasReasoningChain = insight.reasoning_chain && insight.show_reasoning
@@ -74,6 +78,7 @@ const hasReasoningChain = insight.reasoning_chain && insight.show_reasoning
 ### 4. UI 设计特性
 
 ✅ **视觉层次**:
+
 - 6种节点类型,每种有专属颜色和图标
   - 🧠 理解意图 (蓝色)
   - 📊 市场分析 (青色)
@@ -83,6 +88,7 @@ const hasReasoningChain = insight.reasoning_chain && insight.show_reasoning
   - 🌿 探索分支 (靛蓝色)
 
 ✅ **交互功能**:
+
 - 点击节点标题展开/收起详情
 - 置信度可视化(0-100%进度条)
 - 证据标签按重要性着色(高/中/低)
@@ -90,6 +96,7 @@ const hasReasoningChain = insight.reasoning_chain && insight.show_reasoning
 - 用户操作按钮(确认/质疑/修改/跳过)
 
 ✅ **响应式设计**:
+
 - 支持移动端和桌面端
 - 长内容自动截断
 - 滚动条优化
@@ -101,6 +108,7 @@ const hasReasoningChain = insight.reasoning_chain && insight.show_reasoning
 测试结果: **11/13 通过 (84.6%)**
 
 通过的测试:
+
 - ✅ 渲染推理链头部信息
 - ✅ 展开/收起功能
 - ✅ 渲染所有节点
@@ -114,6 +122,7 @@ const hasReasoningChain = insight.reasoning_chain && insight.show_reasoning
 - ✅ 高亮活跃节点(NodeView)
 
 未完全通过的测试(事件处理边缘情况):
+
 - ⚠️ 节点操作回调 (2个测试)
 
 ### 6. 演示页面
@@ -121,6 +130,7 @@ const hasReasoningChain = insight.reasoning_chain && insight.show_reasoning
 ✅ **文件**: `/frontend/web-app/src/app/demo/reasoning-chain/page.tsx`
 
 创建了完整的交互式演示页面:
+
 - 展示完整推理链流程(4个节点)
 - 实时状态更新
 - 用户操作反馈
@@ -135,29 +145,34 @@ const hasReasoningChain = insight.reasoning_chain && insight.show_reasoning
 **推理链步骤**:
 
 1️⃣ **理解用户意图** (自动确认,置信度95%)
-   - 识别关键词: 保守型、BTC、策略
-   - 提取风险偏好: 低风险
-   - 证据: 意图识别 + 风险偏好
+
+- 识别关键词: 保守型、BTC、策略
+- 提取风险偏好: 低风险
+- 证据: 意图识别 + 风险偏好
 
 2️⃣ **市场状态分析** (待确认,置信度88%)
-   - BTC价格: $96,234
-   - RSI: 32 (超卖)
-   - 波动率: 中等
-   - 证据: RSI指标 + 价格水平 + 成交量
+
+- BTC价格: $96,234
+- RSI: 32 (超卖)
+- 波动率: 中等
+- 证据: RSI指标 + 价格水平 + 成交量
 
 3️⃣ **策略类型决策** (待确认,置信度92%)
-   - 推荐: RSI超卖抄底策略
-   - 理由: 保守 + 超卖状态
-   - 风险控制: 止损3%, 仓位20%
-   - 其他选项: [定投策略 65%] [网格策略 55%]
-   - 证据: 历史胜率78% + 夏普比率1.8
+
+- 推荐: RSI超卖抄底策略
+- 理由: 保守 + 超卖状态
+- 风险控制: 止损3%, 仓位20%
+- 其他选项: [定投策略 65%] [网格策略 55%]
+- 证据: 历史胜率78% + 夏普比率1.8
 
 4️⃣ **最终策略推荐** (待确认,置信度85%)
-   - 完整参数配置
-   - 回测数据展示
-   - 风险提示
+
+- 完整参数配置
+- 回测数据展示
+- 风险提示
 
 **用户可在任意步骤**:
+
 - ✅ **确认** → 继续下一步
 - ⚠️ **质疑** → AI重新解释
 - ✏️ **修改** → 调整参数
@@ -218,7 +233,8 @@ UI Update
 
 ### 新增文件
 
-1. ✅ `/frontend/web-app/src/components/insight/__tests__/ReasoningChainView.test.tsx` (测试文件,316行)
+1. ✅ `/frontend/web-app/src/components/insight/__tests__/ReasoningChainView.test.tsx`
+   (测试文件,316行)
 2. ✅ `/frontend/web-app/src/app/demo/reasoning-chain/page.tsx` (演示页面,280行)
 
 ### 已存在但验证的文件
@@ -232,6 +248,7 @@ UI Update
 ### 依赖验证
 
 所有 UI 组件依赖已存在:
+
 - ✅ `components/ui/badge.tsx`
 - ✅ `components/ui/button.tsx`
 - ✅ `components/ui/card.tsx`
@@ -241,18 +258,23 @@ UI Update
 ## 🎯 核心价值
 
 ### 1. 透明度 (Transparency)
+
 用户不再面对"黑盒AI",可以清楚看到每一步推理过程。
 
 ### 2. 可信度 (Trust)
+
 展示证据支撑和置信度,让用户了解AI的确定性程度。
 
 ### 3. 可控性 (Control)
+
 用户可在任意步骤介入、质疑或修改,真正实现"AI提议,人类批准"。
 
 ### 4. 可探索性 (Explorable)
+
 通过分支功能,用户可以探索AI考虑过的其他策略选项。
 
 ### 5. 教育性 (Educational)
+
 新手用户可以通过推理链学习策略设计的思维过程。
 
 ## 🚀 下一步建议
@@ -335,6 +357,5 @@ AI 推理链可视化功能已完整实现并集成到现有系统中:
 
 ---
 
-**实现日期**: 2025-12-29
-**实现者**: Claude (Sonnet 4.5)
-**代码仓库**: Delta Terminal - AI Trading Platform
+**实现日期**: 2025-12-29 **实现者**: Claude (Sonnet 4.5) **代码仓库**: Delta Terminal - AI Trading
+Platform

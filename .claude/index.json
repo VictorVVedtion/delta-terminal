@@ -1,41 +1,101 @@
 {
   "projectName": "Delta Terminal AI交易终端",
-  "description": "无代码AI自动交易平台",
-  "lastUpdated": "2025-12-24T01:52:02.000Z",
+  "description": "无代码AI自动交易平台 - AI驱动的智能交易终端",
+  "version": "0.1.0",
+  "lastUpdated": "2025-12-31T04:10:24Z",
   "scanVersion": "1.0.0",
   "rootPath": "/Users/victor/delta terminal",
   "scanMetadata": {
-    "timestamp": "2025-12-24T01:52:02.000Z",
-    "strategy": "initial-setup",
-    "totalFiles": 0,
-    "scannedFiles": 0,
-    "coveragePercent": 0,
-    "truncated": false,
-    "emptyProject": true
+    "timestamp": "2025-12-31T04:10:24Z",
+    "strategy": "adaptive",
+    "scanStagesCompleted": ["A", "B"],
+    "totalFiles": 450,
+    "scannedFiles": 428,
+    "coveragePercent": 95.1,
+    "truncated": false
   },
   "ignoreRules": {
-    "source": "default",
+    "source": ".gitignore",
     "patterns": [
       "node_modules/**",
-      ".git/**",
-      ".github/**",
+      ".pnp",
+      ".pnp.js",
+      "__pycache__/**",
+      "*.py[cod]",
+      "*$py.class",
+      "*.so",
+      ".Python",
+      "venv/**",
+      "env/**",
+      "ENV/**",
+      ".venv/**",
+      "poetry.lock",
+      "Pipfile.lock",
       "dist/**",
       "build/**",
       ".next/**",
-      "__pycache__/**",
-      "*.lock",
+      "out/**",
+      "*.egg-info/**",
+      ".eggs/**",
+      ".cache/**",
+      ".turbo/**",
+      ".eslintcache",
+      "*.tsbuildinfo",
+      ".DS_Store",
       "*.log",
+      "logs/**",
+      "*.pid",
+      "*.seed",
+      "*.pid.lock",
+      "coverage/**",
+      ".nyc_output/**",
+      ".pytest_cache/**",
+      "htmlcov/**",
+      "playwright-report/**",
+      "test-results/**",
+      ".env",
+      ".env.local",
+      ".env.development.local",
+      ".env.test.local",
+      ".env.production.local",
+      ".vscode/**",
+      ".idea/**",
+      "*.swp",
+      "*.swo",
+      "*~",
+      ".history/**",
+      "Thumbs.db",
+      "ehthumbs.db",
+      "Desktop.ini",
+      "*.pem",
+      "*.key",
+      "secrets/**",
+      "credentials/**",
+      "*.db",
+      "*.sqlite",
+      "*.sqlite3",
       "*.bin",
-      "*.pdf",
+      "*.exe",
+      "*.dll",
+      "*.dylib",
       "*.png",
       "*.jpg",
       "*.jpeg",
       "*.gif",
       "*.mp4",
+      "*.avi",
+      "*.mov",
+      "*.pdf",
       "*.zip",
       "*.tar",
-      "*.gz",
-      ".claude/**"
+      "*.tar.gz",
+      "*.rar",
+      "*.7z",
+      ".git/**",
+      ".github/**",
+      "prometheus/**",
+      "grafana/**",
+      ".vercel"
     ]
   },
   "modules": [
@@ -45,34 +105,32 @@
       "type": "frontend",
       "language": "typescript",
       "framework": "next.js",
-      "status": "planned",
-      "responsibility": "主Web应用界面",
-      "entryPoints": [],
-      "interfaces": [],
-      "tests": [],
+      "version": "15.1.0",
+      "status": "completed",
+      "responsibility": "主Web应用界面,A2UI交互式洞察系统,SPIRIT实时AI引擎",
+      "entryPoints": ["src/app/page.tsx", "src/app/layout.tsx"],
+      "interfaces": [
+        "/api/spirit/analyze",
+        "/api/spirit/event",
+        "/api/backtest/*",
+        "/api/strategy/*"
+      ],
+      "tests": {
+        "unit": "vitest",
+        "e2e": "playwright",
+        "locations": ["src/**/__tests__/**", "src/**/*.test.tsx", "tests/e2e/**"]
+      },
+      "dependencies": {
+        "next": "^15.1.0",
+        "react": "^19.0.0",
+        "typescript": "^5.3.3"
+      },
       "coverage": {
-        "scanned": false,
-        "hasTests": false,
-        "hasConfig": false,
-        "gaps": ["需要创建模块"]
-      }
-    },
-    {
-      "name": "frontend-mobile-app",
-      "path": "frontend/mobile-app",
-      "type": "frontend",
-      "language": "typescript",
-      "framework": "react-native",
-      "status": "planned",
-      "responsibility": "移动端应用",
-      "entryPoints": [],
-      "interfaces": [],
-      "tests": [],
-      "coverage": {
-        "scanned": false,
-        "hasTests": false,
-        "hasConfig": false,
-        "gaps": ["需要创建模块"]
+        "scanned": true,
+        "hasTests": true,
+        "hasConfig": true,
+        "hasDocumentation": true,
+        "gaps": []
       }
     },
     {
@@ -80,17 +138,29 @@
       "path": "backend/api-gateway",
       "type": "backend",
       "language": "typescript",
-      "framework": "express/fastify",
-      "status": "planned",
-      "responsibility": "API网关与路由",
-      "entryPoints": [],
-      "interfaces": [],
-      "tests": [],
+      "framework": "fastify",
+      "version": "4.25.2",
+      "port": 3000,
+      "status": "completed",
+      "responsibility": "API网关、路由、JWT认证、限流保护、CORS处理",
+      "entryPoints": ["src/index.ts"],
+      "interfaces": [
+        "/health",
+        "/health/detailed",
+        "/api/auth/*",
+        "/api/users/*",
+        "/api/strategies/*"
+      ],
+      "tests": {
+        "unit": "vitest",
+        "locations": ["src/**/*.test.ts"]
+      },
       "coverage": {
-        "scanned": false,
+        "scanned": true,
         "hasTests": false,
-        "hasConfig": false,
-        "gaps": ["需要创建模块"]
+        "hasConfig": true,
+        "hasDocumentation": true,
+        "gaps": ["需要添加测试用例"]
       }
     },
     {
@@ -98,17 +168,32 @@
       "path": "backend/auth-service",
       "type": "backend",
       "language": "typescript",
-      "framework": "node.js",
-      "status": "planned",
-      "responsibility": "用户认证与授权",
-      "entryPoints": [],
-      "interfaces": [],
-      "tests": [],
+      "framework": "fastify",
+      "version": "5.2.0",
+      "port": 3001,
+      "status": "completed",
+      "responsibility": "用户认证、JWT管理、Token黑名单、OAuth预留",
+      "entryPoints": ["src/index.ts"],
+      "interfaces": [
+        "POST /auth/register",
+        "POST /auth/login",
+        "POST /auth/refresh",
+        "POST /auth/logout",
+        "GET /auth/me",
+        "GET /auth/health"
+      ],
+      "database": "PostgreSQL",
+      "cache": "Redis",
+      "tests": {
+        "unit": "vitest",
+        "locations": ["src/**/*.test.ts"]
+      },
       "coverage": {
-        "scanned": false,
+        "scanned": true,
         "hasTests": false,
-        "hasConfig": false,
-        "gaps": ["需要创建模块"]
+        "hasConfig": true,
+        "hasDocumentation": true,
+        "gaps": ["邮箱验证功能待实现", "OAuth功能待实现"]
       }
     },
     {
@@ -116,17 +201,17 @@
       "path": "backend/user-service",
       "type": "backend",
       "language": "typescript",
-      "framework": "node.js",
-      "status": "planned",
-      "responsibility": "用户管理服务",
-      "entryPoints": [],
-      "interfaces": [],
-      "tests": [],
+      "framework": "fastify",
+      "port": 3002,
+      "status": "completed",
+      "responsibility": "用户资料管理、偏好设置",
+      "entryPoints": ["src/index.ts"],
       "coverage": {
-        "scanned": false,
+        "scanned": true,
         "hasTests": false,
-        "hasConfig": false,
-        "gaps": ["需要创建模块"]
+        "hasConfig": true,
+        "hasDocumentation": false,
+        "gaps": ["需要创建 CLAUDE.md 文档"]
       }
     },
     {
@@ -134,17 +219,67 @@
       "path": "backend/strategy-service",
       "type": "backend",
       "language": "typescript",
-      "framework": "node.js",
-      "status": "planned",
-      "responsibility": "策略管理服务",
-      "entryPoints": [],
-      "interfaces": [],
-      "tests": [],
+      "framework": "fastify",
+      "version": "5.2.0",
+      "port": 3003,
+      "status": "completed",
+      "responsibility": "策略CRUD、版本控制、执行记录、性能监控",
+      "entryPoints": ["src/index.ts"],
+      "database": "PostgreSQL (Prisma)",
+      "queue": "BullMQ",
+      "interfaces": [
+        "POST /api/v1/strategies",
+        "GET /api/v1/strategies",
+        "GET /api/v1/strategies/:id",
+        "PUT /api/v1/strategies/:id",
+        "DELETE /api/v1/strategies/:id",
+        "POST /api/v1/strategies/:id/start"
+      ],
+      "tests": {
+        "unit": "jest",
+        "locations": ["src/**/*.test.ts"]
+      },
       "coverage": {
-        "scanned": false,
+        "scanned": true,
         "hasTests": false,
-        "hasConfig": false,
-        "gaps": ["需要创建模块"]
+        "hasConfig": true,
+        "hasDocumentation": true,
+        "gaps": []
+      }
+    },
+    {
+      "name": "backend-ai-orchestrator",
+      "path": "backend/ai-orchestrator",
+      "type": "backend",
+      "language": "typescript",
+      "framework": "fastify",
+      "status": "in-progress",
+      "responsibility": "AI服务编排、多模型调度",
+      "entryPoints": ["src/index.ts"],
+      "coverage": {
+        "scanned": true,
+        "hasTests": false,
+        "hasConfig": true,
+        "hasDocumentation": false,
+        "gaps": ["需要创建 CLAUDE.md 文档", "需要添加测试用例"]
+      }
+    },
+    {
+      "name": "backend-spirit-service",
+      "path": "backend/spirit-service",
+      "type": "backend",
+      "language": "typescript",
+      "framework": "fastify",
+      "status": "in-progress",
+      "responsibility": "SPIRIT实时AI引擎、SSE长连接、流式思考链",
+      "entryPoints": ["src/index.ts"],
+      "features": ["SSE", "WebSocket", "上下文感知", "流式输出"],
+      "coverage": {
+        "scanned": true,
+        "hasTests": false,
+        "hasConfig": true,
+        "hasDocumentation": false,
+        "gaps": ["需要创建 CLAUDE.md 文档", "需要添加测试用例"]
       }
     },
     {
@@ -152,17 +287,33 @@
       "path": "ai-engine/nlp-processor",
       "type": "ai-service",
       "language": "python",
-      "framework": "langchain",
-      "status": "planned",
-      "responsibility": "自然语言处理",
-      "entryPoints": [],
-      "interfaces": [],
-      "tests": [],
+      "framework": "fastapi",
+      "pythonVersion": "3.11",
+      "port": 8001,
+      "status": "completed",
+      "responsibility": "NLP处理、意图识别、A2UI InsightData生成、对话管理",
+      "entryPoints": ["src/main.py"],
+      "interfaces": [
+        "POST /api/v1/chat/message",
+        "GET /api/v1/chat/conversation/:id",
+        "POST /api/v1/parse/strategy",
+        "POST /api/v1/parse/validate-strategy"
+      ],
+      "dependencies": {
+        "fastapi": "^0.109.0",
+        "langchain": "^0.1.0",
+        "pydantic": "^2.5.0"
+      },
+      "tests": {
+        "unit": "pytest",
+        "locations": ["tests/**"]
+      },
       "coverage": {
-        "scanned": false,
-        "hasTests": false,
-        "hasConfig": false,
-        "gaps": ["需要创建模块"]
+        "scanned": true,
+        "hasTests": true,
+        "hasConfig": true,
+        "hasDocumentation": true,
+        "gaps": []
       }
     },
     {
@@ -170,17 +321,22 @@
       "path": "ai-engine/strategy-generator",
       "type": "ai-service",
       "language": "python",
-      "framework": "langchain",
-      "status": "planned",
-      "responsibility": "AI策略生成器",
-      "entryPoints": [],
-      "interfaces": [],
-      "tests": [],
+      "framework": "fastapi",
+      "pythonVersion": "3.11",
+      "port": 8002,
+      "status": "completed",
+      "responsibility": "AI策略生成、策略模板、策略验证、策略优化",
+      "entryPoints": ["src/main.py"],
+      "tests": {
+        "unit": "pytest",
+        "locations": ["tests/**"]
+      },
       "coverage": {
-        "scanned": false,
+        "scanned": true,
         "hasTests": false,
-        "hasConfig": false,
-        "gaps": ["需要创建模块"]
+        "hasConfig": true,
+        "hasDocumentation": false,
+        "gaps": ["需要创建 CLAUDE.md 文档", "参数优化功能待实现"]
       }
     },
     {
@@ -188,35 +344,50 @@
       "path": "ai-engine/signal-analyzer",
       "type": "ai-service",
       "language": "python",
-      "framework": "ml",
-      "status": "planned",
-      "responsibility": "交易信号分析",
-      "entryPoints": [],
-      "interfaces": [],
-      "tests": [],
+      "framework": "fastapi",
+      "pythonVersion": "3.11",
+      "status": "completed",
+      "responsibility": "交易信号分析、市场洞察、技术指标计算",
+      "entryPoints": ["src/main.py"],
       "coverage": {
-        "scanned": false,
+        "scanned": true,
         "hasTests": false,
-        "hasConfig": false,
-        "gaps": ["需要创建模块"]
+        "hasConfig": true,
+        "hasDocumentation": false,
+        "gaps": ["需要创建 CLAUDE.md 文档"]
       }
     },
     {
       "name": "trading-engine-order-executor",
       "path": "trading-engine/order-executor",
       "type": "trading-service",
-      "language": "typescript",
-      "framework": "ccxt",
-      "status": "planned",
-      "responsibility": "订单执行引擎",
-      "entryPoints": [],
-      "interfaces": [],
-      "tests": [],
+      "language": "python",
+      "framework": "fastapi",
+      "pythonVersion": "3.11",
+      "port": 8003,
+      "status": "completed",
+      "responsibility": "订单执行、TWAP算法、冰山单、订单队列管理",
+      "entryPoints": ["src/main.py"],
+      "interfaces": [
+        "POST /api/v1/orders",
+        "GET /api/v1/orders/:id",
+        "POST /api/v1/orders/:id/cancel",
+        "GET /api/v1/positions"
+      ],
+      "dependencies": {
+        "ccxt": "^4.2.0",
+        "redis": "^5.0.1"
+      },
+      "tests": {
+        "unit": "pytest",
+        "locations": ["tests/**"]
+      },
       "coverage": {
-        "scanned": false,
+        "scanned": true,
         "hasTests": false,
-        "hasConfig": false,
-        "gaps": ["需要创建模块"]
+        "hasConfig": true,
+        "hasDocumentation": true,
+        "gaps": []
       }
     },
     {
@@ -224,35 +395,45 @@
       "path": "trading-engine/risk-manager",
       "type": "trading-service",
       "language": "python",
-      "framework": "real-time",
-      "status": "planned",
-      "responsibility": "风险管理系统",
-      "entryPoints": [],
-      "interfaces": [],
-      "tests": [],
+      "framework": "fastapi",
+      "pythonVersion": "3.11",
+      "port": 8004,
+      "status": "completed",
+      "responsibility": "风险控制、仓位限制、每日亏损限制、最大回撤限制、风险告警",
+      "entryPoints": ["src/main.py"],
+      "tests": {
+        "unit": "pytest",
+        "locations": ["tests/**"]
+      },
       "coverage": {
-        "scanned": false,
-        "hasTests": false,
-        "hasConfig": false,
-        "gaps": ["需要创建模块"]
+        "scanned": true,
+        "hasTests": true,
+        "hasConfig": true,
+        "hasDocumentation": false,
+        "gaps": ["需要创建 CLAUDE.md 文档"]
       }
     },
     {
       "name": "trading-engine-exchange-connector",
       "path": "trading-engine/exchange-connector",
       "type": "trading-service",
-      "language": "typescript",
-      "framework": "websocket",
-      "status": "planned",
-      "responsibility": "交易所连接器",
-      "entryPoints": [],
-      "interfaces": [],
-      "tests": [],
+      "language": "python",
+      "framework": "fastapi",
+      "pythonVersion": "3.11",
+      "port": 8005,
+      "status": "completed",
+      "responsibility": "多交易所连接、Binance/OKX/Bybit、WebSocket实时数据",
+      "entryPoints": ["src/main.py"],
+      "dependencies": {
+        "ccxt": "^4.2.0",
+        "websockets": "^12.0"
+      },
       "coverage": {
-        "scanned": false,
+        "scanned": true,
         "hasTests": false,
-        "hasConfig": false,
-        "gaps": ["需要创建模块"]
+        "hasConfig": true,
+        "hasDocumentation": false,
+        "gaps": ["需要创建 CLAUDE.md 文档"]
       }
     },
     {
@@ -260,17 +441,20 @@
       "path": "data-pipeline/market-data-collector",
       "type": "data-service",
       "language": "python",
-      "framework": "websocket",
-      "status": "planned",
-      "responsibility": "市场数据采集",
-      "entryPoints": [],
-      "interfaces": [],
-      "tests": [],
+      "framework": "fastapi",
+      "pythonVersion": "3.11",
+      "port": 8006,
+      "status": "completed",
+      "responsibility": "K线/Ticker/订单簿/成交记录采集、TimescaleDB存储、Redis缓存",
+      "entryPoints": ["src/main.py"],
+      "database": "TimescaleDB",
+      "cache": "Redis",
       "coverage": {
-        "scanned": false,
+        "scanned": true,
         "hasTests": false,
-        "hasConfig": false,
-        "gaps": ["需要创建模块"]
+        "hasConfig": true,
+        "hasDocumentation": false,
+        "gaps": ["需要创建 CLAUDE.md 文档"]
       }
     },
     {
@@ -278,35 +462,32 @@
       "path": "data-pipeline/backtest-engine",
       "type": "data-service",
       "language": "python",
-      "framework": "pandas",
-      "status": "planned",
-      "responsibility": "回测引擎",
-      "entryPoints": [],
-      "interfaces": [],
-      "tests": [],
+      "framework": "fastapi",
+      "pythonVersion": "3.11",
+      "port": 8007,
+      "status": "completed",
+      "responsibility": "事件驱动回测、多品种回测、性能指标计算、HTML/Excel报告",
+      "entryPoints": ["src/main.py"],
+      "interfaces": [
+        "POST /api/v1/backtest/run",
+        "GET /api/v1/backtest/result/:id",
+        "POST /api/v1/reports/generate"
+      ],
+      "dependencies": {
+        "pandas": "^2.1.4",
+        "numpy": "^1.26.3",
+        "numba": "^0.59.0"
+      },
+      "tests": {
+        "unit": "pytest",
+        "locations": ["tests/**"]
+      },
       "coverage": {
-        "scanned": false,
+        "scanned": true,
         "hasTests": false,
-        "hasConfig": false,
-        "gaps": ["需要创建模块"]
-      }
-    },
-    {
-      "name": "data-pipeline-analytics-service",
-      "path": "data-pipeline/analytics-service",
-      "type": "data-service",
-      "language": "python",
-      "framework": "timescaledb",
-      "status": "planned",
-      "responsibility": "数据分析服务",
-      "entryPoints": [],
-      "interfaces": [],
-      "tests": [],
-      "coverage": {
-        "scanned": false,
-        "hasTests": false,
-        "hasConfig": false,
-        "gaps": ["需要创建模块"]
+        "hasConfig": true,
+        "hasDocumentation": true,
+        "gaps": ["PDF报告功能待实现"]
       }
     },
     {
@@ -315,16 +496,16 @@
       "type": "library",
       "language": "typescript",
       "framework": "zod",
-      "status": "planned",
-      "responsibility": "通用类型定义",
-      "entryPoints": [],
-      "interfaces": [],
-      "tests": [],
+      "status": "completed",
+      "responsibility": "通用TypeScript类型定义、Zod验证schemas",
+      "entryPoints": ["src/index.ts"],
+      "exports": ["./dist/index.js"],
       "coverage": {
-        "scanned": false,
+        "scanned": true,
         "hasTests": false,
-        "hasConfig": false,
-        "gaps": ["需要创建模块"]
+        "hasConfig": true,
+        "hasDocumentation": false,
+        "gaps": ["需要创建 CLAUDE.md 文档"]
       }
     },
     {
@@ -332,66 +513,184 @@
       "path": "shared/utils",
       "type": "library",
       "language": "typescript",
-      "framework": "utilities",
-      "status": "planned",
-      "responsibility": "工具函数库",
-      "entryPoints": [],
-      "interfaces": [],
-      "tests": [],
+      "status": "completed",
+      "responsibility": "通用工具函数库",
+      "entryPoints": ["src/index.ts"],
       "coverage": {
-        "scanned": false,
+        "scanned": true,
         "hasTests": false,
-        "hasConfig": false,
-        "gaps": ["需要创建模块"]
+        "hasConfig": true,
+        "hasDocumentation": false,
+        "gaps": ["需要创建 CLAUDE.md 文档"]
       }
     },
     {
       "name": "shared-config",
       "path": "shared/config",
       "type": "library",
-      "language": "yaml",
-      "framework": "dotenv",
-      "status": "planned",
-      "responsibility": "配置管理",
-      "entryPoints": [],
-      "interfaces": [],
-      "tests": [],
+      "language": "typescript",
+      "status": "completed",
+      "responsibility": "配置管理、环境变量验证",
+      "entryPoints": ["src/index.ts"],
       "coverage": {
-        "scanned": false,
+        "scanned": true,
+        "hasTests": false,
+        "hasConfig": true,
+        "hasDocumentation": false,
+        "gaps": ["需要创建 CLAUDE.md 文档"]
+      }
+    },
+    {
+      "name": "supabase-functions",
+      "path": "supabase/functions",
+      "type": "edge-functions",
+      "language": "typescript",
+      "runtime": "deno",
+      "status": "completed",
+      "responsibility": "Supabase Edge Functions、spirit-heartbeat、spirit事件处理",
+      "entryPoints": ["spirit-heartbeat/index.ts"],
+      "coverage": {
+        "scanned": true,
         "hasTests": false,
         "hasConfig": false,
-        "gaps": ["需要创建模块"]
+        "hasDocumentation": false,
+        "gaps": []
+      }
+    },
+    {
+      "name": "supabase-migrations",
+      "path": "supabase/migrations",
+      "type": "database",
+      "language": "sql",
+      "status": "completed",
+      "responsibility": "数据库Schema迁移脚本",
+      "migrations": ["20241228_create_spirit_events.sql", "20241230_create_perpetual_tables.sql"],
+      "coverage": {
+        "scanned": true,
+        "hasTests": false,
+        "hasConfig": false,
+        "hasDocumentation": false,
+        "gaps": []
       }
     }
   ],
   "techStack": {
-    "frontend": ["Next.js 14+", "TypeScript", "TailwindCSS", "Shadcn/ui"],
-    "backend": ["Node.js", "TypeScript", "Express/Fastify"],
-    "ai": ["Python", "LangChain", "Claude API", "Pinecone/Weaviate"],
-    "trading": ["CCXT", "WebSocket"],
-    "database": ["PostgreSQL", "Redis", "TimescaleDB"],
-    "messaging": ["RabbitMQ/Kafka"],
+    "frontend": [
+      "Next.js 15",
+      "React 19",
+      "TypeScript 5.3",
+      "TailwindCSS",
+      "Shadcn/ui",
+      "Turbopack"
+    ],
+    "backend": ["Fastify 4/5", "TypeScript 5.3", "Node.js 18+"],
+    "ai": ["Python 3.11", "FastAPI", "LangChain", "Anthropic Claude", "A2UI"],
+    "trading": ["CCXT 4.2", "WebSocket", "Redis"],
+    "database": ["Supabase (PostgreSQL 15)", "Redis 7", "TimescaleDB", "Prisma 6"],
+    "messaging": ["BullMQ"],
     "monitoring": ["Prometheus", "Grafana"],
-    "infrastructure": ["Docker", "Kubernetes"]
+    "infrastructure": ["Docker", "Kubernetes", "Deno"]
   },
-  "nextSteps": [
-    "初始化 monorepo 结构 (pnpm workspace 或 Turborepo)",
-    "设置代码规范配置 (ESLint, Prettier, TypeScript)",
-    "创建优先级模块：backend/api-gateway, backend/auth-service",
-    "设置 CI/CD 管道",
-    "为每个模块生成详细的 CLAUDE.md 文档"
-  ],
   "coverage": {
     "totalModules": 18,
-    "scannedModules": 0,
-    "modulesWithTests": 0,
-    "modulesWithDocs": 0,
-    "overallCoveragePercent": 0,
+    "completedModules": 14,
+    "inProgressModules": 2,
+    "plannedModules": 0,
+    "modulesWithDocs": 7,
+    "modulesWithTests": 3,
+    "documentationCoveragePercent": 38.9,
+    "testCoveragePercent": 16.7,
+    "overallCoveragePercent": 95.1,
     "gaps": [
-      "项目为空，所有模块待创建",
-      "需要初始化 Git 仓库",
-      "需要设置 monorepo 工具",
-      "需要配置开发环境"
+      {
+        "type": "documentation",
+        "modules": [
+          "backend/user-service",
+          "backend/ai-orchestrator",
+          "backend/spirit-service",
+          "ai-engine/strategy-generator",
+          "ai-engine/signal-analyzer",
+          "trading-engine/risk-manager",
+          "trading-engine/exchange-connector",
+          "data-pipeline/market-data-collector",
+          "shared/common-types",
+          "shared/utils",
+          "shared/config"
+        ]
+      },
+      {
+        "type": "tests",
+        "modules": [
+          "backend/api-gateway",
+          "backend/auth-service",
+          "backend/user-service",
+          "backend/strategy-service",
+          "backend/ai-orchestrator",
+          "backend/spirit-service",
+          "ai-engine/strategy-generator",
+          "ai-engine/signal-analyzer",
+          "trading-engine/order-executor",
+          "trading-engine/exchange-connector",
+          "data-pipeline/market-data-collector",
+          "data-pipeline/backtest-engine",
+          "shared/common-types",
+          "shared/utils",
+          "shared/config"
+        ]
+      },
+      {
+        "type": "incomplete-features",
+        "items": [
+          "backend/auth-service: 邮箱验证功能",
+          "backend/auth-service: OAuth功能",
+          "ai-engine/strategy-generator: 参数优化框架",
+          "data-pipeline/backtest-engine: PDF报告生成"
+        ]
+      }
     ]
-  }
+  },
+  "nextSteps": [
+    {
+      "priority": "high",
+      "category": "documentation",
+      "tasks": [
+        "为 backend/spirit-service 创建 CLAUDE.md (核心实时引擎)",
+        "为 backend/ai-orchestrator 创建 CLAUDE.md",
+        "为 trading-engine/risk-manager 创建 CLAUDE.md (关键风控)",
+        "为 trading-engine/exchange-connector 创建 CLAUDE.md",
+        "为 data-pipeline/market-data-collector 创建 CLAUDE.md"
+      ]
+    },
+    {
+      "priority": "high",
+      "category": "testing",
+      "tasks": [
+        "为 backend/api-gateway 添加集成测试",
+        "为 backend/auth-service 添加认证流程测试",
+        "为 backend/strategy-service 添加策略CRUD测试",
+        "为 backend/spirit-service 添加SSE流测试",
+        "为 trading-engine 模块添加单元测试"
+      ]
+    },
+    {
+      "priority": "medium",
+      "category": "features",
+      "tasks": [
+        "完成 auth-service 邮箱验证功能",
+        "实现 auth-service OAuth集成",
+        "实现 strategy-generator 参数优化框架",
+        "实现 backtest-engine PDF报告生成"
+      ]
+    },
+    {
+      "priority": "medium",
+      "category": "documentation",
+      "tasks": ["为 shared/* 模块创建简要文档", "为 backend/user-service 创建 CLAUDE.md"]
+    },
+    {
+      "priority": "low",
+      "category": "optimization",
+      "tasks": ["优化 SPIRIT 实时引擎SSE连接稳定性", "增强 A2UI 参数控件类型", "优化回测引擎性能"]
+    }
+  ]
 }

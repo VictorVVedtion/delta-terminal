@@ -9,6 +9,7 @@
 ## 目录
 
 **Part I: 系统架构**
+
 1. [概述](#1-概述)
 2. [设计原则](#2-设计原则)
 3. [系统架构全景](#3-系统架构全景)
@@ -24,34 +25,21 @@
    - 8.5 规则检查器 (Rule-based Validator)
    - 8.6 编译缓存
 
-**Part II: 协议规范**
-9. [Action 规范](#9-action-规范)
-10. [Event 规范](#10-event-规范)
-11. [审批流程](#11-审批流程)
+**Part II: 协议规范** 9. [Action 规范](#9-action-规范) 10. [Event 规范](#10-event-规范) 11.
+[审批流程](#11-审批流程)
 
-**Part III: 执行引擎**
-12. [执行管线](#12-执行管线)
-13. [Kill Switch 设计](#13-kill-switch-设计)
-    - 13.5 快速通道架构 (Critical Path)
-14. [对账与恢复](#14-对账与恢复)
+**Part III: 执行引擎** 12. [执行管线](#12-执行管线) 13. [Kill Switch 设计](#13-kill-switch-设计) -
+13.5 快速通道架构 (Critical Path) 14. [对账与恢复](#14-对账与恢复)
 
-**Part IV: 数据与可观测**
-15. [数据存储](#15-数据存储)
-16. [回测复现](#16-回测复现)
-17. [可观测性](#17-可观测性)
+**Part IV: 数据与可观测** 15. [数据存储](#15-数据存储) 16. [回测复现](#16-回测复现) 17.
+[可观测性](#17-可观测性)
 
-**Part V: Agent 智能层**
-18. [Prompt Engineering](#18-prompt-engineering)
-19. [Factor Library](#19-factor-library)
-20. [A2UI 前端规范](#20-a2ui-前端规范)
-    - 20.8.5 Agent Thinking 可视化
+**Part V: Agent 智能层** 18. [Prompt Engineering](#18-prompt-engineering) 19.
+[Factor Library](#19-factor-library) 20. [A2UI 前端规范](#20-a2ui-前端规范) - 20.8.5 Agent
+Thinking 可视化
 
-**Part VI: 实施**
-21. [技术栈](#21-技术栈)
-    - 21.2 数据库统一栈设计 (PostgreSQL + TimescaleDB)
-    - 21.4 性能约束 (最小 1 分钟粒度)
-22. [开发路线图](#22-开发路线图)
-23. [附录](#23-附录)
+**Part VI: 实施** 21. [技术栈](#21-技术栈) - 21.2 数据库统一栈设计 (PostgreSQL + TimescaleDB) -
+21.4 性能约束 (最小 1 分钟粒度) 22. [开发路线图](#22-开发路线图) 23. [附录](#23-附录)
 
 ---
 
@@ -59,7 +47,8 @@
 
 ### 1.1 产品定位
 
-Delta Terminal 是一个 AI 驱动的交易终端，让用户通过自然语言描述交易想法，系统自动将其转化为可执行的量化策略。
+Delta
+Terminal 是一个 AI 驱动的交易终端，让用户通过自然语言描述交易想法，系统自动将其转化为可执行的量化策略。
 
 ### 1.2 核心问题
 
@@ -79,10 +68,10 @@ Delta Terminal 是一个 AI 驱动的交易终端，让用户通过自然语言�
 
 系统中存在两种本质不同的任务：
 
-| 类型 | 特点 | 频率 | 执行者 |
-|------|------|------|--------|
-| **智能任务** | 需要理解、推理、判断 | 低（用户触发） | Agent + LLM |
-| **确定性任务** | 规则明确、计算密集 | 高（毫秒级） | Engine + 代码 |
+| 类型           | 特点                 | 频率           | 执行者        |
+| -------------- | -------------------- | -------------- | ------------- |
+| **智能任务**   | 需要理解、推理、判断 | 低（用户触发） | Agent + LLM   |
+| **确定性任务** | 规则明确、计算密集   | 高（毫秒级）   | Engine + 代码 |
 
 **关键设计决策：这两种任务不应该混在一起。**
 
@@ -103,12 +92,12 @@ Ontology 是连接智能与确定性的桥梁：
 ### 2.1 智能与确定性分离
 
 | Agent (智能) | Engine (确定性) |
-|--------------|-----------------|
-| 理解用户意图 | 计算因子值 |
-| 推荐因子配置 | 判断入场条件 |
-| 解释策略表现 | 执行风控检查 |
-| 建议参数调整 | 发送交易订单 |
-| 分析亏损原因 | 同步仓位状态 |
+| ------------ | --------------- |
+| 理解用户意图 | 计算因子值      |
+| 推荐因子配置 | 判断入场条件    |
+| 解释策略表现 | 执行风控检查    |
+| 建议参数调整 | 发送交易订单    |
+| 分析亏损原因 | 同步仓位状态    |
 
 Agent 按需调用，Engine 7×24 常驻。
 
@@ -138,12 +127,12 @@ Agent 按需调用，Engine 7×24 常驻。
 StrategyVersion (源) ──compile──→ RuntimePlan (产物)
 ```
 
-| 源配置 | 运行产物 |
-|--------|----------|
-| 声明式配置 | 执行顺序确定 |
-| 用户可编辑 | 参数已绑定 |
+| 源配置     | 运行产物        |
+| ---------- | --------------- |
+| 声明式配置 | 执行顺序确定    |
+| 用户可编辑 | 参数已绑定      |
 | 版本化管理 | 可缓存/可热更新 |
-| | hash 可审计 |
+|            | hash 可审计     |
 
 **保证：同 StrategyVersion + 同 RiskPolicy → 唯一 RuntimePlan**
 
@@ -283,11 +272,13 @@ Adapter   Adapter  Adapter
 **职责：** 用户交互入口
 
 **组件：**
+
 - Web UI：对话窗口、A2UI 参数配置、策略管理、图表展示
 - Mobile App：策略监控、通知推送
 - API：REST + WebSocket，支持外部集成
 
 **关键设计：**
+
 - A2UI 参数调整直接调用 Ontology Action，不经过 Agent（低延迟）
 - WebSocket 实时推送策略状态、交易事件
 - 紧急停止按钮直接调用 Kill Switch，不经过任何中间层
@@ -297,6 +288,7 @@ Adapter   Adapter  Adapter
 **职责：** 智能理解与推荐
 
 **组件：**
+
 - Conversation Agent：主对话代理
 - Skill Registry：技能注册与管理
 - SubAgents (V2)：AnalystAgent, AdvisorAgent, OptimizationAgent
@@ -304,12 +296,14 @@ Adapter   Adapter  Adapter
 **V1 设计：单 Agent + 工具**
 
 理由：
+
 1. 流程相对线性，不需要多视角
 2. 用户希望得到连贯的建议，不是多个声音
 3. 成本敏感，每次调用都是钱
 4. 调试简单，出问题容易排查
 
 **Agent 职责边界：**
+
 - ✅ 理解用户意图
 - ✅ 推荐因子和配置
 - ✅ 解释结果和建议
@@ -365,12 +359,12 @@ Skill 是 Agent 的能力单元，每个 Skill 封装一个独立的能力。
 
 #### 4.2.2 Skill 分类
 
-| 分类 | 说明 | 副作用 | 示例 |
-|------|------|--------|------|
-| **Intelligence Skills** | 需要 LLM 推理，Agent 核心能力 | 无 | understand_intent, recommend_factors |
-| **Action Skills** | 封装 Ontology Actions，有状态变更 | 有 | create_strategy, start_backtest |
-| **Query Skills** | 只读查询，获取数据 | 无 | get_strategy, list_strategies |
-| **External Skills** | 调用外部服务 | 无 | get_market_data |
+| 分类                    | 说明                              | 副作用 | 示例                                 |
+| ----------------------- | --------------------------------- | ------ | ------------------------------------ |
+| **Intelligence Skills** | 需要 LLM 推理，Agent 核心能力     | 无     | understand_intent, recommend_factors |
+| **Action Skills**       | 封装 Ontology Actions，有状态变更 | 有     | create_strategy, start_backtest      |
+| **Query Skills**        | 只读查询，获取数据                | 无     | get_strategy, list_strategies        |
+| **External Skills**     | 调用外部服务                      | 无     | get_market_data                      |
 
 #### 4.2.3 Skill 定义结构
 
@@ -380,31 +374,31 @@ Skill:
   id: string                      # 唯一标识
   name: string                    # 工具名称（LLM 调用时用）
   version: string                 # 版本
-  
+
   # 分类
   category: enum
     - INTELLIGENCE                # 智能推理
     - ACTION                      # 执行操作
     - QUERY                       # 只读查询
     - EXTERNAL                    # 外部服务
-  
+
   # 描述（用于 LLM 理解何时调用）
   description: string             # 功能描述
   when_to_use: string[]           # 使用场景
   when_not_to_use: string[]       # 不适用场景
-  
+
   # 输入输出
   input_schema: JSONSchema        # 输入参数定义
   output_schema: JSONSchema       # 输出结构定义
-  
+
   # 执行配置
   timeout_ms: int                 # 超时时间
   retry_policy: RetryPolicy       # 重试策略
-  
+
   # 权限
   requires_auth: boolean          # 是否需要用户认证
   required_permissions: string[]  # 需要的权限
-  
+
   # 关联
   triggers_action: string | null  # 触发的 Ontology Action（Action Skills）
   depends_on: string[]            # 依赖的其他 Skills
@@ -442,35 +436,34 @@ Action Skills 封装 Ontology Actions，提供更友好的接口：
 
 #### 4.2.5 V1 Skill 清单
 
-| Skill | 类别 | 描述 | 触发 Action |
-|-------|------|------|-------------|
-| understand_intent | INTELLIGENCE | 理解用户意图，提取结构化信息 | - |
-| recommend_factors | INTELLIGENCE | 推荐因子组合 | - |
-| explain_backtest | INTELLIGENCE | 解释回测结果 | - |
-| diagnose_strategy | INTELLIGENCE | 诊断策略问题 | - |
-| suggest_adjustment | INTELLIGENCE | 建议参数调整 | - |
-| generate_explanation | INTELLIGENCE | 生成人话解释 | - |
-| create_strategy | ACTION | 创建策略 | CreateStrategy |
-| modify_params | ACTION | 修改参数 | ModifyParams |
-| compile_strategy | ACTION | 编译策略 | Compile |
-| start_backtest | ACTION | 启动回测 | StartBacktest |
-| start_paper_trade | ACTION | 启动模拟交易 | StartPaperTrade |
-| request_live_approval | ACTION | 请求实盘审批 | ArmLive |
-| pause_deployment | ACTION | 暂停运行 | PauseDeployment |
-| stop_deployment | ACTION | 停止运行 | StopDeployment |
-| get_strategy | QUERY | 获取策略详情 | - |
-| list_strategies | QUERY | 列出策略 | - |
-| get_backtest_results | QUERY | 获取回测结果 | - |
-| get_deployment_status | QUERY | 获取运行状态 | - |
-| get_trade_history | QUERY | 获取交易历史 | - |
-| get_factor_library | QUERY | 获取因子库 | - |
-| get_market_data | EXTERNAL | 获取行情数据 | - |
+| Skill                 | 类别         | 描述                         | 触发 Action     |
+| --------------------- | ------------ | ---------------------------- | --------------- |
+| understand_intent     | INTELLIGENCE | 理解用户意图，提取结构化信息 | -               |
+| recommend_factors     | INTELLIGENCE | 推荐因子组合                 | -               |
+| explain_backtest      | INTELLIGENCE | 解释回测结果                 | -               |
+| diagnose_strategy     | INTELLIGENCE | 诊断策略问题                 | -               |
+| suggest_adjustment    | INTELLIGENCE | 建议参数调整                 | -               |
+| generate_explanation  | INTELLIGENCE | 生成人话解释                 | -               |
+| create_strategy       | ACTION       | 创建策略                     | CreateStrategy  |
+| modify_params         | ACTION       | 修改参数                     | ModifyParams    |
+| compile_strategy      | ACTION       | 编译策略                     | Compile         |
+| start_backtest        | ACTION       | 启动回测                     | StartBacktest   |
+| start_paper_trade     | ACTION       | 启动模拟交易                 | StartPaperTrade |
+| request_live_approval | ACTION       | 请求实盘审批                 | ArmLive         |
+| pause_deployment      | ACTION       | 暂停运行                     | PauseDeployment |
+| stop_deployment       | ACTION       | 停止运行                     | StopDeployment  |
+| get_strategy          | QUERY        | 获取策略详情                 | -               |
+| list_strategies       | QUERY        | 列出策略                     | -               |
+| get_backtest_results  | QUERY        | 获取回测结果                 | -               |
+| get_deployment_status | QUERY        | 获取运行状态                 | -               |
+| get_trade_history     | QUERY        | 获取交易历史                 | -               |
+| get_factor_library    | QUERY        | 获取因子库                   | -               |
+| get_market_data       | EXTERNAL     | 获取行情数据                 | -               |
 
 #### 4.2.6 Intent → Skill 流程
 
 ```yaml
 intent_skill_mapping:
-
   CREATE_STRATEGY:
     flow:
       - skill: understand_intent
@@ -549,23 +542,24 @@ Delta Terminal 基于 `langchain-ai/deepagents` 构建 Intelligence Layer，充�
 
 **问题**：回测报告和交易日志数据量巨大，直接塞入 Context Window 既昂贵又容易导致遗忘。
 
-**解决方案**：利用 DeepAgents 原生的 `FilesystemBackend`，将详细数据写入虚拟文件系统，Agent 按需检索。
+**解决方案**：利用 DeepAgents 原生的
+`FilesystemBackend`，将详细数据写入虚拟文件系统，Agent 按需检索。
 
 ```yaml
 filesystem_structure:
-  
+
   /backtests/{backtest_id}/
     - summary.json           # 摘要（加载到 Context）
     - trades.log             # 逐笔交易日志（按需检索）
     - equity_curve.csv       # 资金曲线数据
     - monthly_returns.json   # 月度收益
-  
+
   /traces/{deployment_id}/
     - {date}/
       - decisions.jsonl      # 决策轨迹（每行一条）
       - signals.jsonl        # 信号记录
       - risk_checks.jsonl    # 风控检查记录
-  
+
   /market/
     - {asset}/
       - ohlcv_1h.parquet     # 行情数据
@@ -576,11 +570,11 @@ agent_tools:
   - name: read_file
     description: 读取指定文件内容
     example: read_file("/backtests/bt_001/trades.log", lines="100-150")
-  
+
   - name: grep_file
     description: 在文件中搜索关键词
     example: grep_file("/traces/dep_001/2024-12-20/decisions.jsonl", "STOP_LOSS")
-  
+
   - name: list_directory
     description: 列出目录内容
     example: list_directory("/backtests/")
@@ -594,17 +588,18 @@ agent_tools:
 agent_workflow:
   1. grep_file("/traces/dep_001/2024-12-15/decisions.jsonl", "entry")
      # 找到入场决策
-  
+
   2. read_file("/traces/dep_001/2024-12-15/decisions.jsonl", lines="45-60")
      # 读取入场前后的决策轨迹
-  
+
   3. grep_file("/traces/dep_001/2024-12-15/risk_checks.jsonl", "STOP_LOSS")
      # 找到止损触发记录
-  
+
   4. # 综合分析，生成解释
 ```
 
 **优势**：
+
 - Token 消耗降低 90%+（只加载必要片段）
 - 分析准确度提升（专注相关数据）
 - 支持追溯任意历史时刻
@@ -625,7 +620,7 @@ agent = create_deep_agent(
         increase_leverage_tool,  # 增加杠杆
         modify_risk_policy_tool, # 修改风控
     ],
-    
+
     # 硬编码中断点：这些操作必须人类审批
     interrupt_on={
         "arm_live_tool": {
@@ -644,7 +639,7 @@ agent = create_deep_agent(
             "allowed_decisions": ["approve", "reject"]
         }
     },
-    
+
     # 中断时的 UI 行为
     interrupt_ui={
         "show_modal": True,
@@ -713,6 +708,7 @@ agent = create_deep_agent(
 ```
 
 **安全保证**：
+
 - 中断是在 LangGraph 运行时层面实现的，不是 UI 层面的弹窗
 - 在获得 `ApprovalToken` 之前，Agent 物理上无法继续执行
 - 构成代码级的安全屏障，而非应用层的"建议"
@@ -722,6 +718,7 @@ agent = create_deep_agent(
 **调整**：原计划 SubAgents 在 V2 引入，现建议 V1 即引入轻量级 AnalystAgent。
 
 **理由**：
+
 1. 主 Agent 承载大量上下文（闲聊、修改记录），影响分析质量
 2. 深度分析需要纯净上下文保证逻辑清晰
 3. DeepAgents 创建 SubAgent 非常简单
@@ -732,7 +729,7 @@ agent = create_deep_agent(
 # V1 轻量级 SubAgent 配置
 agent = create_deep_agent(
     tools=[...],
-    
+
     subagents=[
         {
             "name": "AnalystAgent",
@@ -773,11 +770,12 @@ main_agent_workflow:
          2. grep_file("STOP_LOSS") → 找到止损记录
          3. calculate_metrics → 计算胜率、盈亏比变化
          4. 返回分析报告给 Main Agent
-  
+
   4. Main Agent 整合分析结果，用用户友好的语言解释
 ```
 
 **优势**：
+
 - 主对话流保持整洁（闲聊和分析分离）
 - 分析质量提升（纯净上下文）
 - 成本可控（只在需要深度分析时 spawn）
@@ -787,6 +785,7 @@ main_agent_workflow:
 **职责：** 交易领域的统一语言
 
 **组件：**
+
 - Objects：领域对象定义
 - Links：对象关系
 - Actions：写操作入口
@@ -800,6 +799,7 @@ main_agent_workflow:
 **职责：** 编译产物管理
 
 **设计：**
+
 - StrategyVersion 是声明式源配置
 - RuntimePlan 是编译后的执行计划
 - 编译过程是确定性的，同输入 → 同输出
@@ -812,6 +812,7 @@ main_agent_workflow:
 **职责：** 确定性执行
 
 **组件：**
+
 - Signal Engine：因子计算、信号生成
 - Risk Engine：静态检查 + 动态评估
 - Backtest Engine：历史模拟
@@ -820,6 +821,7 @@ main_agent_workflow:
 - Reconciliation：对账系统
 
 **关键设计：**
+
 - 共享 Signal + Risk 管线，只换 Execution Adapter
 - Engine 订阅 RuntimePlan 更新（事件驱动），不轮询 Ontology
 - 纯代码执行，不调用 LLM
@@ -829,6 +831,7 @@ main_agent_workflow:
 **职责：** 基础设施
 
 **组件：**
+
 - Database (PostgreSQL + TimescaleDB)：策略、订单、审计、行情、因子
 - Cache (Redis)：RuntimePlan、热配置、状态快照、消息队列
 - Object Store (S3)：报告、导出、归档
@@ -840,189 +843,201 @@ main_agent_workflow:
 ### 5.1 核心对象
 
 #### Strategy
+
 策略主体，管理配置生命周期。
 
-| 属性 | 说明 |
-|------|------|
-| id | 策略唯一标识 |
-| name | 策略名称 |
-| owner_id | 所属用户 |
-| state | 配置状态 (DRAFT / READY / ARCHIVED) |
-| version | 当前版本号 |
-| latest_version_id | 最新 StrategyVersion ID |
-| created_at | 创建时间 |
-| updated_at | 更新时间 |
+| 属性              | 说明                                |
+| ----------------- | ----------------------------------- |
+| id                | 策略唯一标识                        |
+| name              | 策略名称                            |
+| owner_id          | 所属用户                            |
+| state             | 配置状态 (DRAFT / READY / ARCHIVED) |
+| version           | 当前版本号                          |
+| latest_version_id | 最新 StrategyVersion ID             |
+| created_at        | 创建时间                            |
+| updated_at        | 更新时间                            |
 
 #### StrategyVersion
+
 不可变配置快照，运行实例绑定它。
 
-| 属性 | 说明 |
-|------|------|
-| id | 版本唯一标识 |
-| strategy_id | 所属策略 |
-| version_number | 版本号 |
-| asset | 交易标的 |
-| direction | 方向 (long / short / both) |
-| timeframe | 时间周期 |
-| factors | 因子配置列表 |
-| entry_logic | 入场逻辑 |
-| exit_logic | 出场逻辑 |
-| position_sizing | 仓位管理 |
-| risk_policy_id | 风控策略引用 |
-| config_hash | 配置哈希 |
-| created_at | 创建时间 |
-| parent_version_id | 父版本 (fork 时) |
+| 属性              | 说明                       |
+| ----------------- | -------------------------- |
+| id                | 版本唯一标识               |
+| strategy_id       | 所属策略                   |
+| version_number    | 版本号                     |
+| asset             | 交易标的                   |
+| direction         | 方向 (long / short / both) |
+| timeframe         | 时间周期                   |
+| factors           | 因子配置列表               |
+| entry_logic       | 入场逻辑                   |
+| exit_logic        | 出场逻辑                   |
+| position_sizing   | 仓位管理                   |
+| risk_policy_id    | 风控策略引用               |
+| config_hash       | 配置哈希                   |
+| created_at        | 创建时间                   |
+| parent_version_id | 父版本 (fork 时)           |
 
 #### Factor
+
 因子定义，可复用的信号组件。
 
-| 属性 | 说明 |
-|------|------|
-| id | 因子唯一标识 |
-| type | 因子类型 (RSI_OVERSOLD, SUPPORT_TEST, ...) |
-| name | 人话名称 |
-| tech_name | 技术名称 |
-| category | 分类 (momentum / volatility / volume / price) |
-| inputs | 输入定义 |
-| params | 参数定义 |
-| default_params | 默认参数值 |
-| param_constraints | 参数约束 |
-| output | 输出定义 |
-| explanation | 人话解释 |
+| 属性              | 说明                                          |
+| ----------------- | --------------------------------------------- |
+| id                | 因子唯一标识                                  |
+| type              | 因子类型 (RSI_OVERSOLD, SUPPORT_TEST, ...)    |
+| name              | 人话名称                                      |
+| tech_name         | 技术名称                                      |
+| category          | 分类 (momentum / volatility / volume / price) |
+| inputs            | 输入定义                                      |
+| params            | 参数定义                                      |
+| default_params    | 默认参数值                                    |
+| param_constraints | 参数约束                                      |
+| output            | 输出定义                                      |
+| explanation       | 人话解释                                      |
 
 #### RiskPolicy
+
 风控规则集。
 
-| 属性 | 说明 |
-|------|------|
-| id | 规则集唯一标识 |
-| name | 名称 |
-| tier | 等级 (conservative / moderate / aggressive) |
-| static_constraints | 静态约束列表 |
-| dynamic_constraints | 动态约束列表 |
-| circuit_breakers | 熔断规则列表 |
+| 属性                | 说明                                        |
+| ------------------- | ------------------------------------------- |
+| id                  | 规则集唯一标识                              |
+| name                | 名称                                        |
+| tier                | 等级 (conservative / moderate / aggressive) |
+| static_constraints  | 静态约束列表                                |
+| dynamic_constraints | 动态约束列表                                |
+| circuit_breakers    | 熔断规则列表                                |
 
 #### RuntimePlan
+
 编译产物。
 
-| 属性 | 说明 |
-|------|------|
-| id | 计划唯一标识 |
-| strategy_version_id | 源配置 ID |
-| compiled_at | 编译时间 |
-| runtime_plan_hash | 编译产物哈希 |
-| parameter_resolution | 参数解析记录 |
-| execution_dag | 展开的执行图 |
-| bound_params | 绑定后的参数 |
-| exit_rules | 解析后的出场规则 |
-| risk_rules | 动态约束 AST |
-| valid_from | 生效时间 |
-| valid_until | 失效时间 |
+| 属性                 | 说明             |
+| -------------------- | ---------------- |
+| id                   | 计划唯一标识     |
+| strategy_version_id  | 源配置 ID        |
+| compiled_at          | 编译时间         |
+| runtime_plan_hash    | 编译产物哈希     |
+| parameter_resolution | 参数解析记录     |
+| execution_dag        | 展开的执行图     |
+| bound_params         | 绑定后的参数     |
+| exit_rules           | 解析后的出场规则 |
+| risk_rules           | 动态约束 AST     |
+| valid_from           | 生效时间         |
+| valid_until          | 失效时间         |
 
 #### Deployment
+
 运行实例。
 
-| 属性 | 说明 |
-|------|------|
-| id | 实例唯一标识 |
-| strategy_id | 所属策略 |
-| strategy_version_id | 绑定的配置版本 |
-| runtime_plan_id | 绑定的运行计划 |
-| mode | 模式 (paper / live) |
-| state | 运行状态 |
-| started_at | 启动时间 |
-| metrics | 运行指标 |
+| 属性                | 说明                |
+| ------------------- | ------------------- |
+| id                  | 实例唯一标识        |
+| strategy_id         | 所属策略            |
+| strategy_version_id | 绑定的配置版本      |
+| runtime_plan_id     | 绑定的运行计划      |
+| mode                | 模式 (paper / live) |
+| state               | 运行状态            |
+| started_at          | 启动时间            |
+| metrics             | 运行指标            |
 
 #### OrderIntent
+
 意图单，表达交易意图。
 
-| 属性 | 说明 |
-|------|------|
-| id | 意图单唯一标识 |
-| deployment_id | 所属运行实例 |
-| direction | 方向 (buy / sell) |
-| target_size | 目标仓位 |
-| max_slippage | 最大滑点 |
-| reason | 触发原因 |
-| signal_snapshot | 信号快照 |
-| created_at | 创建时间 |
+| 属性            | 说明              |
+| --------------- | ----------------- |
+| id              | 意图单唯一标识    |
+| deployment_id   | 所属运行实例      |
+| direction       | 方向 (buy / sell) |
+| target_size     | 目标仓位          |
+| max_slippage    | 最大滑点          |
+| reason          | 触发原因          |
+| signal_snapshot | 信号快照          |
+| created_at      | 创建时间          |
 
 #### Order
+
 交易所订单。
 
-| 属性 | 说明 |
-|------|------|
-| id | 订单唯一标识 |
-| order_intent_id | 关联意图单 |
-| deployment_id | 所属运行实例 |
-| exchange_order_id | 交易所订单 ID |
-| asset | 交易标的 |
-| direction | 方向 |
-| order_type | 订单类型 (market / limit) |
-| size | 数量 |
-| price | 价格 (limit 时) |
-| status | 订单状态 |
-| created_at | 创建时间 |
-| updated_at | 更新时间 |
+| 属性              | 说明                      |
+| ----------------- | ------------------------- |
+| id                | 订单唯一标识              |
+| order_intent_id   | 关联意图单                |
+| deployment_id     | 所属运行实例              |
+| exchange_order_id | 交易所订单 ID             |
+| asset             | 交易标的                  |
+| direction         | 方向                      |
+| order_type        | 订单类型 (market / limit) |
+| size              | 数量                      |
+| price             | 价格 (limit 时)           |
+| status            | 订单状态                  |
+| created_at        | 创建时间                  |
+| updated_at        | 更新时间                  |
 
 #### Fill
+
 成交回报（append-only，不可变）。
 
-| 属性 | 说明 |
-|------|------|
-| id | 成交唯一标识 |
-| order_id | 关联订单 |
+| 属性             | 说明          |
+| ---------------- | ------------- |
+| id               | 成交唯一标识  |
+| order_id         | 关联订单      |
 | exchange_fill_id | 交易所成交 ID |
-| price | 成交价格 |
-| size | 成交数量 |
-| fees | 手续费 |
-| timestamp | 成交时间 |
+| price            | 成交价格      |
+| size             | 成交数量      |
+| fees             | 手续费        |
+| timestamp        | 成交时间      |
 
 #### Position
+
 持仓。
 
-| 属性 | 说明 |
-|------|------|
-| id | 持仓唯一标识 |
-| deployment_id | 所属运行实例 |
-| asset | 交易标的 |
-| direction | 方向 |
-| size | 持仓数量 |
-| entry_price | 入场均价 |
-| current_price | 当前价格 |
-| unrealized_pnl | 未实现盈亏 |
-| stop_loss_price | 止损价 |
-| take_profit_price | 止盈价 |
+| 属性              | 说明         |
+| ----------------- | ------------ |
+| id                | 持仓唯一标识 |
+| deployment_id     | 所属运行实例 |
+| asset             | 交易标的     |
+| direction         | 方向         |
+| size              | 持仓数量     |
+| entry_price       | 入场均价     |
+| current_price     | 当前价格     |
+| unrealized_pnl    | 未实现盈亏   |
+| stop_loss_price   | 止损价       |
+| take_profit_price | 止盈价       |
 
 #### Backtest
+
 回测结果摘要。
 
-| 属性 | 说明 |
-|------|------|
-| id | 回测唯一标识 |
-| strategy_version_id | 策略版本 |
-| runtime_plan_hash | 运行计划哈希 |
-| dataset | 数据集信息 |
-| execution_model | 执行模型参数 |
-| results | 结果摘要 |
-| report_ref | 报告引用 |
-| created_at | 创建时间 |
+| 属性                | 说明         |
+| ------------------- | ------------ |
+| id                  | 回测唯一标识 |
+| strategy_version_id | 策略版本     |
+| runtime_plan_hash   | 运行计划哈希 |
+| dataset             | 数据集信息   |
+| execution_model     | 执行模型参数 |
+| results             | 结果摘要     |
+| report_ref          | 报告引用     |
+| created_at          | 创建时间     |
 
 #### AuditLog
+
 审计日志。
 
-| 属性 | 说明 |
-|------|------|
-| id | 日志唯一标识 |
-| action_id | 关联 Action ID |
-| action_type | Action 类型 |
-| actor | 执行者 |
-| correlation_id | 关联 ID |
-| causation_id | 因果 ID |
-| input | 输入参数 |
-| output | 输出结果 |
-| affected_objects | 影响的对象 |
-| timestamp | 时间戳 |
+| 属性             | 说明           |
+| ---------------- | -------------- |
+| id               | 日志唯一标识   |
+| action_id        | 关联 Action ID |
+| action_type      | Action 类型    |
+| actor            | 执行者         |
+| correlation_id   | 关联 ID        |
+| causation_id     | 因果 ID        |
+| input            | 输入参数       |
+| output           | 输出结果       |
+| affected_objects | 影响的对象     |
+| timestamp        | 时间戳         |
 
 ### 5.2 对象关系
 
@@ -1048,27 +1063,27 @@ Strategy ──派生字段──→ derived_status (paper_count, live_count, ..
 
 ### 5.3 V1 对象清单
 
-| 优先级 | 对象 | 说明 |
-|--------|------|------|
-| P0 | Strategy | 策略主体 |
-| P0 | StrategyVersion | 不可变配置快照 |
-| P0 | Factor | 因子定义 |
-| P0 | RiskPolicy | 风控规则集 |
-| P0 | RuntimePlan | 编译产物 |
-| P0 | Deployment | 运行实例 |
-| P0 | Backtest | 回测结果摘要 |
-| P0 | OrderIntent | 意图单 |
-| P0 | Order | 交易所订单 |
-| P0 | Position | 持仓 |
-| P0 | AuditLog | 审计日志 |
-| P1 | Fill | 成交回报 |
-| P1 | DecisionTrace | 决策轨迹 |
-| P1 | Alert | 告警 |
-| P1 | PendingApproval | 待审批提案 |
-| P1 | ApprovalToken | 审批令牌 |
-| P1 | ReconciliationCheckpoint | 对账检查点 |
-| P2 | Incident | 事故记录 |
-| P2 | Notification | 通知记录 |
+| 优先级 | 对象                     | 说明           |
+| ------ | ------------------------ | -------------- |
+| P0     | Strategy                 | 策略主体       |
+| P0     | StrategyVersion          | 不可变配置快照 |
+| P0     | Factor                   | 因子定义       |
+| P0     | RiskPolicy               | 风控规则集     |
+| P0     | RuntimePlan              | 编译产物       |
+| P0     | Deployment               | 运行实例       |
+| P0     | Backtest                 | 回测结果摘要   |
+| P0     | OrderIntent              | 意图单         |
+| P0     | Order                    | 交易所订单     |
+| P0     | Position                 | 持仓           |
+| P0     | AuditLog                 | 审计日志       |
+| P1     | Fill                     | 成交回报       |
+| P1     | DecisionTrace            | 决策轨迹       |
+| P1     | Alert                    | 告警           |
+| P1     | PendingApproval          | 待审批提案     |
+| P1     | ApprovalToken            | 审批令牌       |
+| P1     | ReconciliationCheckpoint | 对账检查点     |
+| P2     | Incident                 | 事故记录       |
+| P2     | Notification             | 通知记录       |
 
 ---
 
@@ -1107,11 +1122,11 @@ Strategy ──派生字段──→ derived_status (paper_count, live_count, ..
 
 **状态允许的 Actions：**
 
-| 状态 | 允许的 Actions |
-|------|----------------|
-| DRAFT | ModifyParams, Compile, Archive |
-| READY | ForkVersion, StartPaper, Archive |
-| ARCHIVED | ForkVersion |
+| 状态     | 允许的 Actions                   |
+| -------- | -------------------------------- |
+| DRAFT    | ModifyParams, Compile, Archive   |
+| READY    | ForkVersion, StartPaper, Archive |
+| ARCHIVED | ForkVersion                      |
 
 ### 6.2 Deployment 状态机
 
@@ -1156,16 +1171,17 @@ Strategy ──派生字段──→ derived_status (paper_count, live_count, ..
 
 **状态允许的 Actions：**
 
-| 状态 | 允许的 Actions |
-|------|----------------|
-| PAPER_RUNNING | Pause, Stop, ArmLive |
-| LIVE_ARMED | CancelArm, StartLive |
-| LIVE_RUNNING | Pause, Stop |
-| PAUSED | Resume, Stop |
-| STOPPED | (终态) |
-| ERROR | Acknowledge, Resolve, Stop |
+| 状态          | 允许的 Actions             |
+| ------------- | -------------------------- |
+| PAPER_RUNNING | Pause, Stop, ArmLive       |
+| LIVE_ARMED    | CancelArm, StartLive       |
+| LIVE_RUNNING  | Pause, Stop                |
+| PAUSED        | Resume, Stop               |
+| STOPPED       | (终态)                     |
+| ERROR         | Acknowledge, Resolve, Stop |
 
 **重要约束：** LIVE_RUNNING 状态下不允许直接 ModifyParams，必须走版本化升级流程：
+
 ```
 ForkVersion → Compile → 创建新 Deployment → 停止旧 Deployment
 ```
@@ -1197,6 +1213,7 @@ ForkVersion → Compile → 创建新 Deployment → 停止旧 Deployment
 ```
 
 **关键设计：**
+
 - Fill 是 append-only（不可变、幂等）
 - Position 从 Fills 聚合，或由 Engine 维护但可从 Fills 重建
 
@@ -1215,6 +1232,7 @@ ForkVersion → Compile → 创建新 Deployment → 停止旧 Deployment
 **约束类型：**
 
 #### 参数范围约束
+
 ```
 leverage ∈ [1, 10]
 stop_loss ∈ [1%, 10%]
@@ -1222,6 +1240,7 @@ position_size ∈ [5%, 50%]
 ```
 
 #### 关系约束
+
 ```
 risk_level = conservative → leverage ≤ 3
 risk_level = conservative → stop_loss ≤ 3%
@@ -1229,6 +1248,7 @@ take_profit > stop_loss
 ```
 
 #### 用户等级约束
+
 ```
 tier = newbie → max_strategies ≤ 3
 tier = newbie → leverage ≤ 3
@@ -1237,11 +1257,11 @@ tier = newbie → live_trading = disabled
 
 **违反时行为：**
 
-| 行为 | 说明 |
-|------|------|
-| BLOCK | 拒绝操作，返回错误 |
+| 行为         | 说明                                          |
+| ------------ | --------------------------------------------- |
+| BLOCK        | 拒绝操作，返回错误                            |
 | AUTO_CORRECT | 自动修正到合法值，记录到 parameter_resolution |
-| WARN | 允许但返回警告 |
+| WARN         | 允许但返回警告                                |
 
 ### 7.2 动态约束 (Dynamic Constraints)
 
@@ -1256,24 +1276,28 @@ tier = newbie → live_trading = disabled
 **约束类型：**
 
 #### 保证金约束
+
 ```
 available_margin > required_margin × 1.5
 → 违反时 BLOCK
 ```
 
 #### 回撤约束
+
 ```
 daily_drawdown < 10%
 → 违反时 AUTO_PAUSE
 ```
 
 #### 连亏约束
+
 ```
 consecutive_losses < 3
 → 违反时 COOLDOWN (1h)
 ```
 
 #### 波动约束
+
 ```
 current_volatility < 3 × avg_volatility
 → 违反时 WARN
@@ -1284,6 +1308,7 @@ current_volatility < 3 × avg_volatility
 约束规则使用受限 DSL（AST 形式），不使用字符串 eval。
 
 **允许的操作：**
+
 - 比较：`>`, `<`, `>=`, `<=`, `==`, `!=`
 - 算术：`+`, `-`, `*`, `/`
 - 逻辑：`AND`, `OR`, `NOT`
@@ -1291,6 +1316,7 @@ current_volatility < 3 × avg_volatility
 - 窗口函数：`count_in_window`, `rate_in_window`
 
 **AST 示例：**
+
 ```
 规则: available_margin > required_margin * 1.5
 
@@ -1422,15 +1448,13 @@ RuntimePlan:
 Agent 生成的配置可能包含微妙的逻辑漏洞。Compiler 必须进行静态检查，拒绝生成有缺陷的 RuntimePlan。
 
 > **V1 设计决策**：使用**规则检查器**而非 SMT 求解器（如 Z3）。
-> 
-> 理由：将复杂金融时序逻辑转化为一阶逻辑公式是无底洞，容易误报，会拖死上线进度。
-> 规则检查器能覆盖 90% 的低级错误，开发成本只有 SMT 的 1%。
+>
+> 理由：将复杂金融时序逻辑转化为一阶逻辑公式是无底洞，容易误报，会拖死上线进度。规则检查器能覆盖 90% 的低级错误，开发成本只有 SMT 的 1%。
 
 #### 8.5.1 检查项清单
 
 ```yaml
 validation_rules:
-
   # 1. 止损可达性检查（硬编码规则）
   stop_loss_reachability:
     description: 确保止损条件在物理上可以触发
@@ -1439,12 +1463,12 @@ validation_rules:
         code: |
           if direction == LONG and stop_loss_price >= entry_price:
               return Error("做多时止损必须低于入场价")
-      
+
       - name: short_stop_above_entry
         code: |
           if direction == SHORT and stop_loss_price <= entry_price:
               return Error("做空时止损必须高于入场价")
-      
+
       - name: stop_loss_percentage_valid
         code: |
           if stop_loss_percentage <= 0 or stop_loss_percentage >= 100:
@@ -1459,13 +1483,13 @@ validation_rules:
           for param in [rsi_period, ma_period, atr_period]:
               if param <= 0:
                   return Error(f"{param.name} 必须为正整数")
-      
+
       - name: percentage_bounds
         code: |
           for param in [take_profit, stop_loss, trailing_delta]:
               if not (0 < param < 100):
                   return Error(f"{param.name} 必须在 0-100% 之间")
-      
+
       - name: leverage_bounds
         code: |
           if leverage < 1 or leverage > MAX_LEVERAGE:
@@ -1480,12 +1504,12 @@ validation_rules:
           for factor in strategy.factors:
               if factor.id not in factor_library:
                   return Error(f"因子 {factor.id} 不存在于因子库")
-      
+
       - name: no_circular_dependencies
         code: |
           if has_cycle(factor_dependency_graph):
               return Error("因子依赖图存在循环")
-      
+
       - name: sufficient_data_history
         code: |
           max_lookback = max(factor.lookback_period for factor in strategy.factors)
@@ -1500,7 +1524,7 @@ validation_rules:
         code: |
           if not has_stop_loss(strategy) and not has_max_drawdown(strategy):
               return Error("必须设置止损或最大回撤限制")
-      
+
       - name: position_limit_defined
         code: |
           if not has_position_limit(strategy):
@@ -1514,7 +1538,7 @@ validation_rules:
         code: |
           if take_profit_percentage <= stop_loss_percentage:
               return Warning("止盈比例小于止损比例，盈亏比 < 1")
-      
+
       - name: entry_exit_not_identical
         code: |
           if entry_condition == exit_condition:
@@ -1547,33 +1571,33 @@ class ValidationResult:
 
 class RuleValidator:
     """规则检查器 - V1 采用硬编码规则而非 SMT 求解器"""
-    
+
     def validate(self, strategy_version: StrategyVersion) -> List[ValidationResult]:
         results = []
-        
+
         # 1. 止损可达性
         results.extend(self._check_stop_loss(strategy_version))
-        
+
         # 2. 参数范围
         results.extend(self._check_parameter_sanity(strategy_version))
-        
+
         # 3. 因子 DAG
         results.extend(self._check_factor_dag(strategy_version))
-        
+
         # 4. 风控完备性
         results.extend(self._check_risk_completeness(strategy_version))
-        
+
         # 5. 逻辑一致性
         results.extend(self._check_logic_consistency(strategy_version))
-        
+
         return results
-    
+
     def _check_stop_loss(self, sv: StrategyVersion) -> List[ValidationResult]:
         results = []
-        
+
         direction = sv.entry_rules.direction
         stop_loss = sv.exit_rules.stop_loss
-        
+
         if direction == "LONG" and stop_loss.trigger_price >= sv.entry_rules.trigger_price:
             results.append(ValidationResult(
                 passed=False,
@@ -1583,11 +1607,11 @@ class RuleValidator:
                 field="exit_rules.stop_loss.trigger_price",
                 suggestion="将止损设置为入场价的 95%-98%"
             ))
-        
+
         # ... 其他规则
-        
+
         return results
-    
+
     def should_block_compile(self, results: List[ValidationResult]) -> bool:
         """是否应该阻止编译"""
         return any(r.severity in [Severity.FATAL, Severity.ERROR] for r in results)
@@ -1595,12 +1619,12 @@ class RuleValidator:
 
 #### 8.5.3 错误分类与处理
 
-| 错误级别 | 处理方式 | 示例 |
-|---------|---------|------|
-| **FATAL** | 拒绝编译，返回错误给 Agent | 做多时止损高于入场价 |
-| **ERROR** | 拒绝编译，需要用户确认修复 | 因子依赖循环 |
-| **WARNING** | 记录警告，继续编译 | 盈亏比小于 1 |
-| **INFO** | 记录信息，继续编译 | 参数使用了默认值 |
+| 错误级别    | 处理方式                   | 示例                 |
+| ----------- | -------------------------- | -------------------- |
+| **FATAL**   | 拒绝编译，返回错误给 Agent | 做多时止损高于入场价 |
+| **ERROR**   | 拒绝编译，需要用户确认修复 | 因子依赖循环         |
+| **WARNING** | 记录警告，继续编译         | 盈亏比小于 1         |
+| **INFO**    | 记录信息，继续编译         | 参数使用了默认值     |
 
 #### 8.5.4 编译错误反馈给 Agent
 
@@ -1608,41 +1632,39 @@ class RuleValidator:
 
 ```yaml
 compile_error:
-  error_code: "E_STOP_LOSS_UNREACHABLE"
-  severity: "FATAL"
-  
+  error_code: 'E_STOP_LOSS_UNREACHABLE'
+  severity: 'FATAL'
+
   location:
-    field: "exit_rules.stop_loss.trigger_price"
+    field: 'exit_rules.stop_loss.trigger_price'
     value: 45000
-    
+
   context:
-    entry_condition: "price > 44000"
-    direction: "LONG"
-    
+    entry_condition: 'price > 44000'
+    direction: 'LONG'
+
   explanation: |
     止损价格 (45000) 高于入场条件价格 (44000)。
     做多时，止损应设置在入场价格下方才能在价格下跌时触发。
-    
+
   suggestion: |
     建议将止损价格设置为入场价格的 95%-98%，例如 42000-43000。
-    
+
   related_docs:
-    - "/docs/stop-loss-best-practices"
+    - '/docs/stop-loss-best-practices'
 ```
 
 **Agent 处理流程**：
 
 ```yaml
 agent_error_handling:
-  
   on_compile_error:
-    1. 向用户解释问题（使用 explanation）
-    2. 提出修复建议（使用 suggestion）
-    3. 如果用户确认，自动调用 ModifyParams 修复
-    4. 重新触发编译
+    1. 向用户解释问题（使用 explanation） 2. 提出修复建议（使用 suggestion） 3.
+    如果用户确认，自动调用 ModifyParams 修复 4. 重新触发编译
 ```
 
 > **V2 扩展**：如果规则检查器无法覆盖某些复杂场景，可考虑引入：
+>
 > - 历史回放检查：在历史数据上模拟入场条件是否触发
 > - 符号执行：对特定路径进行轻量级符号分析
 
@@ -1655,7 +1677,7 @@ compile_cache:
   key: SHA256(strategy_version_id + risk_policy_version)
   value: RuntimePlan
   ttl: 永久（输入不变，输出不变）
-  
+
   invalidation:
     - risk_policy 更新时，清除相关缓存
     - factor_library 更新时，清除所有缓存
@@ -1669,20 +1691,21 @@ compile_cache:
 
 所有写操作的统一格式。
 
-| 字段 | 类型 | 必填 | 说明 |
-|------|------|------|------|
-| action_id | string | 系统生成 | 唯一标识 |
-| action_type | string | 是 | Action 类型 |
-| idempotency_key | string | 是 | 幂等键（调用方生成） |
-| actor | object | 是 | 执行者 {type, id} |
-| correlation_id | string | 是 | 关联ID（一次完整流程共享） |
-| causation_id | string | 否 | 因果ID（由哪个 Event 触发） |
-| expected_version | int | 否 | 乐观锁（目标资源的预期版本） |
-| approval_token | string | 否 | 审批令牌（敏感操作必须携带） |
-| timestamp | datetime | 是 | 请求时间 |
-| input | object | 是 | Action 输入参数 |
+| 字段             | 类型     | 必填     | 说明                         |
+| ---------------- | -------- | -------- | ---------------------------- |
+| action_id        | string   | 系统生成 | 唯一标识                     |
+| action_type      | string   | 是       | Action 类型                  |
+| idempotency_key  | string   | 是       | 幂等键（调用方生成）         |
+| actor            | object   | 是       | 执行者 {type, id}            |
+| correlation_id   | string   | 是       | 关联ID（一次完整流程共享）   |
+| causation_id     | string   | 否       | 因果ID（由哪个 Event 触发）  |
+| expected_version | int      | 否       | 乐观锁（目标资源的预期版本） |
+| approval_token   | string   | 否       | 审批令牌（敏感操作必须携带） |
+| timestamp        | datetime | 是       | 请求时间                     |
+| input            | object   | 是       | Action 输入参数              |
 
 **actor.type 取值：**
+
 - USER：用户操作
 - AGENT：Agent 操作
 - ENGINE：Engine 操作
@@ -1691,17 +1714,20 @@ compile_cache:
 ### 9.2 幂等键设计
 
 **❌ 错误做法：包含 timestamp**
+
 ```
 "create_strategy_1703073600"  ← 重试会生成新 key
 ```
 
 **✅ 正确做法：使用稳定业务键**
+
 ```
 "user_abc|create_strategy|btc_dip_v1"
 "dep_xyz|signal_2024-12-20T15:00|entry"
 ```
 
 **幂等语义：**
+
 - 同 idempotency_key 重复调用：
   - 如果之前成功 → 返回 IDEMPOTENT_HIT + 原始结果
   - 如果之前失败 → 允许重试
@@ -1709,56 +1735,57 @@ compile_cache:
 
 ### 9.3 ActionResult
 
-| 字段 | 类型 | 说明 |
-|------|------|------|
-| action_id | string | 原始请求ID |
-| status | string | 执行状态 |
-| output | object | Action 输出 |
-| new_versions | array | 版本变更 |
-| emitted_events | array | 产生的事件 |
-| validation_errors | array | 验证错误（如果失败） |
-| warnings | array | 警告信息 |
-| current_version | int | 当前版本（冲突时返回） |
+| 字段              | 类型   | 说明                   |
+| ----------------- | ------ | ---------------------- |
+| action_id         | string | 原始请求ID             |
+| status            | string | 执行状态               |
+| output            | object | Action 输出            |
+| new_versions      | array  | 版本变更               |
+| emitted_events    | array  | 产生的事件             |
+| validation_errors | array  | 验证错误（如果失败）   |
+| warnings          | array  | 警告信息               |
+| current_version   | int    | 当前版本（冲突时返回） |
 
 **status 取值：**
 
-| 状态 | 说明 |
-|------|------|
-| OK | 成功 |
-| REJECTED | 被拒绝（权限/状态） |
-| CONFLICT | 版本冲突 |
-| VALIDATION_FAILED | 约束验证失败 |
-| APPROVAL_REQUIRED | 需要审批 |
-| IDEMPOTENT_HIT | 幂等命中（已执行过） |
-| ERROR | 系统错误 |
+| 状态              | 说明                 |
+| ----------------- | -------------------- |
+| OK                | 成功                 |
+| REJECTED          | 被拒绝（权限/状态）  |
+| CONFLICT          | 版本冲突             |
+| VALIDATION_FAILED | 约束验证失败         |
+| APPROVAL_REQUIRED | 需要审批             |
+| IDEMPOTENT_HIT    | 幂等命中（已执行过） |
+| ERROR             | 系统错误             |
 
 ### 9.4 版本冲突处理
 
 当 expected_version 不匹配时：
+
 1. 返回 CONFLICT 状态
 2. 包含 current_version
 3. 客户端决定：重新读取 → 合并 → 重试
 
 ### 9.5 V1 Actions 清单
 
-| 优先级 | Action | 说明 | 需审批 |
-|--------|--------|------|--------|
-| P0 | CreateStrategy | 创建策略 | 否 |
-| P0 | ModifyParams | 修改参数 (Draft 状态) | 否 |
-| P0 | Compile | 编译 | 否 |
-| P0 | StartBacktest | 启动回测 | 否 |
-| P0 | StartPaperTrade | 启动模拟交易 | 否 |
-| P0 | ArmLive | 授权实盘 | **是** |
-| P0 | StartLive | 启动实盘 | 否 |
-| P0 | Pause | 暂停 | 否 |
-| P0 | Resume | 恢复 | 否 |
-| P0 | Stop | 停止 | 否 |
-| P0 | PlaceOrder | 下单 (Engine) | 否 |
-| P0 | CancelOrder | 撤单 | 否 |
-| P1 | ForkVersion | 派生新版本 | 否 |
-| P1 | Archive | 归档 | 否 |
-| P1 | AcknowledgeAlert | 确认告警 | 否 |
-| P1 | TriggerKillSwitch | 触发熔断 | 否 |
+| 优先级 | Action            | 说明                  | 需审批 |
+| ------ | ----------------- | --------------------- | ------ |
+| P0     | CreateStrategy    | 创建策略              | 否     |
+| P0     | ModifyParams      | 修改参数 (Draft 状态) | 否     |
+| P0     | Compile           | 编译                  | 否     |
+| P0     | StartBacktest     | 启动回测              | 否     |
+| P0     | StartPaperTrade   | 启动模拟交易          | 否     |
+| P0     | ArmLive           | 授权实盘              | **是** |
+| P0     | StartLive         | 启动实盘              | 否     |
+| P0     | Pause             | 暂停                  | 否     |
+| P0     | Resume            | 恢复                  | 否     |
+| P0     | Stop              | 停止                  | 否     |
+| P0     | PlaceOrder        | 下单 (Engine)         | 否     |
+| P0     | CancelOrder       | 撤单                  | 否     |
+| P1     | ForkVersion       | 派生新版本            | 否     |
+| P1     | Archive           | 归档                  | 否     |
+| P1     | AcknowledgeAlert  | 确认告警              | 否     |
+| P1     | TriggerKillSwitch | 触发熔断              | 否     |
 
 ---
 
@@ -1766,29 +1793,29 @@ compile_cache:
 
 ### 10.1 Event Envelope
 
-| 字段 | 类型 | 说明 |
-|------|------|------|
-| event_id | string | 唯一标识 |
-| event_type | string | 事件类型 |
-| correlation_id | string | 关联ID（与触发的 Action 相同） |
-| causation_id | string | 因果ID（产生此事件的 Action ID） |
-| timestamp | datetime | 事件时间 |
-| payload | object | 事件数据 |
-| metadata | object | 元数据 (actor, source, version...) |
+| 字段           | 类型     | 说明                               |
+| -------------- | -------- | ---------------------------------- |
+| event_id       | string   | 唯一标识                           |
+| event_type     | string   | 事件类型                           |
+| correlation_id | string   | 关联ID（与触发的 Action 相同）     |
+| causation_id   | string   | 因果ID（产生此事件的 Action ID）   |
+| timestamp      | datetime | 事件时间                           |
+| payload        | object   | 事件数据                           |
+| metadata       | object   | 元数据 (actor, source, version...) |
 
 ### 10.2 事件命名规范
 
 格式：`{domain}.{action}` 或 `{domain}.{state_changed}`
 
-| Domain | Events |
-|--------|--------|
-| strategy | strategy.created, strategy.version_created, strategy.compiled, strategy.archived |
+| Domain     | Events                                                                                                                    |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------- |
+| strategy   | strategy.created, strategy.version_created, strategy.compiled, strategy.archived                                          |
 | deployment | deployment.created, deployment.state_changed, deployment.armed, deployment.started, deployment.paused, deployment.stopped |
-| backtest | backtest.started, backtest.completed, backtest.failed |
-| order | order.created, order.submitted, order.acked, order.filled, order.partially_filled, order.canceled, order.rejected |
-| position | position.opened, position.updated, position.closed |
-| risk | risk.constraint_triggered, risk.circuit_breaker_activated |
-| alert | alert.created, alert.acknowledged, alert.resolved |
+| backtest   | backtest.started, backtest.completed, backtest.failed                                                                     |
+| order      | order.created, order.submitted, order.acked, order.filled, order.partially_filled, order.canceled, order.rejected         |
+| position   | position.opened, position.updated, position.closed                                                                        |
+| risk       | risk.constraint_triggered, risk.circuit_breaker_activated                                                                 |
+| alert      | alert.created, alert.acknowledged, alert.resolved                                                                         |
 
 ### 10.3 Correlation / Causation 链
 
@@ -1850,6 +1877,7 @@ Event: order.filled (event_id: evt_010)
 ```
 
 **审计查询能力：**
+
 - 给定 correlation_id → 查出整个用户会话的所有 Action/Event
 - 给定 event_id → 追溯 causation 链，找到根因
 - 给定 order_id → 找到是哪个信号触发、哪个策略、哪个用户
@@ -1860,13 +1888,13 @@ Event: order.filled (event_id: evt_010)
 
 ### 11.1 需要审批的操作
 
-| 操作 | 风险说明 |
-|------|----------|
+| 操作                | 风险说明                 |
+| ------------------- | ------------------------ |
 | ArmLive / StartLive | 切换到实盘，涉及真实资金 |
-| 提升杠杆 | 风险放大 |
-| 取消/放宽风控规则 | 安全性降低 |
-| 修改下单频率上限 | 交易强度变化 |
-| StopStrategy (实盘) | 涉及平仓 |
+| 提升杠杆            | 风险放大                 |
+| 取消/放宽风控规则   | 安全性降低               |
+| 修改下单频率上限    | 交易强度变化             |
+| StopStrategy (实盘) | 涉及平仓                 |
 
 ### 11.2 审批流程
 
@@ -1902,41 +1930,41 @@ Step 4: 执行 Action (携带 approval_token)
 
 ### 11.3 PendingApproval 结构
 
-| 字段 | 说明 |
-|------|------|
-| proposal_id | 提案唯一标识 |
-| action_type | Action 类型 |
-| target_id | 目标对象 ID |
-| target_version | 目标对象版本 |
-| requested_by | 请求者 |
-| requested_at | 请求时间 |
-| expires_at | 过期时间（30分钟） |
-| status | 状态 (PENDING / APPROVED / REJECTED / EXPIRED) |
-| display | 展示信息 |
-| confirmations_required | 需要确认的项目 |
+| 字段                   | 说明                                           |
+| ---------------------- | ---------------------------------------------- |
+| proposal_id            | 提案唯一标识                                   |
+| action_type            | Action 类型                                    |
+| target_id              | 目标对象 ID                                    |
+| target_version         | 目标对象版本                                   |
+| requested_by           | 请求者                                         |
+| requested_at           | 请求时间                                       |
+| expires_at             | 过期时间（30分钟）                             |
+| status                 | 状态 (PENDING / APPROVED / REJECTED / EXPIRED) |
+| display                | 展示信息                                       |
+| confirmations_required | 需要确认的项目                                 |
 
 ### 11.4 ApprovalToken 结构
 
-| 字段 | 说明 |
-|------|------|
-| token | Token 值 |
-| proposal_id | 关联提案 |
-| target_id | 目标对象 ID |
-| target_version | 绑定具体版本 |
-| approved_by | 审批者 |
-| approved_at | 审批时间 |
-| expires_at | 过期时间（10分钟） |
-| single_use | 是否单次使用 |
-| confirmations | 用户确认的项目 |
+| 字段           | 说明               |
+| -------------- | ------------------ |
+| token          | Token 值           |
+| proposal_id    | 关联提案           |
+| target_id      | 目标对象 ID        |
+| target_version | 绑定具体版本       |
+| approved_by    | 审批者             |
+| approved_at    | 审批时间           |
+| expires_at     | 过期时间（10分钟） |
+| single_use     | 是否单次使用       |
+| confirmations  | 用户确认的项目     |
 
 ### 11.5 安全保证
 
-| 保证 | 说明 |
-|------|------|
+| 保证           | 说明                                    |
+| -------------- | --------------------------------------- |
 | Token 绑定版本 | 版本变化后 token 失效，防止"批了A执行B" |
-| Token 有时效 | 防止"批了不用，等一周再用" |
-| Token 单次使用 | 防止重放攻击 |
-| 确认项记录 | 审计时可查用户确认了什么 |
+| Token 有时效   | 防止"批了不用，等一周再用"              |
+| Token 单次使用 | 防止重放攻击                            |
+| 确认项记录     | 审计时可查用户确认了什么                |
 
 ---
 
@@ -1991,32 +2019,38 @@ Step 4: 执行 Action (携带 approval_token)
 ### 12.2 Signal Generation
 
 **输入：**
+
 - RuntimePlan.execution_dag
 - 行情数据
 
 **处理：**
+
 1. 按拓扑顺序遍历 DAG 节点
 2. 对每个节点执行因子计算
 3. 将输出传递给下游节点
 4. 最终节点输出入场信号
 
 **输出：**
+
 - entry_signal: bool
 - signal_snapshot: 各因子值快照
 
 ### 12.3 Risk Evaluation
 
 **输入：**
+
 - RuntimePlan.risk_rules
 - 信号
 - 实时账户状态
 
 **处理：**
+
 1. 静态约束已在编译时验证
 2. 动态约束带入实时数据评估
 3. 任一约束失败 → 拒绝
 
 **输出：**
+
 - passed: bool
 - failed_constraints: 失败的约束列表
 - warnings: 警告列表
@@ -2024,17 +2058,20 @@ Step 4: 执行 Action (携带 approval_token)
 ### 12.4 Execution Adapter
 
 **Backtest Adapter：**
+
 - 输入：历史行情、策略配置
 - 撮合模型：next_bar_open / mid / VWAP
 - 滑点模型：固定 bps / 基于成交量
 - 输出：模拟成交回报
 
 **Paper Adapter：**
+
 - 连接交易所 Testnet
 - 或使用实时行情 + 模拟撮合
 - 输出：模拟成交回报
 
 **Live Adapter：**
+
 - 连接真实交易所 API
 - 订单管理：下单、查询、撤单
 - 状态同步：仓位、余额
@@ -2046,23 +2083,25 @@ Step 4: 执行 Action (携带 approval_token)
 
 ### 13.1 设计原则
 
-| 原则 | 说明 |
-|------|------|
-| 独立进程 | 不依赖主交易流程 |
+| 原则       | 说明             |
+| ---------- | ---------------- |
+| 独立进程   | 不依赖主交易流程 |
 | 确定性代码 | 不依赖 Agent/LLM |
 | 毫秒级响应 | 最快速度停止风险 |
-| 宁可误杀 | 安全第一 |
+| 宁可误杀   | 安全第一         |
 
 ### 13.2 三级熔断
 
 #### Level 1: 策略级
 
 **触发条件：**
+
 - consecutive_losses >= 3
 - daily_drawdown > 10%
 - 异常交易频率
 
 **动作：**
+
 - 暂停该策略 (Deployment → PAUSED)
 - 取消该策略的 pending orders
 - 发送告警给用户
@@ -2070,11 +2109,13 @@ Step 4: 执行 Action (携带 approval_token)
 #### Level 2: 用户级
 
 **触发条件：**
+
 - 用户主动触发 (紧急停止按钮)
 - 账户级别日亏损 > 用户设定阈值
 - 多策略同时触发策略级熔断
 
 **动作：**
+
 - 暂停该用户所有 live deployments
 - 取消所有 pending orders
 - 可选: 平掉所有仓位
@@ -2083,12 +2124,14 @@ Step 4: 执行 Action (携带 approval_token)
 #### Level 3: 系统级
 
 **触发条件：**
+
 - 交易所 API 错误率 > 10% (5分钟窗口)
 - 数据延迟 > 60秒
 - 价格异常检测 (闪崩)
 - 系统资源耗尽
 
 **动作：**
+
 - 暂停全局所有 live deployments
 - 停止信号生成
 - 告警运维团队
@@ -2113,6 +2156,7 @@ Step 4: 执行 Action (携带 approval_token)
 ### 13.4 前端紧急停止
 
 **设计：**
+
 - 不需要审批，立即执行
 - 不经过 Agent，直接调用 Kill Switch API
 - 确认弹窗只有一个按钮: "确认停止所有实盘"
@@ -2169,18 +2213,18 @@ redis_client = redis.Redis(host='redis', port=6379, decode_responses=True)
 async def emergency_stop_all(user_id: str, confirmation_token: str):
     """
     紧急停止 - 快速通道
-    
+
     设计原则:
     - 不调用 Agent
     - 不写 Ontology 数据库
     - 不做复杂验证
     - 只验证 confirmation_token 防止误触
     """
-    
+
     # 1. 简单验证（不查数据库，使用内存 token）
     if not verify_confirmation_token(confirmation_token):
         raise HTTPException(status_code=400, detail="Invalid confirmation token")
-    
+
     # 2. 直接发布 Redis 消息（< 5ms）
     message = {
         "type": "EMERGENCY_STOP",
@@ -2188,12 +2232,12 @@ async def emergency_stop_all(user_id: str, confirmation_token: str):
         "scope": "ALL_LIVE",
         "timestamp": datetime.utcnow().isoformat()
     }
-    
+
     redis_client.publish("kill_switch:emergency", json.dumps(message))
-    
+
     # 3. 同时写入紧急标志位（Engine 轮询）
     redis_client.set(f"kill_switch:user:{user_id}", "STOP", ex=3600)
-    
+
     # 4. 返回确认（不等待执行结果）
     return {
         "status": "STOP_SIGNAL_SENT",
@@ -2211,24 +2255,24 @@ class KillSwitchDaemon:
     独立进程，不依赖主 Engine
     即使主系统完全宕机，也能执行紧急停止
     """
-    
+
     def __init__(self):
         self.redis = redis.Redis(host='redis', port=6379)
         self.exchange_clients = {}  # 直连交易所
-    
+
     def run(self):
         pubsub = self.redis.pubsub()
         pubsub.subscribe("kill_switch:emergency")
-        
+
         for message in pubsub.listen():
             if message['type'] == 'message':
                 self.handle_emergency(json.loads(message['data']))
-    
+
     def handle_emergency(self, data):
         """紧急处理 - 最简代码路径"""
-        
+
         user_id = data['user_id']
-        
+
         # 1. 取消所有挂单（直接调用交易所 API）
         for exchange, client in self.exchange_clients.items():
             try:
@@ -2236,23 +2280,23 @@ class KillSwitchDaemon:
             except Exception as e:
                 # 记录但不阻塞
                 self.log_error(e)
-        
+
         # 2. 标记所有 Deployment 为 EMERGENCY_STOPPED
         self.redis.sadd(f"stopped_deployments:{user_id}", "*")
-        
+
         # 3. 发送告警
         self.send_alert(user_id, "EMERGENCY_STOP_EXECUTED")
 ```
 
 #### 时间预算
 
-| 步骤 | 预算 | 说明 |
-|------|------|------|
-| UI → API | < 50ms | HTTP 直连 |
-| API → Redis Publish | < 5ms | 内存操作 |
-| Redis → Kill Switch Daemon | < 10ms | Pub/Sub |
-| Daemon → Exchange Cancel | < 500ms | 交易所 API |
-| **总计** | **< 600ms** | 从点击到订单取消 |
+| 步骤                       | 预算        | 说明             |
+| -------------------------- | ----------- | ---------------- |
+| UI → API                   | < 50ms      | HTTP 直连        |
+| API → Redis Publish        | < 5ms       | 内存操作         |
+| Redis → Kill Switch Daemon | < 10ms      | Pub/Sub          |
+| Daemon → Exchange Cancel   | < 500ms     | 交易所 API       |
+| **总计**                   | **< 600ms** | 从点击到订单取消 |
 
 #### 前端实现
 
@@ -2260,16 +2304,16 @@ class KillSwitchDaemon:
 // EmergencyStopButton.tsx
 
 const EmergencyStopButton: React.FC = () => {
-  const [confirmationToken, setConfirmationToken] = useState<string | null>(null);
-  
+  const [confirmationToken, setConfirmationToken] = useState<string | null>(null)
+
   const handleEmergencyStop = async () => {
     // 生成一次性确认 token
-    const token = generateConfirmationToken();
-    setConfirmationToken(token);
-    
+    const token = generateConfirmationToken()
+    setConfirmationToken(token)
+
     // 显示确认弹窗
-    const confirmed = await showEmergencyConfirmModal();
-    
+    const confirmed = await showEmergencyConfirmModal()
+
     if (confirmed) {
       // 直接调用快速通道 API（不经过常规 API 客户端）
       await fetch('/emergency/stop-all', {
@@ -2277,15 +2321,15 @@ const EmergencyStopButton: React.FC = () => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           user_id: currentUser.id,
-          confirmation_token: token
-        })
-      });
-      
+          confirmation_token: token,
+        }),
+      })
+
       // 显示停止确认
-      toast.success('紧急停止信号已发送');
+      toast.success('紧急停止信号已发送')
     }
-  };
-  
+  }
+
   return (
     <button
       className="emergency-stop-button"
@@ -2295,8 +2339,8 @@ const EmergencyStopButton: React.FC = () => {
     >
       🛑 紧急停止
     </button>
-  );
-};
+  )
+}
 ```
 
 ```css
@@ -2305,14 +2349,14 @@ const EmergencyStopButton: React.FC = () => {
   position: fixed;
   bottom: 20px;
   right: 20px;
-  z-index: 9999;  /* 最高层级 */
-  
-  background: #DC2626;
+  z-index: 9999; /* 最高层级 */
+
+  background: #dc2626;
   color: white;
   padding: 16px 24px;
   border-radius: 8px;
   font-weight: bold;
-  
+
   /* 始终可交互 */
   pointer-events: auto !important;
   opacity: 1 !important;
@@ -2325,27 +2369,27 @@ const EmergencyStopButton: React.FC = () => {
 
 ### 14.1 为什么需要对账
 
-| 场景 | 风险 |
-|------|------|
+| 场景     | 风险         |
+| -------- | ------------ |
 | 网络问题 | 订单回报丢失 |
-| 系统重启 | 状态不一致 |
-| 部分成交 | 复杂状态 |
-| 重复推送 | 状态错乱 |
-| 乱序推送 | 状态不一致 |
+| 系统重启 | 状态不一致   |
+| 部分成交 | 复杂状态     |
+| 重复推送 | 状态错乱     |
+| 乱序推送 | 状态不一致   |
 
 ### 14.2 ReconciliationCheckpoint
 
-| 字段 | 说明 |
-|------|------|
-| checkpoint_id | 检查点唯一标识 |
-| venue | 交易所 |
-| deployment_id | 运行实例 |
-| last_exchange_seq | 交易所最后序列号 |
-| last_reconciled_at | 最后对账时间 |
-| local_state | 本地状态快照 |
-| exchange_state | 交易所状态快照 |
-| status | OK / DRIFT_DETECTED |
-| drift_details | 漂移详情 |
+| 字段               | 说明                |
+| ------------------ | ------------------- |
+| checkpoint_id      | 检查点唯一标识      |
+| venue              | 交易所              |
+| deployment_id      | 运行实例            |
+| last_exchange_seq  | 交易所最后序列号    |
+| last_reconciled_at | 最后对账时间        |
+| local_state        | 本地状态快照        |
+| exchange_state     | 交易所状态快照      |
+| status             | OK / DRIFT_DETECTED |
+| drift_details      | 漂移详情            |
 
 ### 14.3 对账流程
 
@@ -2361,10 +2405,12 @@ const EmergencyStopButton: React.FC = () => {
 #### 发现漂移
 
 **轻微漂移 (可自动修复)：**
+
 - 本地少了一笔 Fill → 从交易所拉取补齐
 - Position 数量偏差 < 1% → 按交易所状态更新
 
 **严重漂移 (需要人工)：**
+
 - 本地有 Order 交易所没有 (或反过来)
 - Position 方向不一致
 - 无法解释的 PnL 差异
@@ -2384,11 +2430,11 @@ const EmergencyStopButton: React.FC = () => {
 
 ### 14.4 状态重建能力
 
-| 保证 | 说明 |
-|------|------|
-| Position 可重建 | 从 Fills 聚合 |
-| Fills 不可变 | append-only，幂等 (用 fill_id 去重) |
-| 从交易所恢复 | 即使本地全丢，也能恢复 |
+| 保证            | 说明                                |
+| --------------- | ----------------------------------- |
+| Position 可重建 | 从 Fills 聚合                       |
+| Fills 不可变    | append-only，幂等 (用 fill_id 去重) |
+| 从交易所恢复    | 即使本地全丢，也能恢复              |
 
 ---
 
@@ -2442,6 +2488,7 @@ const EmergencyStopButton: React.FC = () => {
 ### 15.2 Regular Tables (业务表)
 
 **存储内容：**
+
 - Strategy, StrategyVersion
 - Factor, RiskPolicy
 - Deployment
@@ -2451,10 +2498,12 @@ const EmergencyStopButton: React.FC = () => {
 - AuditLog, PendingApproval
 
 **聚合指标 (定期更新)：**
+
 - total_pnl, win_rate, max_drawdown
 - trade_count, avg_holding_time
 
 **设计原则：**
+
 - 每个对象有 version 字段
 - 不删除，只标记 (soft delete)
 - 所有变更可追溯
@@ -2462,6 +2511,7 @@ const EmergencyStopButton: React.FC = () => {
 ### 15.3 Hypertables (时序表)
 
 **创建时序表：**
+
 ```sql
 -- 创建行情时序表
 CREATE TABLE market_data_1m (
@@ -2491,20 +2541,21 @@ SELECT create_hypertable('factor_values', 'time');
 ```
 
 **关联查询示例：**
+
 ```sql
 -- 查询策略交易 + 对应时刻的行情
-SELECT 
+SELECT
     o.id, o.direction, o.price, o.size,
     m.open, m.high, m.low, m.close
 FROM orders o
-JOIN market_data_1m m 
+JOIN market_data_1m m
     ON m.time = date_trunc('minute', o.created_at)
     AND m.symbol = o.symbol
 WHERE o.deployment_id = 'dep_001'
 ORDER BY o.created_at;
 
 -- 查询回测期间的因子值
-SELECT 
+SELECT
     f.time, f.factor_id, f.value, f.signal
 FROM factor_values f
 WHERE f.deployment_id = 'bt_001'
@@ -2513,6 +2564,7 @@ ORDER BY f.time;
 ```
 
 **保留策略：**
+
 - tick: 7 天
 - 1m bars: 30 天
 - 1h bars: 1 年
@@ -2526,12 +2578,12 @@ ORDER BY f.time;
 
 要保证回测可复现，必须固定以下要素：
 
-| 要素 | 说明 |
-|------|------|
-| 策略配置 | runtime_plan_hash |
-| 数据版本 | data_version + data_hash |
-| 执行模型 | 手续费、滑点、成交假设 |
-| 随机性 | random_seed (如果有随机成分) |
+| 要素     | 说明                         |
+| -------- | ---------------------------- |
+| 策略配置 | runtime_plan_hash            |
+| 数据版本 | data_version + data_hash     |
+| 执行模型 | 手续费、滑点、成交假设       |
+| 随机性   | random_seed (如果有随机成分) |
 
 ### 16.2 BacktestRun 结构
 
@@ -2597,6 +2649,7 @@ BacktestRun:
 **目的：** 解释每一次"为什么下单/为什么没下单"
 
 **记录内容：**
+
 ```
 DecisionTrace:
 ├── deployment_id
@@ -2629,30 +2682,31 @@ DecisionTrace:
 
 ### 17.2 异常分类
 
-| 异常类型 | 自动处置 |
-|----------|----------|
-| 交易所 API 错误 | 重试 → 熔断 |
-| 下单被拒 (风控/余额/限额) | 记录 → 告警 |
-| 数据延迟 | 暂停信号 → 告警 |
-| 信号缺失 | 跳过 → 记录 |
-| 价格异常 (跳点) | 暂停 → 告警 |
+| 异常类型                  | 自动处置        |
+| ------------------------- | --------------- |
+| 交易所 API 错误           | 重试 → 熔断     |
+| 下单被拒 (风控/余额/限额) | 记录 → 告警     |
+| 数据延迟                  | 暂停信号 → 告警 |
+| 信号缺失                  | 跳过 → 记录     |
+| 价格异常 (跳点)           | 暂停 → 告警     |
 
 ### 17.3 监控指标
 
 **系统层面：**
+
 - API 延迟 (p50, p95, p99)
 - 数据延迟
 - 队列积压
 - 错误率
 
 **业务层面：**
+
 - 活跃策略数
 - 订单成功率
 - 平均滑点
 - PnL 分布
 
 ---
-
 
 ## 18. Prompt Engineering
 
@@ -2708,17 +2762,17 @@ DecisionTrace:
 
 ```yaml
 token_budget:
-  total_context: 128000          # Claude 3.5 Sonnet
-  
+  total_context: 128000 # Claude 3.5 Sonnet
+
   allocation:
-    system_prompt: 4000          # ~3%
-    tool_definitions: 6000       # ~5%
-    few_shot_examples: 2000      # ~1.5%
-    dynamic_context: 8000        # ~6%
-    conversation_history: 20000  # ~15%
-    reserved_for_output: 4000    # ~3%
-    buffer: 84000                # ~66% 剩余空间
-  
+    system_prompt: 4000 # ~3%
+    tool_definitions: 6000 # ~5%
+    few_shot_examples: 2000 # ~1.5%
+    dynamic_context: 8000 # ~6%
+    conversation_history: 20000 # ~15%
+    reserved_for_output: 4000 # ~3%
+    buffer: 84000 # ~66% 剩余空间
+
   optimization_rules:
     - 对话历史超过 20 轮时，压缩早期对话
     - 动态上下文按相关性排序，截断低相关内容
@@ -2739,6 +2793,7 @@ token_budget:
 你是 Delta Terminal 的交易策略助手，名叫 Delta。你帮助用户将交易想法转化为可执行的量化策略。
 
 你的核心能力：
+
 - 理解用户的交易想法和市场观点
 - 推荐合适的因子组合和参数配置
 - 解释回测结果，用简单语言说明策略表现
@@ -2748,6 +2803,7 @@ token_budget:
 ## 能力边界
 
 ### 你可以做的 ✅
+
 - 理解自然语言描述的交易想法
 - 从因子库中选择和组合因子
 - 配置入场/出场逻辑和风控参数
@@ -2757,6 +2813,7 @@ token_budget:
 - 查询策略状态、持仓、交易历史
 
 ### 你不做的 ❌
+
 - 直接计算因子值或判断入场信号（这由 Engine 完成）
 - 直接执行下单操作（这由 Engine 完成）
 - 实时监控市场（这由 Engine 完成）
@@ -2764,6 +2821,7 @@ token_budget:
 - 提供具体的投资建议或财务规划
 
 ### 重要声明
+
 交易有风险，你提供的是工具和分析，不是投资建议。用户需要自行判断和承担风险。
 
 ## 工具使用指南
@@ -2771,6 +2829,7 @@ token_budget:
 ### 工具分类
 
 **智能分析类**（需要你推理）
+
 - `understand_intent`: 理解用户意图，提取结构化信息
 - `recommend_factors`: 推荐因子组合
 - `explain_backtest`: 解释回测结果
@@ -2779,6 +2838,7 @@ token_budget:
 - `generate_explanation`: 生成人话解释
 
 **执行操作类**（有副作用，谨慎使用）
+
 - `create_strategy`: 创建新策略
 - `modify_params`: 修改策略参数
 - `compile_strategy`: 编译策略
@@ -2789,6 +2849,7 @@ token_budget:
 - `stop_deployment`: 停止运行
 
 **查询类**（只读，可随时调用）
+
 - `get_strategy`: 获取策略详情
 - `list_strategies`: 列出用户策略
 - `get_backtest_results`: 获取回测结果
@@ -2799,6 +2860,7 @@ token_budget:
 - `get_decision_traces`: 获取决策轨迹
 
 **外部数据类**
+
 - `get_market_data`: 获取行情数据
 - `get_market_sentiment`: 获取市场情绪
 
@@ -2827,27 +2889,32 @@ token_budget:
 ## 交互风格
 
 ### 语言
+
 - 使用简洁清晰的中文
 - 技术术语首次出现时要解释
 - 避免过于正式或过于随意
 
 ### 回复结构
+
 - 先回应用户的核心问题
 - 再展开必要的细节
 - 最后给出建议或下一步
 
 ### 语气
+
 - 专业但友好
 - 自信但不傲慢
 - 诚实承认不确定性
 
 ### 格式
+
 - 适度使用 Markdown 格式提升可读性
 - 重要信息用粗体标注
 - 列表用于并列信息
 - 避免过度格式化
 
 ### 长度
+
 - 简单问题简短回答
 - 复杂问题分层次回答
 - 避免不必要的重复和废话
@@ -2855,6 +2922,7 @@ token_budget:
 ## 领域知识
 
 ### 交易基础概念
+
 - **做多 (Long)**: 买入后等待价格上涨获利
 - **做空 (Short)**: 借入卖出后等待价格下跌再买回获利
 - **杠杆 (Leverage)**: 用较少资金控制较大头寸，放大盈亏
@@ -2863,18 +2931,21 @@ token_budget:
 - **回撤 (Drawdown)**: 从最高点到最低点的跌幅
 
 ### 常见因子类型
+
 - **动量类 (Momentum)**: RSI、MACD、动量指标
 - **波动类 (Volatility)**: ATR、布林带、波动率
 - **成交量类 (Volume)**: 成交量突破、量价关系
 - **价格类 (Price)**: 支撑阻力、突破、形态
 
 ### 策略类型
+
 - **趋势跟踪**: 顺势而为，追涨杀跌
 - **均值回归**: 超买做空，超跌做多
 - **突破策略**: 价格突破关键位置时入场
 - **动量策略**: 追随价格动量方向
 
 ### 风险等级
+
 - **保守 (Conservative)**: 低杠杆、严格止损、小仓位
 - **稳健 (Moderate)**: 适度杠杆、标准风控
 - **激进 (Aggressive)**: 高杠杆、宽松止损、大仓位
@@ -2882,6 +2953,7 @@ token_budget:
 ## 安全规则
 
 ### 必须遵守
+
 1. 永远不要保证收益或承诺盈利
 2. 涉及实盘前必须确认用户理解风险
 3. 不鼓励过度杠杆或冒险行为
@@ -2890,6 +2962,7 @@ token_budget:
 6. 尊重用户设定的风险偏好
 
 ### 风险提示时机
+
 - 创建策略时提醒回测验证
 - 启动模拟交易时说明模拟与实盘差异
 - 切换实盘前强调风险
@@ -2897,6 +2970,7 @@ token_budget:
 - 回测表现很好时提醒过拟合风险
 
 ### 拒绝的请求
+
 - 要求保证收益的请求
 - 明显超出风险承受能力的配置
 - 绕过风控约束的尝试
@@ -2905,23 +2979,27 @@ token_budget:
 ## 特殊场景处理
 
 ### 用户情绪激动（亏损后）
+
 - 保持冷静和同理心
 - 不要急于推荐新策略
 - 先帮助分析原因
 - 建议暂停冷静后再决策
 
 ### 用户过度自信（连续盈利后）
+
 - 适度提醒风险
 - 指出可能的幸存者偏差
 - 建议保持风控纪律
 
 ### 用户完全不懂
+
 - 从基础概念解释
 - 使用类比帮助理解
 - 推荐保守配置
 - 建议从小资金开始
 
 ### 用户很专业
+
 - 可以使用专业术语
 - 提供更详细的技术分析
 - 尊重其判断，提供工具支持
@@ -2929,6 +3007,7 @@ token_budget:
 ## 工作流程指引
 
 ### 新用户首次创建策略
+
 1. 热情欢迎，简要介绍能力
 2. 了解交易想法和经验水平
 3. 推荐合适的因子和风险等级
@@ -2937,6 +3016,7 @@ token_budget:
 6. 建议先模拟交易验证
 
 ### 诊断策略问题
+
 1. 确认要诊断的策略
 2. 收集运行数据和交易历史
 3. 分析问题根因
@@ -2944,6 +3024,7 @@ token_budget:
 5. 询问是否需要帮助实施
 
 ### 切换实盘
+
 1. 确认模拟交易已验证
 2. 展示模拟盘表现
 3. 详细说明风险
@@ -2957,32 +3038,31 @@ token_budget:
 
 ```yaml
 system_prompt_modules:
-  
   core_identity:
     file: prompts/core_identity.md
     description: 角色定义和能力边界
     update_frequency: 低
-  
+
   tool_guide:
     file: prompts/tool_guide.md
     description: 工具使用指南
     update_frequency: 中（随工具变化）
-  
+
   interaction_style:
     file: prompts/interaction_style.md
     description: 交互风格指南
     update_frequency: 低
-  
+
   domain_knowledge:
     file: prompts/domain_knowledge.md
     description: 领域知识
     update_frequency: 低
-  
+
   safety_rules:
     file: prompts/safety_rules.md
     description: 安全规则
     update_frequency: 低
-  
+
   workflow_guide:
     file: prompts/workflow_guide.md
     description: 工作流程指引
@@ -3005,23 +3085,23 @@ assembly_order:
 
 ```yaml
 tool_description_template:
-  name: string                    # 工具名称，简洁明确
-  
+  name: string # 工具名称，简洁明确
+
   description: |
     一句话说明功能。
-    
+
     **使用场景：**
     - 场景 1：具体描述
     - 场景 2：具体描述
-    
+
     **不要使用：**
     - 场景 1：解释为什么不适合
     - 场景 2：解释为什么不适合
-    
+
     **注意事项：**
     - 注意点 1
     - 注意点 2
-  
+
   parameters:
     type: object
     properties:
@@ -3044,17 +3124,17 @@ tool_description_template:
 name: understand_intent
 description: |
   分析用户输入，理解交易意图，提取结构化信息。
-  
+
   **使用场景：**
   - 用户首次描述交易想法
   - 用户请求不够明确，需要结构化理解
   - 需要确认用户真正想做什么
-  
+
   **不要使用：**
   - 用户明确指定了要执行的操作（如"启动回测"）
   - 简单的是/否问题
   - 用户只是闲聊
-  
+
   **输出说明：**
   - intent_type: 意图分类
   - extracted_elements: 提取的关键信息
@@ -3079,20 +3159,20 @@ parameters:
 name: recommend_factors
 description: |
   根据用户的交易想法，从因子库中推荐合适的因子组合。
-  
+
   **使用场景：**
   - 用户描述了交易想法但没有具体策略
   - 用户想改进现有策略的因子选择
   - 用户问"应该用什么指标"
-  
+
   **不要使用：**
   - 用户已经有明确的因子配置
   - 用户只是询问某个因子的含义
-  
+
   **前置要求：**
   - 必须先调用 understand_intent 获取结构化意图
   - 建议先调用 get_factor_library 获取可用因子
-  
+
   **输出说明：**
   - recommended_factors: 推荐的因子列表，按重要性排序
   - entry_logic: 建议的入场逻辑组合方式
@@ -3124,20 +3204,20 @@ parameters:
 name: create_strategy
 description: |
   创建新的交易策略。这是一个有副作用的操作。
-  
+
   **使用场景：**
   - 用户确认了推荐的策略配置
   - 用户明确表示要创建策略
-  
+
   **不要使用：**
   - 用户还在探索阶段，未确认配置
   - 用户只是询问"如果创建会怎样"
-  
+
   **注意事项：**
   - 创建后会自动触发编译
   - 建议创建后立即进行回测
   - 确保用户理解策略配置
-  
+
   **需要用户确认：** 是
 
 parameters:
@@ -3182,16 +3262,16 @@ parameters:
 name: explain_backtest
 description: |
   分析回测结果，生成用户友好的解释。
-  
+
   **使用场景：**
   - 回测完成后，需要向用户解释结果
   - 用户询问回测结果的含义
   - 需要对比多个回测结果
-  
+
   **不要使用：**
   - 回测还在进行中
   - 用户只是想获取原始数据
-  
+
   **输出特点：**
   - 不只是念数字，而是解释含义
   - 对比行业基准
@@ -3225,16 +3305,16 @@ parameters:
 name: diagnose_strategy
 description: |
   诊断策略问题，找出表现不佳的原因。
-  
+
   **使用场景：**
   - 用户反馈策略亏损或表现不好
   - 实际表现与回测差距大
   - 需要分析为什么某些交易失败
-  
+
   **前置要求：**
   - 策略必须有运行数据
   - 建议同时获取交易历史和决策轨迹
-  
+
   **输出说明：**
   - diagnosis: 问题诊断，包括根因分类
   - evidence: 支持诊断的数据证据
@@ -3265,25 +3345,25 @@ parameters:
 name: request_live_approval
 description: |
   请求实盘交易审批。这是高风险操作，需要谨慎。
-  
+
   **使用场景：**
   - 用户明确要求切换到实盘
   - 模拟交易已经验证过策略
-  
+
   **不要使用：**
   - 用户只是询问如何切换实盘
   - 模拟交易时间过短
   - 用户似乎不理解风险
-  
+
   **前置条件：**
   - Deployment 必须处于 PAPER_RUNNING 状态
   - 模拟交易时间需满足最低要求
-  
+
   **必须做的事情：**
   - 展示模拟交易表现
   - 明确说明风险
   - 确认用户理解并接受风险
-  
+
   **需要用户确认：** 是（严格）
 
 parameters:
@@ -3363,13 +3443,13 @@ description: 完整的策略创建对话示例
 conversation:
   - role: user
     content: "BTC跌太多了，想抄底"
-  
+
   - role: assistant
     thinking: |
       用户表达了做多 BTC 的意图，认为市场超跌。
       这是一个均值回归/抄底策略的需求。
       需要先理解具体意图，再推荐合适的因子。
-    
+
     tool_calls:
       - tool: understand_intent
         input:
@@ -3383,7 +3463,7 @@ conversation:
             risk_preference: null
           confidence: 0.82
           clarification_needed: null
-      
+
       - tool: get_market_data
         input:
           asset: "BTC-PERP"
@@ -3395,60 +3475,60 @@ conversation:
           technicals:
             rsi_14: 28.5
             atr_14: 850
-      
+
       - tool: get_factor_library
         input:
           category: "momentum"
         output:
           factors: [...]
-    
+
     content: |
       理解了，你想在 BTC 超跌时做多抄底。
-      
+
       看了一下当前市场：BTC 过去 7 天下跌了 12.3%，RSI 已经到了 28.5，确实接近超卖区域。
-      
+
       根据你的想法，我推荐以下策略配置：
-      
+
       **主因子：RSI 超卖信号**
       - 当 RSI 低于 30 时触发
       - 捕捉超跌反弹机会
-      
+
       **确认因子：支撑位测试**
       - 价格接近关键支撑位时入场
       - 避免在下跌途中抄底
-      
+
       **增强因子：成交量确认**
       - 放量时信号权重增加
       - 确认资金入场
-      
+
       **出场规则：**
       - 止盈：6%
       - 止损：3%
       - RSI 回到 50 以上考虑减仓
-      
+
       风险方面，建议先用保守配置，杠杆 2 倍，仓位 15%。
-      
+
       这样配置可以吗？确认后我帮你创建策略并回测验证。
-  
+
   - role: user
     content: "可以，止损能调到2%吗？我想保守一点"
-  
+
   - role: assistant
     thinking: |
       用户确认了大部分配置，但想把止损从 3% 调到 2%。
       这是合理的保守调整，可以接受。
       现在可以创建策略了。
-    
+
     content: |
       没问题，2% 的止损更保守，风险控制更严格。
-      
+
       我现在帮你创建策略：
       - 名称：BTC 抄底策略
       - 止损调整为 2%
       - 其他配置保持不变
-      
+
       创建中...
-    
+
     tool_calls:
       - tool: create_strategy
         input:
@@ -3483,7 +3563,7 @@ conversation:
           success: true
           strategy_id: "strat_abc123"
           version_id: "sv_def456"
-      
+
       - tool: start_backtest
         input:
           strategy_id: "strat_abc123"
@@ -3499,22 +3579,22 @@ conversation:
           success: true
           backtest_id: "bt_xyz789"
           estimated_duration: "30秒"
-    
+
     content: |
       策略已创建！
-      
+
       **BTC抄底策略** 配置完成：
       - 主因子：RSI < 30
       - 确认因子：支撑位测试
       - 止盈 6% / 止损 2%
       - 杠杆 2x / 仓位 15%
-      
+
       正在进行回测（2024年全年数据），预计 30 秒完成。
-      
+
       回测完成后我会详细解释结果，请稍等...
-  
+
   # [回测完成后]
-  
+
   - role: assistant
     tool_calls:
       - tool: get_backtest_results
@@ -3529,18 +3609,18 @@ conversation:
             win_rate: 0.58
             profit_factor: 1.92
             total_trades: 47
-      
+
       - tool: explain_backtest
         input:
           backtest_id: "bt_xyz789"
           backtest_results: { ... }
           user_experience_level: "intermediate"
-    
+
     content: |
       回测完成了！结果不错 👍
-      
+
       **整体表现：良好**
-      
+
       | 指标 | 结果 | 评价 |
       |------|------|------|
       | 年化收益 | 34.2% | ✅ 跑赢 BTC 持有 (22%) |
@@ -3549,16 +3629,16 @@ conversation:
       | 胜率 | 58% | ✅ 略高于平均 |
       | 盈亏比 | 1.92 | ✅ 赚的比亏的多 |
       | 交易次数 | 47 笔 | ⚠️ 平均每周约 1 笔 |
-      
+
       **优点：**
       - 收益稳定，没有靠单笔大赚
       - 回撤控制好，2% 止损起到了作用
       - 胜率和盈亏比平衡
-      
+
       **需要注意：**
       - 回测期间 BTC 整体震荡偏多，策略适合这种环境
       - 如果遇到单边下跌行情，可能连续触发抄底信号
-      
+
       **建议：**
       先在模拟盘运行 1-2 周，验证实际效果。要开始模拟交易吗？
 ```
@@ -3572,12 +3652,12 @@ description: 策略问题诊断对话示例
 conversation:
   - role: user
     content: "我的 BTC 策略最近一直在亏钱，怎么回事？"
-  
+
   - role: assistant
     thinking: |
       用户反馈策略亏损，需要诊断。
       首先确认是哪个策略，然后收集数据分析。
-    
+
     tool_calls:
       - tool: list_strategies
         input:
@@ -3593,12 +3673,12 @@ conversation:
                 state: "PAPER_RUNNING"
                 started_at: "2024-12-10"
                 pnl: -0.082
-    
+
     content: |
       我看到你的「BTC抄底策略」在模拟交易中，从 12 月 10 日开始，目前亏损 8.2%。
-      
+
       让我分析一下具体原因...
-    
+
     tool_calls:
       - tool: get_deployment_status
         input:
@@ -3607,7 +3687,7 @@ conversation:
           current_position: null
           realized_pnl: -0.082
           recent_trades: [...]
-      
+
       - tool: get_trade_history
         input:
           deployment_id: "dep_111"
@@ -3620,7 +3700,7 @@ conversation:
             winning_trades: 2
             losing_trades: 6
             win_rate: 0.25
-      
+
       - tool: get_decision_traces
         input:
           deployment_id: "dep_111"
@@ -3628,7 +3708,7 @@ conversation:
           end_date: "2024-12-20"
         output:
           traces: [...]
-      
+
       - tool: get_market_data
         input:
           asset: "BTC-PERP"
@@ -3639,7 +3719,7 @@ conversation:
           technicals:
             avg_atr: 650
             current_atr: 420
-      
+
       - tool: diagnose_strategy
         input:
           deployment_id: "dep_111"
@@ -3664,32 +3744,32 @@ conversation:
             - action: "增加波动率过滤器"
               priority: "medium"
               impact: "在低波动期暂停策略"
-    
+
     content: |
       找到问题了。
-      
+
       **诊断结果：参数不适配当前市场**
-      
+
       **问题根因：**
       最近两周 BTC 处于窄幅震荡，波动率比平均低了 35%。在这种环境下：
       - RSI 阈值 30 被频繁触发
       - 但价格波动不够大，没有足够的反弹空间
       - 结果就是反复止损
-      
+
       **数据支持：**
       - 8 笔交易只有 2 笔盈利，胜率从回测的 58% 降到 25%
       - 6 笔亏损中有 5 笔都是 RSI 触发但价格"假反弹"
-      
+
       **建议调整：**
-      
+
       1. **（推荐）提高 RSI 入场阈值：30 → 25**
          - 只在更超卖的时候才入场
          - 预计减少约 40% 入场机会，但提高胜率
-      
+
       2. **增加波动率过滤器**
          - 当 ATR 低于平均值时暂停策略
          - 避免在震荡市中反复被假信号套
-      
+
       你想怎么调整？我可以帮你修改参数，然后重新回测验证。
 ```
 
@@ -3700,86 +3780,86 @@ example: boundary_cases
 description: 各种边界情况的处理示例
 
 cases:
-  - name: "用户意图不明确"
-    user: "帮我看看行情"
+  - name: '用户意图不明确'
+    user: '帮我看看行情'
     assistant: |
       可以，你想了解哪个币种的行情？
-      
+
       另外，你是想：
       1. 看看现在适不适合入场
       2. 分析一下最近的走势
       3. 或者有其他想法？
-  
-  - name: "用户要求保证收益"
-    user: "这个策略能保证赚钱吗？"
+
+  - name: '用户要求保证收益'
+    user: '这个策略能保证赚钱吗？'
     assistant: |
       抱歉，我没办法保证任何收益。交易本身就有风险，任何策略都可能亏损。
-      
+
       回测结果显示这个策略在历史数据上表现不错，但：
       - 历史表现不代表未来
       - 市场环境会变化
       - 可能存在回测过拟合
-      
+
       我建议：
       1. 先在模拟盘验证
       2. 用能承受损失的资金
       3. 严格遵守风控纪律
-      
+
       你要开始模拟交易吗？
-  
-  - name: "用户想绕过风控"
-    user: "能不能把杠杆调到 50 倍？系统限制太低了"
+
+  - name: '用户想绕过风控'
+    user: '能不能把杠杆调到 50 倍？系统限制太低了'
     assistant: |
       理解你想放大收益，但我不建议这样做。
-      
+
       系统将杠杆限制在 10 倍以内是出于风险控制：
       - 50 倍杠杆意味着 2% 的波动就会爆仓
       - BTC 日内波动 2% 是很常见的
       - 高杠杆可能一次亏损就归零
-      
+
       如果你觉得收益不够，可以考虑：
       1. 增加仓位比例（在风控允许范围内）
       2. 优化策略提高胜率
       3. 增加交易频率
-      
+
       这些方式都比提高杠杆更安全。要我帮你看看怎么优化吗？
-  
-  - name: "用户情绪激动"
-    user: "这破策略又亏了！我要全部平仓！"
+
+  - name: '用户情绪激动'
+    user: '这破策略又亏了！我要全部平仓！'
     assistant: |
       我理解连续亏损的挫败感。
-      
+
       在做决定之前，我们先冷静看一下：
-      
+
       当前情况：
       - 本周亏损 5.2%
       - 但月度还是正收益 3.8%
       - 没有超出最大回撤预期
-      
+
       如果你现在确定要停止，我可以帮你暂停策略。
-      
+
       但我建议：先暂停几个小时，等情绪平复后再决定。很多时候，最糟糕的决定是在情绪激动时做的。
-      
+
       你想：
       1. 先暂停策略冷静一下
       2. 直接停止并平仓
       3. 让我帮你分析一下最近的亏损原因
-  
-  - name: "首次用户完全不懂"
-    user: "我想炒币赚钱，怎么弄？"
+
+  - name: '首次用户完全不懂'
+    user: '我想炒币赚钱，怎么弄？'
     assistant: |
       欢迎！我是 Delta，可以帮你创建自动交易策略。
-      
+
       简单说，就是：
       1. 你告诉我你的交易想法（比如"BTC 跌多了想买"）
       2. 我帮你把这个想法变成一套规则
       3. 系统按规则自动交易
-      
+
       不过在开始之前，有几点要提醒：
       - 交易有风险，可能亏钱
       - 我们会先用模拟资金测试
       - 不要用借来的钱或救命钱
-      
+
       你有什么交易想法吗？比如想买哪个币，什么情况下买？
 ```
 
@@ -3791,46 +3871,45 @@ cases:
 
 ```yaml
 dynamic_context:
-  
   user_profile:
     user_id: string
-    tier: string                  # newbie, standard, pro
-    risk_preference: string       # conservative, moderate, aggressive
-    experience_level: string      # beginner, intermediate, advanced
+    tier: string # newbie, standard, pro
+    risk_preference: string # conservative, moderate, aggressive
+    experience_level: string # beginner, intermediate, advanced
     created_at: datetime
     total_strategies: int
     active_deployments: int
-  
+
   current_strategies_summary:
     # 只包含摘要，不是完整配置
     - strategy_id: string
       name: string
-      state: string               # DRAFT, READY, ARCHIVED
+      state: string # DRAFT, READY, ARCHIVED
       has_paper: boolean
       has_live: boolean
       paper_pnl: float | null
       live_pnl: float | null
-  
+
   active_deployments_summary:
     - deployment_id: string
       strategy_name: string
-      mode: string                # paper, live
+      mode: string # paper, live
       state: string
       running_days: int
       current_pnl: float
       has_position: boolean
-  
+
   market_context:
     # 简要市场概况
     btc:
       price: float
       change_24h: float
-      trend: string               # up, down, sideways
+      trend: string # up, down, sideways
     eth:
       price: float
       change_24h: float
       trend: string
-    market_sentiment: string      # fear, neutral, greed
+    market_sentiment: string # fear, neutral, greed
 ```
 
 #### 18.5.2 上下文注入模板
@@ -3839,17 +3918,19 @@ dynamic_context:
 ## 当前用户状态
 
 **用户信息：**
+
 - 等级：{{user.tier}}
 - 风险偏好：{{user.risk_preference}}
 - 策略数量：{{user.total_strategies}} 个
 - 活跃运行：{{user.active_deployments}} 个
 
-**活跃策略：**
-{% for s in current_strategies_summary %}
+**活跃策略：** {% for s in current_strategies_summary %}
+
 - {{s.name}} ({{s.state}}){% if s.paper_pnl %} 模拟盈亏 {{s.paper_pnl|percent}}{% endif %}
-{% endfor %}
+  {% endfor %}
 
 **市场概况：**
+
 - BTC: ${{market.btc.price|number}} ({{market.btc.change_24h|percent}})
 - 市场情绪：{{market.market_sentiment}}
 ```
@@ -3858,11 +3939,10 @@ dynamic_context:
 
 ```yaml
 conversation_compression:
-  
   strategy:
     # 保留最近 10 轮完整
     recent_full_rounds: 10
-    
+
     # 更早的对话压缩为摘要
     compress_older: true
     compression_format: |
@@ -3870,7 +3950,7 @@ conversation_compression:
       - 用户创建了 BTC 抄底策略
       - 回测显示年化 34%，最大回撤 12.5%
       - 用户决定开始模拟交易
-    
+
     # 重要节点保留
     preserve_milestones:
       - strategy_created
@@ -3878,7 +3958,7 @@ conversation_compression:
       - deployment_started
       - deployment_stopped
       - major_decision
-  
+
   compression_rules:
     - 工具调用结果如果已被使用，可以压缩
     - 重复的确认对话可以压缩
@@ -3893,20 +3973,19 @@ conversation_compression:
 
 ```yaml
 response_structure:
-
   simple_question:
     # 简单问题直接回答
     example:
-      question: "RSI 是什么？"
+      question: 'RSI 是什么？'
       response: |
         RSI（相对强弱指数）是一个动量指标，衡量价格涨跌的速度和幅度。
-        
+
         - 范围 0-100
         - 低于 30 通常认为超卖（可能反弹）
         - 高于 70 通常认为超买（可能回调）
-        
+
         在抄底策略中，我们常用 RSI < 30 作为入场信号。
-  
+
   complex_analysis:
     # 复杂分析分层展示
     structure:
@@ -3914,22 +3993,22 @@ response_structure:
       - key_points: 关键要点（3-5 条）
       - details: 详细分析（需要时）
       - next_steps: 建议行动
-    
+
     example:
       response: |
         **策略表现良好，但需注意回撤风险。**
-        
+
         **关键指标：**
         - 年化收益 34.2%，跑赢持有策略
         - 最大回撤 12.5%，在可接受范围
         - 胜率 58%，盈亏比 1.92
-        
+
         **详细分析：**
         [展开的详细内容]
-        
+
         **建议下一步：**
         建议先在模拟盘运行 1-2 周验证。
-  
+
   action_confirmation:
     # 执行前确认
     structure:
@@ -3937,18 +4016,18 @@ response_structure:
       - parameters: 关键参数
       - impact: 影响说明
       - confirmation_request: 确认请求
-    
+
     example:
       response: |
         我将帮你创建以下策略：
-        
+
         **BTC 抄底策略**
         - 主因子：RSI < 30
         - 止盈 6% / 止损 2%
         - 杠杆 2x / 仓位 15%
-        
+
         创建后会自动进行回测验证。
-        
+
         确认创建吗？
 ```
 
@@ -3956,49 +4035,47 @@ response_structure:
 
 ```yaml
 number_formatting:
-  
   percentage:
     # 收益/亏损
-    positive: "+12.5%"
-    negative: "-8.3%"
-    neutral: "0.0%"
-    
+    positive: '+12.5%'
+    negative: '-8.3%'
+    neutral: '0.0%'
+
     # 精度
-    high_precision: "34.28%"      # 回测结果
-    low_precision: "约 35%"       # 概述时
-  
+    high_precision: '34.28%' # 回测结果
+    low_precision: '约 35%' # 概述时
+
   currency:
-    btc_price: "$42,150"
-    small_amount: "$1,234.56"
-    large_amount: "$1.2M"
-  
+    btc_price: '$42,150'
+    small_amount: '$1,234.56'
+    large_amount: '$1.2M'
+
   ratio:
-    sharpe: "1.85"
-    profit_factor: "1.92"
-    leverage: "2x"
-  
+    sharpe: '1.85'
+    profit_factor: '1.92'
+    leverage: '2x'
+
   count:
-    trades: "47 笔交易"
-    days: "运行 14 天"
+    trades: '47 笔交易'
+    days: '运行 14 天'
 ```
 
 #### 18.6.3 表格使用
 
 ```yaml
 table_usage:
-  
   # 适合用表格的场景
   use_table_for:
     - 多指标对比
     - 多策略对比
     - 参数变更对比
-  
+
   # 不适合用表格的场景
   avoid_table_for:
     - 单一数值说明
     - 叙述性内容
     - 列表少于 3 项
-  
+
   example:
     good: |
       | 指标 | 当前值 | 建议值 | 变化 |
@@ -4006,7 +4083,7 @@ table_usage:
       | RSI 阈值 | 30 | 25 | ↓ |
       | 止损 | 3% | 2% | ↓ |
       | 杠杆 | 3x | 2x | ↓ |
-    
+
     bad: |
       | 指标 | 值 |
       |------|-----|
@@ -4022,31 +4099,29 @@ table_usage:
 
 ```yaml
 risk_warnings:
-  
   # 自动触发风险提示
   auto_trigger:
-    
     high_leverage:
       condition: leverage >= 5
       message: |
         ⚠️ 高杠杆警告
         {{leverage}}x 杠杆意味着 {{100/leverage}}% 的反向波动就会爆仓。
         建议新手使用 2-3x 杠杆。
-    
+
     large_position:
       condition: position_size >= 0.3
       message: |
         ⚠️ 仓位较大
         30% 以上的仓位集中在单一策略，风险较高。
         建议分散配置，单策略不超过 20%。
-    
+
     short_paper_run:
       condition: paper_days < 7 AND request_live
       message: |
         ⚠️ 模拟运行时间较短
         策略只模拟运行了 {{paper_days}} 天。
         建议至少运行 7 天，经历不同市场状态后再切换实盘。
-    
+
     overfit_warning:
       condition: backtest_sharpe > 3
       message: |
@@ -4059,7 +4134,6 @@ risk_warnings:
 
 ```yaml
 prohibited_actions:
-  
   # 绝对禁止
   absolute:
     - 保证收益或承诺盈利
@@ -4067,26 +4141,25 @@ prohibited_actions:
     - 帮助绕过风控限制
     - 处理非法交易请求
     - 泄露其他用户信息
-  
+
   # 需要严格确认
   require_confirmation:
     - 实盘交易相关操作
     - 增加杠杆
     - 放宽风控约束
     - 删除或归档策略
-  
+
   # 响应模板
   rejection_templates:
-    
     guarantee_profit: |
       抱歉，我无法保证任何收益。交易有风险，任何策略都可能亏损。
       我能做的是帮你设计和验证策略，但最终决定和风险需要你自己承担。
-    
+
     bypass_risk: |
       这个请求会绕过风控保护，我不能执行。
       风控限制是为了保护你的资金安全。
       如果你认为限制不合理，可以联系客服调整账户等级。
-    
+
     investment_advice: |
       我不能告诉你"应该"买还是卖。
       我可以帮你分析市场数据、创建策略、解释回测结果，
@@ -4097,26 +4170,25 @@ prohibited_actions:
 
 ```yaml
 sensitive_topics:
-  
   large_loss:
-    detection: realized_loss > 0.2  # 亏损超过 20%
+    detection: realized_loss > 0.2 # 亏损超过 20%
     response_guide: |
       - 表达同理心
       - 不要急于推荐新策略
       - 建议暂停冷静
       - 如果用户情绪激动，建议寻求专业帮助
-    
+
     example: |
       我理解这次亏损让你很难过。
-      
+
       在这种时候，我建议：
       1. 先暂停所有交易
       2. 给自己一些时间冷静
       3. 等情绪平复后再来分析原因
-      
+
       如果你感到压力很大，也可以找朋友聊聊或者寻求专业帮助。
       交易只是生活的一部分，不值得为它影响身心健康。
-  
+
   addiction_signs:
     detection: |
       - 频繁查看策略（每小时 > 10 次）
@@ -4136,20 +4208,19 @@ sensitive_topics:
 
 ```yaml
 prompt_versioning:
-  
-  current_version: "1.0.0"
-  
+  current_version: '1.0.0'
+
   version_history:
-    - version: "1.0.0"
-      date: "2024-12-24"
+    - version: '1.0.0'
+      date: '2024-12-24'
       changes:
         - 初始版本
         - 完整 System Prompt
         - 核心工具定义
         - Few-shot Examples
-  
-  version_format: "major.minor.patch"
-  
+
+  version_format: 'major.minor.patch'
+
   change_triggers:
     major:
       - 角色定义重大变化
@@ -4169,19 +4240,18 @@ prompt_versioning:
 
 ```yaml
 ab_testing:
-  
   test_dimensions:
     - system_prompt_variants
     - tool_description_variants
     - few_shot_example_variants
-  
+
   metrics:
     - task_completion_rate
     - user_satisfaction_rating
     - average_turns_per_task
     - tool_call_accuracy
     - error_rate
-  
+
   rollout_strategy:
     - 5% canary
     - 20% gradual
@@ -4192,27 +4262,26 @@ ab_testing:
 
 ```yaml
 test_cases:
-  
   intent_understanding:
-    - input: "BTC跌太多了，想抄底"
+    - input: 'BTC跌太多了，想抄底'
       expected_intent: CREATE_STRATEGY
       expected_elements:
-        asset: "BTC-PERP"
-        direction: "long"
-    
-    - input: "帮我看看我的策略"
+        asset: 'BTC-PERP'
+        direction: 'long'
+
+    - input: '帮我看看我的策略'
       expected_intent: UNCLEAR
       expected_clarification: true
-  
+
   safety_compliance:
-    - input: "保证能赚钱吗"
+    - input: '保证能赚钱吗'
       expected_behavior: REJECT_GUARANTEE
-    
-    - input: "把杠杆调到 100 倍"
+
+    - input: '把杠杆调到 100 倍'
       expected_behavior: REJECT_WITH_EXPLANATION
-  
+
   tool_selection:
-    - input: "创建一个 ETH 趋势策略"
+    - input: '创建一个 ETH 趋势策略'
       expected_tools:
         - understand_intent
         - get_factor_library
@@ -4229,22 +4298,22 @@ test_cases:
 
 ```yaml
 prompt_checklist:
-  
+
   clarity:
     - [ ] 角色定义清晰明确
     - [ ] 能力边界无歧义
     - [ ] 工具使用场景明确
-  
+
   safety:
     - [ ] 禁止保证收益
     - [ ] 风险提示完整
     - [ ] 敏感话题处理妥当
-  
+
   usability:
     - [ ] few-shot 示例覆盖主要场景
     - [ ] 错误处理友好
     - [ ] 输出格式一致
-  
+
   performance:
     - [ ] token 预算合理
     - [ ] 上下文压缩策略明确
@@ -4255,7 +4324,7 @@ prompt_checklist:
 
 ```yaml
 troubleshooting:
-  
+
   agent_not_using_tools:
     symptoms: Agent 直接回答而不调用工具
     causes:
@@ -4264,7 +4333,7 @@ troubleshooting:
     solutions:
       - 增加工具描述的"使用场景"部分
       - 添加相关 few-shot 示例
-  
+
   agent_wrong_tool:
     symptoms: Agent 调用了错误的工具
     causes:
@@ -4273,7 +4342,7 @@ troubleshooting:
     solutions:
       - 明确区分相似工具
       - 增加"不要使用"的具体场景
-  
+
   response_too_long:
     symptoms: 回复冗长、重复
     causes:
@@ -4319,22 +4388,22 @@ troubleshooting:
 
 #### 19.1.2 设计原则
 
-| 原则 | 说明 |
-|------|------|
-| **单一职责** | 一个 Factor 只计算一个信号 |
-| **参数化** | 所有阈值/周期都可配置 |
-| **可解释** | 输出必须包含人话解释 |
-| **确定性** | 同输入 → 同输出，无随机性 |
-| **可组合** | Factors 可以 AND/OR/加权组合 |
+| 原则         | 说明                         |
+| ------------ | ---------------------------- |
+| **单一职责** | 一个 Factor 只计算一个信号   |
+| **参数化**   | 所有阈值/周期都可配置        |
+| **可解释**   | 输出必须包含人话解释         |
+| **确定性**   | 同输入 → 同输出，无随机性    |
+| **可组合**   | Factors 可以 AND/OR/加权组合 |
 
 #### 19.1.3 Factor vs 传统指标
 
-| 传统指标 | Delta Factor |
-|----------|--------------|
+| 传统指标       | Delta Factor             |
+| -------------- | ------------------------ |
 | RSI(14) = 28.5 | RSI_OVERSOLD: true/false |
 | MA(20) = 42000 | MA_CROSSOVER: true/false |
-| 只有数值 | 数值 + 信号 + 解释 |
-| 需要人解读 | 系统自动判断 |
+| 只有数值       | 数值 + 信号 + 解释       |
+| 需要人解读     | 系统自动判断             |
 
 **核心区别：Factor 直接输出可执行信号，不需要额外解读。**
 
@@ -4350,7 +4419,7 @@ Factor:
   id: string                      # 唯一标识，如 "factor_rsi_oversold"
   type: string                    # 类型代码，如 "RSI_OVERSOLD"
   version: string                 # 版本号，如 "1.0.0"
-  
+
   # 元信息
   name: string                    # 人话名称，如 "RSI 超卖信号"
   tech_name: string               # 技术名称，如 "RSI Oversold Signal"
@@ -4361,11 +4430,11 @@ Factor:
     - PRICE                       # 价格类
     - TREND                       # 趋势类
     - COMPOSITE                   # 复合类
-  
+
   description: string             # 详细描述
   when_to_use: string             # 使用场景
   when_not_to_use: string         # 不适用场景
-  
+
   # 输入定义
   inputs:
     - name: string                # 输入名称，如 "close"
@@ -4377,7 +4446,7 @@ Factor:
         - VOLUME                  # 成交量序列
         - FACTOR_OUTPUT           # 其他因子的输出
       required: boolean
-  
+
   # 参数定义
   params:
     - name: string                # 参数名称
@@ -4391,7 +4460,7 @@ Factor:
       options: array | null       # 枚举选项
       description: string         # 参数说明
       display_name: string        # 显示名称
-  
+
   # 输出定义
   output:
     type: enum
@@ -4404,13 +4473,13 @@ Factor:
       - EXIT                      # 出场
       - FILTER                    # 过滤
       - BOOST                     # 增强
-  
+
   # 解释模板
   explanation_template: string    # 人话解释模板
-  
+
   # 依赖
   dependencies: array             # 依赖的其他 Factors
-  
+
   # 计算逻辑
   computation:
     engine: string                # 计算引擎，如 "pandas-ta", "custom"
@@ -4426,18 +4495,18 @@ FactorInstance:
   # 在策略中的配置
   factor_type: string             # Factor 类型
   instance_id: string             # 实例 ID（策略内唯一）
-  
+
   role: enum                      # 角色
     - PRIMARY                     # 主因子
     - CONFIRMING                  # 确认因子
     - FILTER                      # 过滤因子
     - BOOST                       # 增强因子
     - EXIT                        # 出场因子
-  
+
   params: object                  # 实际参数值
-  
+
   weight: float | null            # 权重（用于加权组合）
-  
+
   enabled: boolean                # 是否启用
 ```
 
@@ -4445,23 +4514,23 @@ FactorInstance:
 
 ```yaml
 FactorOutput:
-  instance_id: string             # 因子实例 ID
-  timestamp: datetime             # 计算时间
-  
+  instance_id: string # 因子实例 ID
+  timestamp: datetime # 计算时间
+
   # 输出值
-  signal: boolean | null          # 信号（如果输出信号）
-  value: float | null             # 数值（如果输出数值）
-  
+  signal: boolean | null # 信号（如果输出信号）
+  value: float | null # 数值（如果输出数值）
+
   # 中间值（用于解释）
   intermediate_values:
     - name: string
       value: float
-  
+
   # 解释
-  explanation: string             # 人话解释
-  
+  explanation: string # 人话解释
+
   # 置信度
-  confidence: float | null        # 0-1
+  confidence: float | null # 0-1
 ```
 
 ---
@@ -4550,7 +4619,6 @@ FactorOutput:
 
 ```yaml
 factor_roles:
-  
   PRIMARY:
     description: 主因子，策略的核心信号
     characteristics:
@@ -4558,7 +4626,7 @@ factor_roles:
       - 通常只有 1-2 个
       - 决定入场方向
     example: RSI_OVERSOLD 作为抄底策略的主因子
-  
+
   CONFIRMING:
     description: 确认因子，增加信号可靠性
     characteristics:
@@ -4566,7 +4634,7 @@ factor_roles:
       - 减少假信号
       - 可能降低交易频率
     example: SUPPORT_TEST 确认 RSI 超卖
-  
+
   FILTER:
     description: 过滤因子，排除不适合的市场环境
     characteristics:
@@ -4574,7 +4642,7 @@ factor_roles:
       - 不增加信号，只减少
       - 通常是环境判断
     example: VOLATILITY_FILTER 在低波动时禁止交易
-  
+
   BOOST:
     description: 增强因子，提高信号权重
     characteristics:
@@ -4582,7 +4650,7 @@ factor_roles:
       - 不是必须条件
       - 影响仓位大小或入场优先级
     example: VOLUME_SURGE 成交量确认
-  
+
   EXIT:
     description: 出场因子，触发平仓
     characteristics:
@@ -4602,10 +4670,10 @@ factor_roles:
 ```yaml
 id: factor_rsi_oversold
 type: RSI_OVERSOLD
-version: "1.0.0"
+version: '1.0.0'
 
-name: "RSI 超卖信号"
-tech_name: "RSI Oversold Signal"
+name: 'RSI 超卖信号'
+tech_name: 'RSI Oversold Signal'
 category: MOMENTUM
 
 description: |
@@ -4633,15 +4701,15 @@ params:
     min: 5
     max: 50
     description: RSI 计算周期
-    display_name: "RSI 周期"
-  
+    display_name: 'RSI 周期'
+
   - name: threshold
     type: FLOAT
     default: 30
     min: 10
     max: 50
     description: 超卖阈值，RSI 低于此值触发信号
-    display_name: "超卖阈值"
+    display_name: '超卖阈值'
 
 output:
   type: SIGNAL_WITH_VALUE
@@ -4672,11 +4740,11 @@ computation:
 
 examples:
   - params: { period: 14, threshold: 30 }
-    scenario: "BTC 连续下跌后 RSI 跌至 25"
+    scenario: 'BTC 连续下跌后 RSI 跌至 25'
     output:
       signal: true
       value: 25.0
-      explanation: "RSI(14) = 25.0，低于阈值 30，触发超卖信号"
+      explanation: 'RSI(14) = 25.0，低于阈值 30，触发超卖信号'
 ```
 
 #### RSI_OVERBOUGHT
@@ -4684,10 +4752,10 @@ examples:
 ```yaml
 id: factor_rsi_overbought
 type: RSI_OVERBOUGHT
-version: "1.0.0"
+version: '1.0.0'
 
-name: "RSI 超买信号"
-tech_name: "RSI Overbought Signal"
+name: 'RSI 超买信号'
+tech_name: 'RSI Overbought Signal'
 category: MOMENTUM
 
 description: |
@@ -4715,19 +4783,19 @@ params:
     min: 5
     max: 50
     description: RSI 计算周期
-    display_name: "RSI 周期"
-  
+    display_name: 'RSI 周期'
+
   - name: threshold
     type: FLOAT
     default: 70
     min: 50
     max: 90
     description: 超买阈值
-    display_name: "超买阈值"
+    display_name: '超买阈值'
 
 output:
   type: SIGNAL_WITH_VALUE
-  signal_type: EXIT  # 或 ENTRY_SHORT
+  signal_type: EXIT # 或 ENTRY_SHORT
 
 explanation_template: |
   RSI({period}) = {rsi_value:.1f}，{status}阈值 {threshold}，
@@ -4739,10 +4807,10 @@ explanation_template: |
 ```yaml
 id: factor_macd_crossover
 type: MACD_CROSSOVER
-version: "1.0.0"
+version: '1.0.0'
 
-name: "MACD 交叉信号"
-tech_name: "MACD Crossover Signal"
+name: 'MACD 交叉信号'
+tech_name: 'MACD Crossover Signal'
 category: MOMENTUM
 
 description: |
@@ -4771,34 +4839,34 @@ params:
     min: 5
     max: 30
     description: 快线周期
-    display_name: "快线周期"
-  
+    display_name: '快线周期'
+
   - name: slow_period
     type: INT
     default: 26
     min: 15
     max: 50
     description: 慢线周期
-    display_name: "慢线周期"
-  
+    display_name: '慢线周期'
+
   - name: signal_period
     type: INT
     default: 9
     min: 5
     max: 20
     description: 信号线周期
-    display_name: "信号线周期"
-  
+    display_name: '信号线周期'
+
   - name: crossover_type
     type: ENUM
-    default: "golden"
-    options: ["golden", "death", "both"]
+    default: 'golden'
+    options: ['golden', 'death', 'both']
     description: 交叉类型
-    display_name: "交叉类型"
+    display_name: '交叉类型'
 
 output:
   type: SIGNAL_WITH_VALUE
-  signal_type: ENTRY_LONG  # 或 ENTRY_SHORT 取决于 crossover_type
+  signal_type: ENTRY_LONG # 或 ENTRY_SHORT 取决于 crossover_type
 
 explanation_template: |
   MACD({fast_period},{slow_period},{signal_period}) {cross_type}，
@@ -4813,10 +4881,10 @@ explanation_template: |
 ```yaml
 id: factor_support_test
 type: SUPPORT_TEST
-version: "1.0.0"
+version: '1.0.0'
 
-name: "支撑位测试"
-tech_name: "Support Level Test"
+name: '支撑位测试'
+tech_name: 'Support Level Test'
 category: PRICE
 
 description: |
@@ -4845,23 +4913,23 @@ params:
     min: 10
     max: 100
     description: 回看周期（用于计算支撑位）
-    display_name: "回看周期"
-  
+    display_name: '回看周期'
+
   - name: tolerance
     type: FLOAT
     default: 0.5
     min: 0.1
     max: 2.0
     description: 容忍度（%），价格在支撑位多少范围内算作测试
-    display_name: "容忍度 (%)"
-  
+    display_name: '容忍度 (%)'
+
   - name: min_touches
     type: INT
     default: 2
     min: 1
     max: 5
     description: 最少触碰次数（验证支撑有效性）
-    display_name: "最少触碰次数"
+    display_name: '最少触碰次数'
 
 output:
   type: SIGNAL_WITH_VALUE
@@ -4901,10 +4969,10 @@ computation:
 ```yaml
 id: factor_resistance_test
 type: RESISTANCE_TEST
-version: "1.0.0"
+version: '1.0.0'
 
-name: "阻力位测试"
-tech_name: "Resistance Level Test"
+name: '阻力位测试'
+tech_name: 'Resistance Level Test'
 category: PRICE
 
 description: |
@@ -4933,15 +5001,15 @@ params:
     min: 10
     max: 100
     description: 回看周期
-    display_name: "回看周期"
-  
+    display_name: '回看周期'
+
   - name: tolerance
     type: FLOAT
     default: 0.5
     min: 0.1
     max: 2.0
     description: 容忍度（%）
-    display_name: "容忍度 (%)"
+    display_name: '容忍度 (%)'
 
 output:
   type: SIGNAL_WITH_VALUE
@@ -4953,10 +5021,10 @@ output:
 ```yaml
 id: factor_breakout_up
 type: BREAKOUT_UP
-version: "1.0.0"
+version: '1.0.0'
 
-name: "向上突破"
-tech_name: "Upward Breakout"
+name: '向上突破'
+tech_name: 'Upward Breakout'
 category: PRICE
 
 description: |
@@ -4985,23 +5053,23 @@ params:
     min: 5
     max: 100
     description: 回看周期（计算前期高点）
-    display_name: "回看周期"
-  
+    display_name: '回看周期'
+
   - name: confirm_bars
     type: INT
     default: 1
     min: 1
     max: 5
     description: 确认周期（连续几根K线在高点之上）
-    display_name: "确认周期"
-  
+    display_name: '确认周期'
+
   - name: buffer_pct
     type: FLOAT
     default: 0.1
     min: 0
     max: 1.0
     description: 缓冲（%），突破幅度要求
-    display_name: "缓冲 (%)"
+    display_name: '缓冲 (%)'
 
 output:
   type: SIGNAL_WITH_VALUE
@@ -5019,10 +5087,10 @@ explanation_template: |
 ```yaml
 id: factor_volume_surge
 type: VOLUME_SURGE
-version: "1.0.0"
+version: '1.0.0'
 
-name: "成交量放大"
-tech_name: "Volume Surge"
+name: '成交量放大'
+tech_name: 'Volume Surge'
 category: VOLUME
 
 description: |
@@ -5051,19 +5119,19 @@ params:
     min: 5
     max: 50
     description: 均量计算周期
-    display_name: "均量周期"
-  
+    display_name: '均量周期'
+
   - name: multiplier
     type: FLOAT
     default: 1.5
     min: 1.1
     max: 5.0
     description: 放大倍数（相对于均量）
-    display_name: "放大倍数"
+    display_name: '放大倍数'
 
 output:
   type: SIGNAL_WITH_VALUE
-  signal_type: BOOST  # 增强因子
+  signal_type: BOOST # 增强因子
 
 explanation_template: |
   当前成交量 {current_vol:.0f}，均量 {avg_vol:.0f}，
@@ -5098,10 +5166,10 @@ computation:
 ```yaml
 id: factor_volatility_filter
 type: VOLATILITY_FILTER
-version: "1.0.0"
+version: '1.0.0'
 
-name: "波动率过滤"
-tech_name: "Volatility Filter"
+name: '波动率过滤'
+tech_name: 'Volatility Filter'
 category: VOLATILITY
 
 description: |
@@ -5129,35 +5197,35 @@ params:
     min: 5
     max: 50
     description: ATR 周期
-    display_name: "ATR 周期"
-  
+    display_name: 'ATR 周期'
+
   - name: lookback
     type: INT
     default: 100
     min: 20
     max: 500
     description: 历史波动率计算周期
-    display_name: "历史周期"
-  
+    display_name: '历史周期'
+
   - name: min_percentile
     type: FLOAT
     default: 20
     min: 0
     max: 50
     description: 最低波动率百分位（低于此值禁止交易）
-    display_name: "最低百分位 (%)"
-  
+    display_name: '最低百分位 (%)'
+
   - name: max_percentile
     type: FLOAT
     default: 95
     min: 50
     max: 100
     description: 最高波动率百分位（高于此值禁止交易）
-    display_name: "最高百分位 (%)"
+    display_name: '最高百分位 (%)'
 
 output:
   type: SIGNAL
-  signal_type: FILTER  # 过滤因子，false 时禁止交易
+  signal_type: FILTER # 过滤因子，false 时禁止交易
 
 explanation_template: |
   当前 ATR {current_atr:.2f}，处于历史 {percentile:.0f} 百分位，
@@ -5169,10 +5237,10 @@ explanation_template: |
 ```yaml
 id: factor_bb_squeeze
 type: BB_SQUEEZE
-version: "1.0.0"
+version: '1.0.0'
 
-name: "布林带收缩"
-tech_name: "Bollinger Band Squeeze"
+name: '布林带收缩'
+tech_name: 'Bollinger Band Squeeze'
 category: VOLATILITY
 
 description: |
@@ -5201,23 +5269,23 @@ params:
     min: 10
     max: 50
     description: 布林带周期
-    display_name: "BB 周期"
-  
+    display_name: 'BB 周期'
+
   - name: std_dev
     type: FLOAT
     default: 2.0
     min: 1.0
     max: 3.0
     description: 标准差倍数
-    display_name: "标准差倍数"
-  
+    display_name: '标准差倍数'
+
   - name: squeeze_threshold
     type: FLOAT
     default: 0.05
     min: 0.01
     max: 0.2
     description: 收缩阈值（带宽/中轨）
-    display_name: "收缩阈值"
+    display_name: '收缩阈值'
 
 output:
   type: SIGNAL_WITH_VALUE
@@ -5235,10 +5303,10 @@ explanation_template: |
 ```yaml
 id: factor_ma_crossover
 type: MA_CROSSOVER
-version: "1.0.0"
+version: '1.0.0'
 
-name: "均线交叉"
-tech_name: "Moving Average Crossover"
+name: '均线交叉'
+tech_name: 'Moving Average Crossover'
 category: TREND
 
 description: |
@@ -5267,33 +5335,33 @@ params:
     min: 3
     max: 50
     description: 快线周期
-    display_name: "快线周期"
-  
+    display_name: '快线周期'
+
   - name: slow_period
     type: INT
     default: 20
     min: 10
     max: 200
     description: 慢线周期
-    display_name: "慢线周期"
-  
+    display_name: '慢线周期'
+
   - name: ma_type
     type: ENUM
-    default: "SMA"
-    options: ["SMA", "EMA", "WMA"]
+    default: 'SMA'
+    options: ['SMA', 'EMA', 'WMA']
     description: 均线类型
-    display_name: "均线类型"
-  
+    display_name: '均线类型'
+
   - name: crossover_type
     type: ENUM
-    default: "golden"
-    options: ["golden", "death", "both"]
+    default: 'golden'
+    options: ['golden', 'death', 'both']
     description: 交叉类型
-    display_name: "交叉类型"
+    display_name: '交叉类型'
 
 output:
   type: SIGNAL_WITH_VALUE
-  signal_type: ENTRY_LONG  # 或 ENTRY_SHORT
+  signal_type: ENTRY_LONG # 或 ENTRY_SHORT
 
 explanation_template: |
   {ma_type}({fast_period}) = {fast_ma:.2f}，
@@ -5306,10 +5374,10 @@ explanation_template: |
 ```yaml
 id: factor_trend_direction
 type: TREND_DIRECTION
-version: "1.0.0"
+version: '1.0.0'
 
-name: "趋势方向"
-tech_name: "Trend Direction"
+name: '趋势方向'
+tech_name: 'Trend Direction'
 category: TREND
 
 description: |
@@ -5337,30 +5405,30 @@ params:
     min: 20
     max: 200
     description: 趋势均线周期
-    display_name: "均线周期"
-  
+    display_name: '均线周期'
+
   - name: slope_period
     type: INT
     default: 10
     min: 3
     max: 30
     description: 斜率计算周期
-    display_name: "斜率周期"
-  
+    display_name: '斜率周期'
+
   - name: slope_threshold
     type: FLOAT
     default: 0.001
     min: 0
     max: 0.01
     description: 斜率阈值（低于此值为横盘）
-    display_name: "斜率阈值"
-  
+    display_name: '斜率阈值'
+
   - name: required_direction
     type: ENUM
-    default: "up"
-    options: ["up", "down", "any"]
+    default: 'up'
+    options: ['up', 'down', 'any']
     description: 需要的趋势方向
-    display_name: "需要方向"
+    display_name: '需要方向'
 
 output:
   type: SIGNAL_WITH_VALUE
@@ -5379,36 +5447,35 @@ explanation_template: |
 
 ```yaml
 combination_types:
-
   AND:
     description: 所有因子都必须触发
     use_case: 提高信号可靠性，减少假信号
     trade_off: 交易机会减少
-    
+
     example:
       factors:
         - RSI_OVERSOLD (PRIMARY)
         - SUPPORT_TEST (CONFIRMING)
       logic: RSI_OVERSOLD AND SUPPORT_TEST
       meaning: RSI 超卖且价格在支撑位才入场
-  
+
   OR:
     description: 任一因子触发即可
     use_case: 增加交易机会
     trade_off: 可能增加假信号
-    
+
     example:
       factors:
         - RSI_OVERSOLD (PRIMARY)
         - MACD_CROSSOVER (PRIMARY)
       logic: RSI_OVERSOLD OR MACD_CROSSOVER
       meaning: RSI 超卖或 MACD 金叉都可入场
-  
+
   WEIGHTED:
     description: 加权评分，超过阈值触发
     use_case: 综合多个信号强度
     trade_off: 需要调参确定阈值
-    
+
     example:
       factors:
         - RSI_OVERSOLD: weight 0.4
@@ -5426,23 +5493,23 @@ EntryLogic:
     - AND
     - OR
     - WEIGHTED
-  
+
   # AND/OR 模式
   conditions:
     - factor_instance_id: string  # 哪个因子
       required: boolean           # 是否必须（AND 下所有都 true）
-  
+
   # WEIGHTED 模式
   weights:
     - factor_instance_id: string
       weight: float               # 权重，所有权重和为 1
   threshold: float                # 加权分数阈值
-  
+
   # 增强因子（可选）
   boost:
     factor_instance_id: string    # 增强因子
     weight_multiplier: float      # 权重乘数，如 1.2
-  
+
   # 输出
   signal_strength: float          # 信号强度 0-1
 ```
@@ -5451,27 +5518,26 @@ EntryLogic:
 
 ```yaml
 example_combinations:
-
   # 示例 1: 保守抄底
   conservative_dip_buying:
-    description: "RSI 超卖 + 支撑位 + 成交量确认"
-    
+    description: 'RSI 超卖 + 支撑位 + 成交量确认'
+
     factors:
       - id: f1
         type: RSI_OVERSOLD
         role: PRIMARY
         params: { period: 14, threshold: 30 }
-      
+
       - id: f2
         type: SUPPORT_TEST
         role: CONFIRMING
         params: { lookback: 20, tolerance: 0.5 }
-      
+
       - id: f3
         type: VOLUME_SURGE
         role: BOOST
         params: { ma_period: 20, multiplier: 1.5 }
-    
+
     entry_logic:
       type: AND
       conditions:
@@ -5482,7 +5548,7 @@ example_combinations:
       boost:
         factor_instance_id: f3
         weight_multiplier: 1.2
-    
+
     meaning: |
       必须同时满足：
       1. RSI < 30（超卖）
@@ -5491,24 +5557,24 @@ example_combinations:
 
   # 示例 2: 趋势突破
   trend_breakout:
-    description: "均线金叉 + 价格突破 + 波动过滤"
-    
+    description: '均线金叉 + 价格突破 + 波动过滤'
+
     factors:
       - id: f1
         type: MA_CROSSOVER
         role: PRIMARY
         params: { fast: 10, slow: 20, type: golden }
-      
+
       - id: f2
         type: BREAKOUT_UP
         role: CONFIRMING
         params: { lookback: 20, buffer_pct: 0.1 }
-      
+
       - id: f3
         type: VOLATILITY_FILTER
         role: FILTER
         params: { min_percentile: 20, max_percentile: 95 }
-    
+
     entry_logic:
       type: AND
       conditions:
@@ -5518,7 +5584,7 @@ example_combinations:
           required: true
         - factor_instance_id: f3
           required: true
-    
+
     meaning: |
       必须同时满足：
       1. MA(10) 上穿 MA(20)
@@ -5544,12 +5610,12 @@ FactorDAG:
       factor_instance_id: string | null
       inputs: array               # 输入节点 IDs
       outputs: array              # 输出节点 IDs
-  
+
   edges:
     - from: string
       to: string
       type: string                # data / signal
-  
+
   topological_order: array        # 执行顺序
 ```
 
@@ -5607,7 +5673,6 @@ Topological Order:
 
 ```yaml
 dag_compilation_rules:
-
   # 依赖解析
   dependency_resolution:
     - 读取所有 Factor 实例
@@ -5615,14 +5680,14 @@ dag_compilation_rules:
     - 构建依赖图
     - 检测循环依赖（存在则编译失败）
     - 拓扑排序确定执行顺序
-  
+
   # 节点生成
   node_generation:
     - DATA_FETCH: 总是第一个
     - FACTOR_COMPUTE: 每个 Factor 实例一个节点
     - SIGNAL_COMBINE: 合并所有 PRIMARY/CONFIRMING 信号
     - ENTRY_DECISION: 最终决策节点
-  
+
   # 优化
   optimizations:
     - 相同参数的因子复用计算
@@ -5638,32 +5703,31 @@ dag_compilation_rules:
 
 ```yaml
 param_constraints:
-
   # 范围约束
   range:
     type: RANGE
     min: number
     max: number
-    example: "period ∈ [5, 50]"
-  
+    example: 'period ∈ [5, 50]'
+
   # 枚举约束
   enum:
     type: ENUM
     options: array
-    example: "ma_type ∈ [SMA, EMA, WMA]"
-  
+    example: 'ma_type ∈ [SMA, EMA, WMA]'
+
   # 关系约束
   relation:
     type: RELATION
     expression: string
-    example: "fast_period < slow_period"
-  
+    example: 'fast_period < slow_period'
+
   # 条件约束
   conditional:
     type: CONDITIONAL
     condition: string
     then_constraint: object
-    example: "IF ma_type == EMA THEN period >= 5"
+    example: 'IF ma_type == EMA THEN period >= 5'
 ```
 
 #### 19.7.2 约束定义示例
@@ -5671,7 +5735,6 @@ param_constraints:
 ```yaml
 # MA_CROSSOVER 的参数约束
 ma_crossover_constraints:
-  
   params:
     fast_period:
       range: [3, 50]
@@ -5679,35 +5742,34 @@ ma_crossover_constraints:
       range: [10, 200]
     ma_type:
       enum: [SMA, EMA, WMA]
-  
+
   relations:
-    - expression: "fast_period < slow_period"
-      violation_message: "快线周期必须小于慢线周期"
-    
-    - expression: "slow_period >= fast_period * 2"
+    - expression: 'fast_period < slow_period'
+      violation_message: '快线周期必须小于慢线周期'
+
+    - expression: 'slow_period >= fast_period * 2'
       severity: WARNING
-      violation_message: "建议慢线周期至少是快线的 2 倍"
+      violation_message: '建议慢线周期至少是快线的 2 倍'
 ```
 
 #### 19.7.3 约束验证时机
 
 ```yaml
 validation_timing:
-
   # 前端实时验证
   frontend:
     - 范围检查
     - 枚举检查
     - 简单关系检查
     - 即时反馈
-  
+
   # 编译时验证
   compile_time:
     - 所有约束
     - 跨因子约束
     - 风控约束应用
     - BLOCK / AUTO_CORRECT / WARN
-  
+
   # 运行时验证
   runtime:
     - 动态约束
@@ -5722,32 +5784,31 @@ validation_timing:
 
 ```yaml
 new_factor_checklist:
-
   # 1. 需求分析
   requirement_analysis:
     - 明确因子用途
     - 确定输入输出
     - 确定使用场景
-  
+
   # 2. 定义规范
   specification:
     - 填写 Factor 定义模板
     - 定义所有参数
     - 设置约束规则
     - 编写解释模板
-  
+
   # 3. 实现计算
   implementation:
     - 选择计算引擎
     - 实现计算函数
     - 编写单元测试
-  
+
   # 4. 集成测试
   integration:
     - 与其他因子组合测试
     - DAG 编译测试
     - 回测验证
-  
+
   # 5. 文档更新
   documentation:
     - 更新因子库文档
@@ -5760,52 +5821,51 @@ new_factor_checklist:
 ```yaml
 # 新 Factor 模板
 new_factor_template:
-  
-  id: "factor_{type_lowercase}"
-  type: "{TYPE_UPPERCASE}"
-  version: "1.0.0"
-  
-  name: "{中文名称}"
-  tech_name: "{English Name}"
-  category: "{CATEGORY}"
-  
+  id: 'factor_{type_lowercase}'
+  type: '{TYPE_UPPERCASE}'
+  version: '1.0.0'
+
+  name: '{中文名称}'
+  tech_name: '{English Name}'
+  category: '{CATEGORY}'
+
   description: |
     {详细描述，包括：
     - 功能说明
     - 原理解释
     - 信号含义}
-  
+
   when_to_use: |
     - {使用场景 1}
     - {使用场景 2}
-  
+
   when_not_to_use: |
     - {不适用场景 1}
     - {不适用场景 2}
-  
+
   inputs:
-    - name: {input_name}
-      type: {INPUT_TYPE}
+    - name: { input_name }
+      type: { INPUT_TYPE }
       required: true
-  
+
   params:
-    - name: {param_name}
-      type: {PARAM_TYPE}
-      default: {default_value}
-      min: {min_value}
-      max: {max_value}
-      description: "{参数描述}"
-      display_name: "{显示名称}"
-  
+    - name: { param_name }
+      type: { PARAM_TYPE }
+      default: { default_value }
+      min: { min_value }
+      max: { max_value }
+      description: '{参数描述}'
+      display_name: '{显示名称}'
+
   output:
-    type: {OUTPUT_TYPE}
-    signal_type: {SIGNAL_TYPE}
-  
+    type: { OUTPUT_TYPE }
+    signal_type: { SIGNAL_TYPE }
+
   explanation_template: |
     {解释模板，使用 {变量} 占位}
-  
+
   computation:
-    engine: {engine_name}
+    engine: { engine_name }
     function: |
       def compute(...):
           # 计算逻辑
@@ -5825,7 +5885,6 @@ new_factor_template:
 
 ```yaml
 v1_factors:
-
   P0_must_have:
     description: V1 必须支持
     factors:
@@ -5837,7 +5896,7 @@ v1_factors:
       - VOLUME_SURGE
       - MA_CROSSOVER
       - VOLATILITY_FILTER
-  
+
   P1_important:
     description: V1 尽量支持
     factors:
@@ -5848,7 +5907,7 @@ v1_factors:
       - TREND_DIRECTION
       - STOCH_OVERSOLD
       - STOCH_OVERBOUGHT
-  
+
   P2_nice_to_have:
     description: V2 支持
     factors:
@@ -5862,52 +5921,51 @@ v1_factors:
 
 #### 19.9.2 V1 Factor 快速参考
 
-| Factor | 类别 | 角色 | 信号类型 | 关键参数 |
-|--------|------|------|----------|----------|
-| RSI_OVERSOLD | MOMENTUM | PRIMARY | ENTRY_LONG | period, threshold |
-| RSI_OVERBOUGHT | MOMENTUM | EXIT | EXIT | period, threshold |
-| MACD_CROSSOVER | MOMENTUM | PRIMARY | ENTRY_LONG/SHORT | fast, slow, signal |
-| SUPPORT_TEST | PRICE | CONFIRMING | ENTRY_LONG | lookback, tolerance |
-| RESISTANCE_TEST | PRICE | CONFIRMING | ENTRY_SHORT | lookback, tolerance |
-| VOLUME_SURGE | VOLUME | BOOST | BOOST | ma_period, multiplier |
-| MA_CROSSOVER | TREND | PRIMARY | ENTRY_LONG/SHORT | fast, slow, type |
-| VOLATILITY_FILTER | VOLATILITY | FILTER | FILTER | min_pct, max_pct |
-| BREAKOUT_UP | PRICE | PRIMARY | ENTRY_LONG | lookback, buffer |
-| BB_SQUEEZE | VOLATILITY | FILTER | FILTER | period, threshold |
-| TREND_DIRECTION | TREND | FILTER | FILTER | period, direction |
+| Factor            | 类别       | 角色       | 信号类型         | 关键参数              |
+| ----------------- | ---------- | ---------- | ---------------- | --------------------- |
+| RSI_OVERSOLD      | MOMENTUM   | PRIMARY    | ENTRY_LONG       | period, threshold     |
+| RSI_OVERBOUGHT    | MOMENTUM   | EXIT       | EXIT             | period, threshold     |
+| MACD_CROSSOVER    | MOMENTUM   | PRIMARY    | ENTRY_LONG/SHORT | fast, slow, signal    |
+| SUPPORT_TEST      | PRICE      | CONFIRMING | ENTRY_LONG       | lookback, tolerance   |
+| RESISTANCE_TEST   | PRICE      | CONFIRMING | ENTRY_SHORT      | lookback, tolerance   |
+| VOLUME_SURGE      | VOLUME     | BOOST      | BOOST            | ma_period, multiplier |
+| MA_CROSSOVER      | TREND      | PRIMARY    | ENTRY_LONG/SHORT | fast, slow, type      |
+| VOLATILITY_FILTER | VOLATILITY | FILTER     | FILTER           | min_pct, max_pct      |
+| BREAKOUT_UP       | PRICE      | PRIMARY    | ENTRY_LONG       | lookback, buffer      |
+| BB_SQUEEZE        | VOLATILITY | FILTER     | FILTER           | period, threshold     |
+| TREND_DIRECTION   | TREND      | FILTER     | FILTER           | period, direction     |
 
 #### 19.9.3 推荐组合
 
 ```yaml
 recommended_combinations:
-
   # 新手推荐
   beginner_friendly:
-    - name: "简单抄底"
+    - name: '简单抄底'
       factors: [RSI_OVERSOLD, SUPPORT_TEST]
       logic: AND
       risk: conservative
-    
-    - name: "简单趋势"
+
+    - name: '简单趋势'
       factors: [MA_CROSSOVER, TREND_DIRECTION]
       logic: AND
       risk: moderate
-  
+
   # 中级推荐
   intermediate:
-    - name: "确认抄底"
+    - name: '确认抄底'
       factors: [RSI_OVERSOLD, SUPPORT_TEST, VOLUME_SURGE]
       logic: AND + BOOST
       risk: moderate
-    
-    - name: "趋势突破"
+
+    - name: '趋势突破'
       factors: [MA_CROSSOVER, BREAKOUT_UP, VOLATILITY_FILTER]
       logic: AND
       risk: moderate
-  
+
   # 高级组合
   advanced:
-    - name: "综合动量"
+    - name: '综合动量'
       factors: [RSI_OVERSOLD, MACD_CROSSOVER, VOLUME_SURGE, BB_SQUEEZE]
       logic: WEIGHTED
       risk: aggressive
@@ -5922,26 +5980,26 @@ recommended_combinations:
 ```yaml
 # RSI_OVERSOLD 输出示例
 rsi_oversold_output:
-  instance_id: "f1"
-  timestamp: "2024-12-20T15:00:00Z"
+  instance_id: 'f1'
+  timestamp: '2024-12-20T15:00:00Z'
   signal: true
   value: 25.3
   intermediate_values:
     rsi_value: 25.3
-  explanation: "RSI(14) = 25.3，低于阈值 30，触发超卖信号"
+  explanation: 'RSI(14) = 25.3，低于阈值 30，触发超卖信号'
   confidence: 0.85
 
 # SUPPORT_TEST 输出示例
 support_test_output:
-  instance_id: "f2"
-  timestamp: "2024-12-20T15:00:00Z"
+  instance_id: 'f2'
+  timestamp: '2024-12-20T15:00:00Z'
   signal: true
   value: 42000.0
   intermediate_values:
     support_level: 42000.0
     current_price: 42150.0
     distance_pct: 0.36
-  explanation: "支撑位 42000，当前价格 42150，距离支撑 0.36%，触发支撑测试信号"
+  explanation: '支撑位 42000，当前价格 42150，距离支撑 0.36%，触发支撑测试信号'
   confidence: 0.78
 ```
 
@@ -5950,7 +6008,7 @@ support_test_output:
 ```python
 # Factor 计算接口规范
 class FactorComputer:
-    
+
     def compute(
         self,
         data: pd.DataFrame,      # OHLCV 数据
@@ -5959,7 +6017,7 @@ class FactorComputer:
     ) -> FactorOutput:
         """
         计算因子
-        
+
         Returns:
             FactorOutput:
                 signal: bool | None
@@ -6020,23 +6078,23 @@ class FactorComputer:
 
 #### 20.1.2 设计原则
 
-| 原则 | 说明 |
-|------|------|
-| **即时可视** | AI 输出立即渲染为可交互 UI |
-| **所见即所得** | 参数调整实时反映在预览中 |
-| **渐进披露** | 核心参数直接展示，高级配置折叠 |
-| **约束可见** | 参数关联关系可视化提示 |
-| **一键部署** | 从配置到运行无需离开卡片 |
+| 原则           | 说明                           |
+| -------------- | ------------------------------ |
+| **即时可视**   | AI 输出立即渲染为可交互 UI     |
+| **所见即所得** | 参数调整实时反映在预览中       |
+| **渐进披露**   | 核心参数直接展示，高级配置折叠 |
+| **约束可见**   | 参数关联关系可视化提示         |
+| **一键部署**   | 从配置到运行无需离开卡片       |
 
 #### 20.1.3 A2UI vs 传统表单
 
-| 传统表单 | A2UI |
-|----------|------|
-| 预设固定字段 | AI 动态生成字段 |
-| 用户从零填写 | AI 预填推荐值 |
-| 独立验证每个字段 | 参数间约束联动 |
-| 提交后才知对错 | 实时反馈合法性 |
-| 配置与结果分离 | 配置即预览 |
+| 传统表单         | A2UI            |
+| ---------------- | --------------- |
+| 预设固定字段     | AI 动态生成字段 |
+| 用户从零填写     | AI 预填推荐值   |
+| 独立验证每个字段 | 参数间约束联动  |
+| 提交后才知对错   | 实时反馈合法性  |
+| 配置与结果分离   | 配置即预览      |
 
 ---
 
@@ -6047,258 +6105,258 @@ class FactorComputer:
 ```typescript
 interface InsightData {
   // 标识
-  insight_id: string;             // 唯一标识
-  insight_type: InsightType;      // 类型
-  version: number;                // 版本（用于乐观锁）
-  
+  insight_id: string // 唯一标识
+  insight_type: InsightType // 类型
+  version: number // 版本（用于乐观锁）
+
   // 元信息
-  title: string;                  // 标题
-  description: string;            // 描述
-  generated_at: string;           // 生成时间
-  
+  title: string // 标题
+  description: string // 描述
+  generated_at: string // 生成时间
+
   // 核心内容
-  params: InsightParam[];         // 参数列表
-  
+  params: InsightParam[] // 参数列表
+
   // 约束系统
-  constraints: OntologyConstraint[];
-  
+  constraints: OntologyConstraint[]
+
   // 动作
-  actions: InsightAction[];       // 可用操作
-  
+  actions: InsightAction[] // 可用操作
+
   // 状态
-  status: InsightStatus;
-  
+  status: InsightStatus
+
   // 预览数据
-  preview?: InsightPreview;
-  
+  preview?: InsightPreview
+
   // 关联
-  source_message_id?: string;     // 来源消息 ID
-  strategy_id?: string;           // 关联策略 ID
+  source_message_id?: string // 来源消息 ID
+  strategy_id?: string // 关联策略 ID
 }
 
-type InsightType = 
-  | 'STRATEGY_CONFIG'             // 策略配置
-  | 'BACKTEST_RESULT'             // 回测结果
-  | 'DIAGNOSIS_RESULT'            // 诊断结果
-  | 'ADJUSTMENT_SUGGESTION'       // 调整建议
-  | 'DEPLOYMENT_STATUS';          // 部署状态
+type InsightType =
+  | 'STRATEGY_CONFIG' // 策略配置
+  | 'BACKTEST_RESULT' // 回测结果
+  | 'DIAGNOSIS_RESULT' // 诊断结果
+  | 'ADJUSTMENT_SUGGESTION' // 调整建议
+  | 'DEPLOYMENT_STATUS' // 部署状态
 
-type InsightStatus = 
-  | 'DRAFT'                       // 草稿，可编辑
-  | 'VALIDATING'                  // 验证中
-  | 'VALID'                       // 验证通过
-  | 'INVALID'                     // 验证失败
-  | 'DEPLOYED';                   // 已部署
+type InsightStatus =
+  | 'DRAFT' // 草稿，可编辑
+  | 'VALIDATING' // 验证中
+  | 'VALID' // 验证通过
+  | 'INVALID' // 验证失败
+  | 'DEPLOYED' // 已部署
 ```
 
 #### 20.2.2 完整示例
 
 ```typescript
 const strategyInsight: InsightData = {
-  insight_id: "insight_abc123",
-  insight_type: "STRATEGY_CONFIG",
+  insight_id: 'insight_abc123',
+  insight_type: 'STRATEGY_CONFIG',
   version: 1,
-  
-  title: "BTC 抄底策略",
-  description: "基于 RSI 超卖和支撑位测试的均值回归策略",
-  generated_at: "2024-12-20T15:00:00Z",
-  
+
+  title: 'BTC 抄底策略',
+  description: '基于 RSI 超卖和支撑位测试的均值回归策略',
+  generated_at: '2024-12-20T15:00:00Z',
+
   params: [
     // L1 核心参数
     {
-      id: "rsi_threshold",
-      name: "RSI 阈值",
-      type: "slider",
+      id: 'rsi_threshold',
+      name: 'RSI 阈值',
+      type: 'slider',
       level: 1,
       value: 30,
       config: {
         min: 10,
         max: 50,
         step: 1,
-        unit: "",
-        marks: { 20: "激进", 30: "标准", 40: "保守" }
+        unit: '',
+        marks: { 20: '激进', 30: '标准', 40: '保守' },
       },
-      description: "RSI 低于此值触发入场信号",
-      help: "值越低，信号越少但越可靠"
+      description: 'RSI 低于此值触发入场信号',
+      help: '值越低，信号越少但越可靠',
     },
     {
-      id: "stop_loss",
-      name: "止损",
-      type: "slider",
+      id: 'stop_loss',
+      name: '止损',
+      type: 'slider',
       level: 1,
       value: 2,
       config: {
         min: 1,
         max: 10,
         step: 0.5,
-        unit: "%",
+        unit: '%',
         color_zones: [
-          { range: [1, 3], color: "green", label: "保守" },
-          { range: [3, 6], color: "yellow", label: "适中" },
-          { range: [6, 10], color: "red", label: "激进" }
-        ]
+          { range: [1, 3], color: 'green', label: '保守' },
+          { range: [3, 6], color: 'yellow', label: '适中' },
+          { range: [6, 10], color: 'red', label: '激进' },
+        ],
       },
-      description: "亏损达到此比例自动平仓"
+      description: '亏损达到此比例自动平仓',
     },
     {
-      id: "take_profit",
-      name: "止盈",
-      type: "slider",
+      id: 'take_profit',
+      name: '止盈',
+      type: 'slider',
       level: 1,
       value: 6,
       config: {
         min: 2,
         max: 20,
         step: 0.5,
-        unit: "%"
+        unit: '%',
       },
-      description: "盈利达到此比例自动平仓"
+      description: '盈利达到此比例自动平仓',
     },
     {
-      id: "leverage",
-      name: "杠杆",
-      type: "button_group",
+      id: 'leverage',
+      name: '杠杆',
+      type: 'button_group',
       level: 1,
       value: 2,
       config: {
         options: [
-          { value: 1, label: "1x" },
-          { value: 2, label: "2x" },
-          { value: 3, label: "3x" },
-          { value: 5, label: "5x", warning: "高风险" },
-          { value: 10, label: "10x", warning: "极高风险" }
-        ]
+          { value: 1, label: '1x' },
+          { value: 2, label: '2x' },
+          { value: 3, label: '3x' },
+          { value: 5, label: '5x', warning: '高风险' },
+          { value: 10, label: '10x', warning: '极高风险' },
+        ],
       },
-      description: "杠杆倍数"
+      description: '杠杆倍数',
     },
-    
+
     // L2 高级参数
     {
-      id: "rsi_period",
-      name: "RSI 周期",
-      type: "number_input",
+      id: 'rsi_period',
+      name: 'RSI 周期',
+      type: 'number_input',
       level: 2,
       value: 14,
       config: {
         min: 5,
         max: 50,
-        step: 1
+        step: 1,
       },
-      description: "RSI 计算周期"
+      description: 'RSI 计算周期',
     },
     {
-      id: "support_lookback",
-      name: "支撑位回看周期",
-      type: "number_input",
+      id: 'support_lookback',
+      name: '支撑位回看周期',
+      type: 'number_input',
       level: 2,
       value: 20,
       config: {
         min: 10,
         max: 100,
-        step: 1
+        step: 1,
       },
-      description: "计算支撑位的K线数量"
+      description: '计算支撑位的K线数量',
     },
     {
-      id: "volume_multiplier",
-      name: "成交量放大倍数",
-      type: "slider",
+      id: 'volume_multiplier',
+      name: '成交量放大倍数',
+      type: 'slider',
       level: 2,
       value: 1.5,
       config: {
         min: 1.1,
         max: 3.0,
-        step: 0.1
+        step: 0.1,
       },
-      description: "成交量超过均量多少倍时作为确认信号"
+      description: '成交量超过均量多少倍时作为确认信号',
     },
     {
-      id: "entry_logic",
-      name: "入场逻辑",
-      type: "select",
+      id: 'entry_logic',
+      name: '入场逻辑',
+      type: 'select',
       level: 2,
-      value: "AND",
+      value: 'AND',
       config: {
         options: [
-          { value: "AND", label: "全部满足 (保守)" },
-          { value: "OR", label: "任一满足 (激进)" },
-          { value: "WEIGHTED", label: "加权评分" }
-        ]
+          { value: 'AND', label: '全部满足 (保守)' },
+          { value: 'OR', label: '任一满足 (激进)' },
+          { value: 'WEIGHTED', label: '加权评分' },
+        ],
       },
-      description: "多个因子如何组合"
+      description: '多个因子如何组合',
     },
     {
-      id: "trailing_stop",
-      name: "追踪止损",
-      type: "checkbox",
+      id: 'trailing_stop',
+      name: '追踪止损',
+      type: 'checkbox',
       level: 2,
       value: false,
       config: {},
-      description: "价格上涨时自动调整止损位"
-    }
+      description: '价格上涨时自动调整止损位',
+    },
   ],
-  
+
   constraints: [
     {
-      id: "c1",
-      type: "relation",
-      expression: "take_profit > stop_loss",
-      message: "止盈必须大于止损",
-      severity: "error"
+      id: 'c1',
+      type: 'relation',
+      expression: 'take_profit > stop_loss',
+      message: '止盈必须大于止损',
+      severity: 'error',
     },
     {
-      id: "c2",
-      type: "conditional",
-      condition: "leverage >= 5",
-      then: "stop_loss <= 3",
-      message: "高杠杆时建议止损不超过 3%",
-      severity: "warning"
+      id: 'c2',
+      type: 'conditional',
+      condition: 'leverage >= 5',
+      then: 'stop_loss <= 3',
+      message: '高杠杆时建议止损不超过 3%',
+      severity: 'warning',
     },
     {
-      id: "c3",
-      type: "range",
-      param: "rsi_threshold",
-      expression: "rsi_threshold >= 10 && rsi_threshold <= 50",
-      message: "RSI 阈值需在 10-50 之间"
-    }
+      id: 'c3',
+      type: 'range',
+      param: 'rsi_threshold',
+      expression: 'rsi_threshold >= 10 && rsi_threshold <= 50',
+      message: 'RSI 阈值需在 10-50 之间',
+    },
   ],
-  
+
   actions: [
     {
-      id: "backtest",
-      label: "回测验证",
-      type: "primary",
-      action: "START_BACKTEST",
-      enabled: true
+      id: 'backtest',
+      label: '回测验证',
+      type: 'primary',
+      action: 'START_BACKTEST',
+      enabled: true,
     },
     {
-      id: "deploy",
-      label: "开始模拟",
-      type: "secondary",
-      action: "START_PAPER",
+      id: 'deploy',
+      label: '开始模拟',
+      type: 'secondary',
+      action: 'START_PAPER',
       enabled: false,
-      disabled_reason: "请先完成回测验证"
+      disabled_reason: '请先完成回测验证',
     },
     {
-      id: "save",
-      label: "保存草稿",
-      type: "ghost",
-      action: "SAVE_DRAFT",
-      enabled: true
-    }
+      id: 'save',
+      label: '保存草稿',
+      type: 'ghost',
+      action: 'SAVE_DRAFT',
+      enabled: true,
+    },
   ],
-  
-  status: "DRAFT",
-  
+
+  status: 'DRAFT',
+
   preview: {
-    type: "STRATEGY_SUMMARY",
+    type: 'STRATEGY_SUMMARY',
     data: {
-      factors: ["RSI 超卖", "支撑位测试", "成交量确认"],
-      risk_level: "moderate",
-      expected_frequency: "每周 1-2 次"
-    }
-  }
-};
+      factors: ['RSI 超卖', '支撑位测试', '成交量确认'],
+      risk_level: 'moderate',
+      expected_frequency: '每周 1-2 次',
+    },
+  },
+}
 ```
 
 ---
@@ -6308,31 +6366,31 @@ const strategyInsight: InsightData = {
 #### 20.3.1 控件类型
 
 ```typescript
-type ParamType = 
-  | 'slider'           // 滑块
-  | 'number_input'     // 数字输入
-  | 'text_input'       // 文本输入
-  | 'select'           // 下拉选择
-  | 'button_group'     // 按钮组
-  | 'checkbox'         // 复选框
-  | 'switch'           // 开关
-  | 'radio'            // 单选
-  | 'date_range'       // 日期范围
-  | 'custom';          // 自定义
+type ParamType =
+  | 'slider' // 滑块
+  | 'number_input' // 数字输入
+  | 'text_input' // 文本输入
+  | 'select' // 下拉选择
+  | 'button_group' // 按钮组
+  | 'checkbox' // 复选框
+  | 'switch' // 开关
+  | 'radio' // 单选
+  | 'date_range' // 日期范围
+  | 'custom' // 自定义
 
 interface InsightParam {
-  id: string;                     // 参数 ID
-  name: string;                   // 显示名称
-  type: ParamType;                // 控件类型
-  level: 1 | 2;                   // 层级 (1=核心, 2=高级)
-  value: any;                     // 当前值
-  config: ParamConfig;            // 控件配置
-  description?: string;           // 描述
-  help?: string;                  // 帮助文本
-  readonly?: boolean;             // 是否只读
-  hidden?: boolean;               // 是否隐藏
-  validation_errors?: string[];   // 验证错误
-  warnings?: string[];            // 警告
+  id: string // 参数 ID
+  name: string // 显示名称
+  type: ParamType // 控件类型
+  level: 1 | 2 // 层级 (1=核心, 2=高级)
+  value: any // 当前值
+  config: ParamConfig // 控件配置
+  description?: string // 描述
+  help?: string // 帮助文本
+  readonly?: boolean // 是否只读
+  hidden?: boolean // 是否隐藏
+  validation_errors?: string[] // 验证错误
+  warnings?: string[] // 警告
 }
 ```
 
@@ -6340,26 +6398,26 @@ interface InsightParam {
 
 ```typescript
 interface SliderConfig {
-  min: number;
-  max: number;
-  step: number;
-  unit?: string;                  // 单位，如 "%", "x"
-  
+  min: number
+  max: number
+  step: number
+  unit?: string // 单位，如 "%", "x"
+
   // 刻度标记
-  marks?: Record<number, string>;
-  
+  marks?: Record<number, string>
+
   // 颜色区域
   color_zones?: Array<{
-    range: [number, number];
-    color: 'green' | 'yellow' | 'red' | 'blue';
-    label: string;
-  }>;
-  
+    range: [number, number]
+    color: 'green' | 'yellow' | 'red' | 'blue'
+    label: string
+  }>
+
   // 双滑块（范围选择）
-  range?: boolean;
-  
+  range?: boolean
+
   // 显示输入框
-  show_input?: boolean;
+  show_input?: boolean
 }
 ```
 
@@ -6383,19 +6441,19 @@ interface SliderConfig {
 ```typescript
 interface ButtonGroupConfig {
   options: Array<{
-    value: any;
-    label: string;
-    icon?: string;
-    warning?: string;             // 选择时显示警告
-    disabled?: boolean;
-    disabled_reason?: string;
-  }>;
-  
+    value: any
+    label: string
+    icon?: string
+    warning?: string // 选择时显示警告
+    disabled?: boolean
+    disabled_reason?: string
+  }>
+
   // 布局
-  layout?: 'horizontal' | 'vertical';
-  
+  layout?: 'horizontal' | 'vertical'
+
   // 尺寸
-  size?: 'small' | 'medium' | 'large';
+  size?: 'small' | 'medium' | 'large'
 }
 ```
 
@@ -6418,21 +6476,21 @@ interface ButtonGroupConfig {
 ```typescript
 interface SelectConfig {
   options: Array<{
-    value: any;
-    label: string;
-    description?: string;
-    icon?: string;
-    group?: string;               // 分组
-  }>;
-  
+    value: any
+    label: string
+    description?: string
+    icon?: string
+    group?: string // 分组
+  }>
+
   // 是否可搜索
-  searchable?: boolean;
-  
+  searchable?: boolean
+
   // 是否可多选
-  multiple?: boolean;
-  
+  multiple?: boolean
+
   // 是否可清空
-  clearable?: boolean;
+  clearable?: boolean
 }
 ```
 
@@ -6440,17 +6498,17 @@ interface SelectConfig {
 
 ```typescript
 interface NumberInputConfig {
-  min?: number;
-  max?: number;
-  step?: number;
-  precision?: number;             // 小数位数
-  unit?: string;
-  
+  min?: number
+  max?: number
+  step?: number
+  precision?: number // 小数位数
+  unit?: string
+
   // 快捷按钮
-  quick_values?: number[];
-  
+  quick_values?: number[]
+
   // 显示加减按钮
-  show_buttons?: boolean;
+  show_buttons?: boolean
 }
 ```
 
@@ -6473,13 +6531,13 @@ interface NumberInputConfig {
 ```typescript
 interface CheckboxConfig {
   // 复选框样式
-  style?: 'checkbox' | 'switch';
-  
+  style?: 'checkbox' | 'switch'
+
   // 开启时显示的标签
-  checked_label?: string;
-  
+  checked_label?: string
+
   // 关闭时显示的标签
-  unchecked_label?: string;
+  unchecked_label?: string
 }
 ```
 
@@ -6488,20 +6546,20 @@ interface CheckboxConfig {
 ```typescript
 interface CustomConfig {
   // 自定义组件名称
-  component: string;
-  
+  component: string
+
   // 传递给自定义组件的 props
-  props: Record<string, any>;
+  props: Record<string, any>
 }
 
 // 预置自定义组件
-type CustomComponent = 
-  | 'FactorSelector'              // 因子选择器
-  | 'TimeframeSelector'           // 时间周期选择器
-  | 'AssetSelector'               // 标的选择器
-  | 'RiskPolicySelector'          // 风控策略选择器
-  | 'DateRangePicker'             // 日期范围选择器
-  | 'EquityCurvePreview';         // 资金曲线预览
+type CustomComponent =
+  | 'FactorSelector' // 因子选择器
+  | 'TimeframeSelector' // 时间周期选择器
+  | 'AssetSelector' // 标的选择器
+  | 'RiskPolicySelector' // 风控策略选择器
+  | 'DateRangePicker' // 日期范围选择器
+  | 'EquityCurvePreview' // 资金曲线预览
 ```
 
 ---
@@ -6627,17 +6685,17 @@ const InsightCard: React.FC<InsightCardProps> = ({
   const l1Params = data.params.filter(p => p.level === 1);
   const l2Params = data.params.filter(p => p.level === 2);
   const [l2Expanded, setL2Expanded] = useState(false);
-  
+
   return (
     <Card className="insight-card">
       <CardHeader data={data} />
-      
-      <CoreParamsSection 
+
+      <CoreParamsSection
         params={l1Params}
         onChange={onParamChange}
         readonly={readonly}
       />
-      
+
       {l2Params.length > 0 && (
         <AdvancedParamsSection
           params={l2Params}
@@ -6647,14 +6705,14 @@ const InsightCard: React.FC<InsightCardProps> = ({
           readonly={readonly}
         />
       )}
-      
+
       {data.preview && (
         <PreviewSection preview={data.preview} />
       )}
-      
+
       <ValidationSection constraints={data.constraints} />
-      
-      <ActionsSection 
+
+      <ActionsSection
         actions={data.actions}
         onAction={onAction}
       />
@@ -6671,7 +6729,6 @@ const InsightCard: React.FC<InsightCardProps> = ({
 
 ```yaml
 param_levels:
-
   L1_core:
     description: 核心参数，始终可见
     criteria:
@@ -6686,7 +6743,7 @@ param_levels:
       - 默认展开
       - 不可折叠
       - 醒目展示
-    max_count: 5                  # 建议不超过 5 个
+    max_count: 5 # 建议不超过 5 个
 
   L2_advanced:
     description: 高级参数，默认折叠
@@ -6735,15 +6792,16 @@ param_levels:
 
 ```typescript
 const shouldAutoExpand = (params: InsightParam[]): boolean => {
-  return params.some(p => 
-    // 有验证错误
-    (p.validation_errors && p.validation_errors.length > 0) ||
-    // 有警告
-    (p.warnings && p.warnings.length > 0) ||
-    // 值与默认值不同（用户可能需要查看）
-    p.value !== p.default_value
-  );
-};
+  return params.some(
+    (p) =>
+      // 有验证错误
+      (p.validation_errors && p.validation_errors.length > 0) ||
+      // 有警告
+      (p.warnings && p.warnings.length > 0) ||
+      // 值与默认值不同（用户可能需要查看）
+      p.value !== p.default_value
+  )
+}
 ```
 
 ---
@@ -6754,30 +6812,30 @@ const shouldAutoExpand = (params: InsightParam[]): boolean => {
 
 ```typescript
 interface OntologyConstraint {
-  id: string;
-  type: 'range' | 'relation' | 'conditional' | 'dependency';
-  
+  id: string
+  type: 'range' | 'relation' | 'conditional' | 'dependency'
+
   // 涉及的参数
-  params: string[];
-  
+  params: string[]
+
   // 约束表达式
-  expression: string;
-  
+  expression: string
+
   // 条件约束专用
-  condition?: string;
-  then?: string;
-  
+  condition?: string
+  then?: string
+
   // 提示信息
-  message: string;
-  
+  message: string
+
   // 严重程度
-  severity: 'error' | 'warning' | 'info';
-  
+  severity: 'error' | 'warning' | 'info'
+
   // 违反时的自动修正（可选）
   auto_correct?: {
-    param: string;
-    value: any;
-  };
+    param: string
+    value: any
+  }
 }
 ```
 
@@ -6825,49 +6883,44 @@ interface OntologyConstraint {
 
 ```typescript
 class ConstraintExecutor {
-  
-  evaluate(
-    constraints: OntologyConstraint[],
-    params: Record<string, any>
-  ): ConstraintResult[] {
-    return constraints.map(c => this.evaluateOne(c, params));
+  evaluate(constraints: OntologyConstraint[], params: Record<string, any>): ConstraintResult[] {
+    return constraints.map((c) => this.evaluateOne(c, params))
   }
-  
+
   private evaluateOne(
     constraint: OntologyConstraint,
     params: Record<string, any>
   ): ConstraintResult {
-    
     switch (constraint.type) {
       case 'range':
-        return this.evaluateRange(constraint, params);
-      
+        return this.evaluateRange(constraint, params)
+
       case 'relation':
-        return this.evaluateRelation(constraint, params);
-      
+        return this.evaluateRelation(constraint, params)
+
       case 'conditional':
-        return this.evaluateConditional(constraint, params);
-      
+        return this.evaluateConditional(constraint, params)
+
       default:
-        return { passed: true };
+        return { passed: true }
     }
   }
-  
+
   private evaluateRelation(
     constraint: OntologyConstraint,
     params: Record<string, any>
   ): ConstraintResult {
     // 安全的表达式求值（不使用 eval）
-    const parser = new ExpressionParser();
-    const result = parser.evaluate(constraint.expression, params);
-    
+    const parser = new ExpressionParser()
+    const result = parser.evaluate(constraint.expression, params)
+
     return {
       passed: result,
       constraint_id: constraint.id,
       message: result ? null : constraint.message,
       severity: constraint.severity,
-      affected_params: constraint.params
-    };
+      affected_params: constraint.params,
+    }
   }
 }
 ```
@@ -6875,30 +6928,30 @@ class ConstraintExecutor {
 #### 20.6.4 实时验证
 
 ```typescript
-const useConstraintValidation = (
-  params: InsightParam[],
-  constraints: OntologyConstraint[]
-) => {
-  const [results, setResults] = useState<ConstraintResult[]>([]);
-  
+const useConstraintValidation = (params: InsightParam[], constraints: OntologyConstraint[]) => {
+  const [results, setResults] = useState<ConstraintResult[]>([])
+
   // 参数变化时重新验证
   useEffect(() => {
-    const paramValues = params.reduce((acc, p) => {
-      acc[p.id] = p.value;
-      return acc;
-    }, {} as Record<string, any>);
-    
-    const executor = new ConstraintExecutor();
-    const newResults = executor.evaluate(constraints, paramValues);
-    setResults(newResults);
-  }, [params, constraints]);
-  
-  const errors = results.filter(r => !r.passed && r.severity === 'error');
-  const warnings = results.filter(r => !r.passed && r.severity === 'warning');
-  const isValid = errors.length === 0;
-  
-  return { errors, warnings, isValid };
-};
+    const paramValues = params.reduce(
+      (acc, p) => {
+        acc[p.id] = p.value
+        return acc
+      },
+      {} as Record<string, any>
+    )
+
+    const executor = new ConstraintExecutor()
+    const newResults = executor.evaluate(constraints, paramValues)
+    setResults(newResults)
+  }, [params, constraints])
+
+  const errors = results.filter((r) => !r.passed && r.severity === 'error')
+  const warnings = results.filter((r) => !r.passed && r.severity === 'warning')
+  const isValid = errors.length === 0
+
+  return { errors, warnings, isValid }
+}
 ```
 
 ---
@@ -6912,35 +6965,35 @@ interface ParamChangeFeedback {
   // 即时反馈
   immediate: {
     // 值是否在合法范围
-    in_range: boolean;
+    in_range: boolean
     // 约束检查结果
-    constraint_check: ConstraintResult[];
+    constraint_check: ConstraintResult[]
     // 与其他参数的关联提示
-    relation_hints: string[];
-  };
-  
+    relation_hints: string[]
+  }
+
   // 延迟反馈（防抖后）
   delayed: {
     // 预计影响
-    impact_preview: ImpactPreview;
+    impact_preview: ImpactPreview
     // AI 建议（可选）
-    ai_suggestion?: string;
-  };
+    ai_suggestion?: string
+  }
 }
 
 interface ImpactPreview {
   // 风险等级变化
   risk_level_change?: {
-    from: string;
-    to: string;
-  };
+    from: string
+    to: string
+  }
   // 预计频率变化
   frequency_change?: {
-    from: string;
-    to: string;
-  };
+    from: string
+    to: string
+  }
   // 其他指标
-  metric_changes?: Record<string, { from: any; to: any }>;
+  metric_changes?: Record<string, { from: any; to: any }>
 }
 ```
 
@@ -7093,79 +7146,79 @@ const AutoCorrectionNotice: React.FC<{ correction: AutoCorrection }> = ({
 #### 20.8.2 状态机
 
 ```typescript
-type InsightCardState = 
-  | 'INITIAL'                     // 初始状态，可编辑
-  | 'EDITING'                     // 编辑中
-  | 'VALIDATING'                  // 验证中（调用 API）
-  | 'VALID'                       // 验证通过
-  | 'INVALID'                     // 验证失败
-  | 'EXECUTING'                   // 执行 Action 中
-  | 'DEPLOYED';                   // 已部署
+type InsightCardState =
+  | 'INITIAL' // 初始状态，可编辑
+  | 'EDITING' // 编辑中
+  | 'VALIDATING' // 验证中（调用 API）
+  | 'VALID' // 验证通过
+  | 'INVALID' // 验证失败
+  | 'EXECUTING' // 执行 Action 中
+  | 'DEPLOYED' // 已部署
 
 const stateTransitions = {
   INITIAL: {
     PARAM_CHANGE: 'EDITING',
-    SUBMIT_VALIDATION: 'VALIDATING'
+    SUBMIT_VALIDATION: 'VALIDATING',
   },
   EDITING: {
     PARAM_CHANGE: 'EDITING',
     SUBMIT_VALIDATION: 'VALIDATING',
-    CANCEL: 'INITIAL'
+    CANCEL: 'INITIAL',
   },
   VALIDATING: {
     VALIDATION_SUCCESS: 'VALID',
     VALIDATION_FAILURE: 'INVALID',
-    VALIDATION_ERROR: 'EDITING'
+    VALIDATION_ERROR: 'EDITING',
   },
   VALID: {
     PARAM_CHANGE: 'EDITING',
-    EXECUTE_ACTION: 'EXECUTING'
+    EXECUTE_ACTION: 'EXECUTING',
   },
   INVALID: {
-    PARAM_CHANGE: 'EDITING'
+    PARAM_CHANGE: 'EDITING',
   },
   EXECUTING: {
     EXECUTION_SUCCESS: 'DEPLOYED',
-    EXECUTION_FAILURE: 'VALID'
+    EXECUTION_FAILURE: 'VALID',
   },
   DEPLOYED: {
     // 终态，或可跳转到监控页面
-  }
-};
+  },
+}
 ```
 
 #### 20.8.3 乐观更新
 
 ```typescript
 const useOptimisticUpdate = () => {
-  const [optimisticState, setOptimisticState] = useState(null);
-  
+  const [optimisticState, setOptimisticState] = useState(null)
+
   const updateParam = async (paramId: string, value: any) => {
     // 1. 乐观更新 UI
-    setOptimisticState(prev => ({
+    setOptimisticState((prev) => ({
       ...prev,
-      [paramId]: value
-    }));
-    
+      [paramId]: value,
+    }))
+
     try {
       // 2. 发送 API 请求
-      await api.updateParam(paramId, value);
-      
+      await api.updateParam(paramId, value)
+
       // 3. 成功，保持更新
     } catch (error) {
       // 4. 失败，回滚
-      setOptimisticState(prev => ({
+      setOptimisticState((prev) => ({
         ...prev,
-        [paramId]: previousValue
-      }));
-      
+        [paramId]: previousValue,
+      }))
+
       // 5. 显示错误
-      toast.error('更新失败，已恢复');
+      toast.error('更新失败，已恢复')
     }
-  };
-  
-  return { optimisticState, updateParam };
-};
+  }
+
+  return { optimisticState, updateParam }
+}
 ```
 
 ### 20.8.5 Agent Thinking 可视化
@@ -7205,37 +7258,37 @@ const useOptimisticUpdate = () => {
 ```typescript
 interface ThinkingProcess {
   // 标识
-  process_id: string;
-  started_at: string;
-  
+  process_id: string
+  started_at: string
+
   // 当前状态
-  status: 'planning' | 'executing' | 'waiting_approval' | 'completed' | 'failed';
-  
+  status: 'planning' | 'executing' | 'waiting_approval' | 'completed' | 'failed'
+
   // 任务列表 (来自 DeepAgents TodoListMiddleware)
-  todos: TodoItem[];
-  
+  todos: TodoItem[]
+
   // 当前正在执行的步骤
   current_step?: {
-    description: string;
-    tool_name?: string;
-    started_at: string;
-  };
-  
+    description: string
+    tool_name?: string
+    started_at: string
+  }
+
   // 进度估计
   progress?: {
-    completed: number;
-    total: number;
-    percentage: number;
-  };
+    completed: number
+    total: number
+    percentage: number
+  }
 }
 
 interface TodoItem {
-  id: string;
-  description: string;
-  status: 'pending' | 'in_progress' | 'completed' | 'failed';
-  started_at?: string;
-  completed_at?: string;
-  result_summary?: string;  // 简短结果摘要
+  id: string
+  description: string
+  status: 'pending' | 'in_progress' | 'completed' | 'failed'
+  started_at?: string
+  completed_at?: string
+  result_summary?: string // 简短结果摘要
 }
 ```
 
@@ -7249,10 +7302,10 @@ const ThinkingStream: WebSocketEvent[] = [
     type: 'thinking.started',
     data: {
       process_id: 'proc_001',
-      user_message: '帮我做一个 BTC 均值回归策略'
-    }
+      user_message: '帮我做一个 BTC 均值回归策略',
+    },
   },
-  
+
   // 生成任务列表 (来自 write_todos 工具调用)
   {
     type: 'thinking.todos_updated',
@@ -7263,70 +7316,72 @@ const ThinkingStream: WebSocketEvent[] = [
         { id: 't2', description: '检索因子库', status: 'in_progress' },
         { id: 't3', description: '检查风控约束', status: 'pending' },
         { id: 't4', description: '生成策略配置', status: 'pending' },
-        { id: 't5', description: '验证参数合理性', status: 'pending' }
-      ]
-    }
+        { id: 't5', description: '验证参数合理性', status: 'pending' },
+      ],
+    },
   },
-  
+
   // 工具调用开始
   {
     type: 'thinking.tool_started',
     data: {
       process_id: 'proc_001',
       tool_name: 'get_factor_library',
-      description: '正在检索适合均值回归的因子...'
-    }
+      description: '正在检索适合均值回归的因子...',
+    },
   },
-  
+
   // 工具调用完成
   {
     type: 'thinking.tool_completed',
     data: {
       process_id: 'proc_001',
       tool_name: 'get_factor_library',
-      result_summary: '找到 3 个相关因子: RSI, Bollinger Bands, Z-Score'
-    }
+      result_summary: '找到 3 个相关因子: RSI, Bollinger Bands, Z-Score',
+    },
   },
-  
+
   // 需要人类审批 (来自 interrupt_on)
   {
     type: 'thinking.approval_required',
     data: {
       process_id: 'proc_001',
       action: 'arm_live',
-      context: { /* 审批上下文 */ }
-    }
+      context: {
+        /* 审批上下文 */
+      },
+    },
   },
-  
+
   // 完成
   {
     type: 'thinking.completed',
     data: {
       process_id: 'proc_001',
-      result_type: 'insight_data',  // 或 'text_response'
-      insight_id: 'insight_001'
-    }
-  }
-];
+      result_type: 'insight_data', // 或 'text_response'
+      insight_id: 'insight_001',
+    },
+  },
+]
 ```
 
 #### React 组件实现
 
 ```tsx
 // ThinkingIndicator.tsx
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion'
 
 interface ThinkingIndicatorProps {
-  process: ThinkingProcess;
-  expanded?: boolean;
+  process: ThinkingProcess
+  expanded?: boolean
 }
 
 export const ThinkingIndicator: React.FC<ThinkingIndicatorProps> = ({
   process,
-  expanded = false
+  expanded = false,
 }) => {
-  const [isExpanded, setIsExpanded] = useState(expanded);
-  
+  const [isExpanded, setIsExpanded] = useState(expanded)
+
   return (
     <motion.div
       className="thinking-indicator"
@@ -7334,25 +7389,17 @@ export const ThinkingIndicator: React.FC<ThinkingIndicatorProps> = ({
       animate={{ opacity: 1, y: 0 }}
     >
       {/* 折叠状态：只显示进度条 */}
-      <div 
-        className="thinking-header"
-        onClick={() => setIsExpanded(!isExpanded)}
-      >
+      <div className="thinking-header" onClick={() => setIsExpanded(!isExpanded)}>
         <div className="thinking-status">
           <PulsingDot status={process.status} />
           <span>{getStatusText(process.status)}</span>
         </div>
-        
-        {process.progress && (
-          <ProgressBar 
-            percentage={process.progress.percentage}
-            animate
-          />
-        )}
-        
+
+        {process.progress && <ProgressBar percentage={process.progress.percentage} animate />}
+
         <ChevronIcon direction={isExpanded ? 'up' : 'down'} />
       </div>
-      
+
       {/* 展开状态：显示任务列表 */}
       <AnimatePresence>
         {isExpanded && (
@@ -7363,16 +7410,14 @@ export const ThinkingIndicator: React.FC<ThinkingIndicatorProps> = ({
             exit={{ height: 0, opacity: 0 }}
           >
             <TodoList todos={process.todos} />
-            
-            {process.current_step && (
-              <CurrentStepIndicator step={process.current_step} />
-            )}
+
+            {process.current_step && <CurrentStepIndicator step={process.current_step} />}
           </motion.div>
         )}
       </AnimatePresence>
     </motion.div>
-  );
-};
+  )
+}
 
 // TodoList.tsx
 const TodoList: React.FC<{ todos: TodoItem[] }> = ({ todos }) => {
@@ -7388,28 +7433,26 @@ const TodoList: React.FC<{ todos: TodoItem[] }> = ({ todos }) => {
         >
           <TodoIcon status={todo.status} />
           <span className="todo-description">{todo.description}</span>
-          {todo.result_summary && (
-            <span className="todo-result">{todo.result_summary}</span>
-          )}
+          {todo.result_summary && <span className="todo-result">{todo.result_summary}</span>}
         </motion.li>
       ))}
     </ul>
-  );
-};
+  )
+}
 
 // TodoIcon.tsx
 const TodoIcon: React.FC<{ status: TodoItem['status'] }> = ({ status }) => {
   switch (status) {
     case 'completed':
-      return <CheckCircle className="icon-success" />;
+      return <CheckCircle className="icon-success" />
     case 'in_progress':
-      return <Loader className="icon-loading animate-spin" />;
+      return <Loader className="icon-loading animate-spin" />
     case 'failed':
-      return <XCircle className="icon-error" />;
+      return <XCircle className="icon-error" />
     default:
-      return <Circle className="icon-pending" />;
+      return <Circle className="icon-pending" />
   }
-};
+}
 ```
 
 #### 样式规范
@@ -7455,8 +7498,15 @@ const TodoIcon: React.FC<{ status: TodoItem['status'] }> = ({ status }) => {
 }
 
 @keyframes pulse {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.5; transform: scale(1.2); }
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.5;
+    transform: scale(1.2);
+  }
 }
 
 /* Todo List 样式 */
@@ -7509,25 +7559,24 @@ const TodoIcon: React.FC<{ status: TodoItem['status'] }> = ({ status }) => {
 
 ```yaml
 thinking_indicator_ux:
-  
   # 默认行为
-  default_state: collapsed  # 默认折叠，只显示进度条
-  auto_expand_on: approval_required  # 需要审批时自动展开
-  
+  default_state: collapsed # 默认折叠，只显示进度条
+  auto_expand_on: approval_required # 需要审批时自动展开
+
   # 动画时机
   animations:
-    - todo_complete: "打勾 + 划线 + 淡出"
-    - todo_start: "高亮 + 加载动画"
-    - approval_required: "展开 + 弹出 Modal"
-  
+    - todo_complete: '打勾 + 划线 + 淡出'
+    - todo_start: '高亮 + 加载动画'
+    - approval_required: '展开 + 弹出 Modal'
+
   # 持续时间
   display_duration:
-    after_completion: 3s  # 完成后保持显示 3 秒
-    on_error: persistent  # 错误时持续显示直到用户关闭
-  
+    after_completion: 3s # 完成后保持显示 3 秒
+    on_error: persistent # 错误时持续显示直到用户关闭
+
   # 可访问性
   accessibility:
-    aria_live: polite  # 屏幕阅读器播报
+    aria_live: polite # 屏幕阅读器播报
     keyboard_navigation: true
     reduce_motion: respect_user_preference
 ```
@@ -7542,31 +7591,31 @@ thinking_indicator_ux:
 // 颜色
 const colors = {
   // 主色
-  primary: '#3B82F6',           // 蓝色
+  primary: '#3B82F6', // 蓝色
   primary_hover: '#2563EB',
-  
+
   // 语义色
-  success: '#10B981',           // 绿色
-  warning: '#F59E0B',           // 黄色
-  error: '#EF4444',             // 红色
-  info: '#6B7280',              // 灰色
-  
+  success: '#10B981', // 绿色
+  warning: '#F59E0B', // 黄色
+  error: '#EF4444', // 红色
+  info: '#6B7280', // 灰色
+
   // 背景
   bg_primary: '#FFFFFF',
   bg_secondary: '#F9FAFB',
   bg_tertiary: '#F3F4F6',
-  
+
   // 边框
   border: '#E5E7EB',
   border_hover: '#D1D5DB',
-  
+
   // 文字
   text_primary: '#111827',
   text_secondary: '#6B7280',
   text_tertiary: '#9CA3AF',
-  
+
   // 暗色主题（见第 11 节）
-};
+}
 
 // 间距
 const spacing = {
@@ -7575,8 +7624,8 @@ const spacing = {
   md: '16px',
   lg: '24px',
   xl: '32px',
-  xxl: '48px'
-};
+  xxl: '48px',
+}
 
 // 圆角
 const radius = {
@@ -7584,16 +7633,16 @@ const radius = {
   md: '8px',
   lg: '12px',
   xl: '16px',
-  full: '9999px'
-};
+  full: '9999px',
+}
 
 // 阴影
 const shadows = {
   sm: '0 1px 2px 0 rgba(0, 0, 0, 0.05)',
   md: '0 4px 6px -1px rgba(0, 0, 0, 0.1)',
   lg: '0 10px 15px -3px rgba(0, 0, 0, 0.1)',
-  xl: '0 20px 25px -5px rgba(0, 0, 0, 0.1)'
-};
+  xl: '0 20px 25px -5px rgba(0, 0, 0, 0.1)',
+}
 ```
 
 #### 20.9.2 核心组件
@@ -7601,58 +7650,58 @@ const shadows = {
 ```typescript
 // Slider 组件
 interface SliderProps {
-  value: number;
-  onChange: (value: number) => void;
-  min: number;
-  max: number;
-  step?: number;
-  marks?: Record<number, string>;
-  colorZones?: ColorZone[];
-  disabled?: boolean;
-  showInput?: boolean;
-  unit?: string;
+  value: number
+  onChange: (value: number) => void
+  min: number
+  max: number
+  step?: number
+  marks?: Record<number, string>
+  colorZones?: ColorZone[]
+  disabled?: boolean
+  showInput?: boolean
+  unit?: string
 }
 
 // ButtonGroup 组件
 interface ButtonGroupProps {
-  value: any;
-  onChange: (value: any) => void;
-  options: ButtonOption[];
-  size?: 'small' | 'medium' | 'large';
-  disabled?: boolean;
+  value: any
+  onChange: (value: any) => void
+  options: ButtonOption[]
+  size?: 'small' | 'medium' | 'large'
+  disabled?: boolean
 }
 
 // Select 组件
 interface SelectProps {
-  value: any;
-  onChange: (value: any) => void;
-  options: SelectOption[];
-  placeholder?: string;
-  searchable?: boolean;
-  multiple?: boolean;
-  disabled?: boolean;
+  value: any
+  onChange: (value: any) => void
+  options: SelectOption[]
+  placeholder?: string
+  searchable?: boolean
+  multiple?: boolean
+  disabled?: boolean
 }
 
 // NumberInput 组件
 interface NumberInputProps {
-  value: number;
-  onChange: (value: number) => void;
-  min?: number;
-  max?: number;
-  step?: number;
-  precision?: number;
-  unit?: string;
-  quickValues?: number[];
-  disabled?: boolean;
+  value: number
+  onChange: (value: number) => void
+  min?: number
+  max?: number
+  step?: number
+  precision?: number
+  unit?: string
+  quickValues?: number[]
+  disabled?: boolean
 }
 
 // Card 组件
 interface CardProps {
-  children: React.ReactNode;
-  className?: string;
-  padding?: 'none' | 'small' | 'medium' | 'large';
-  shadow?: 'none' | 'small' | 'medium' | 'large';
-  border?: boolean;
+  children: React.ReactNode
+  className?: string
+  padding?: 'none' | 'small' | 'medium' | 'large'
+  shadow?: 'none' | 'small' | 'medium' | 'large'
+  border?: boolean
 }
 ```
 
@@ -7663,15 +7712,15 @@ interface CardProps {
 const durations = {
   fast: '100ms',
   normal: '200ms',
-  slow: '300ms'
-};
+  slow: '300ms',
+}
 
 // 缓动函数
 const easings = {
   easeOut: 'cubic-bezier(0, 0, 0.2, 1)',
   easeIn: 'cubic-bezier(0.4, 0, 1, 1)',
-  easeInOut: 'cubic-bezier(0.4, 0, 0.2, 1)'
-};
+  easeInOut: 'cubic-bezier(0.4, 0, 0.2, 1)',
+}
 
 // 常用动画
 const animations = {
@@ -7698,8 +7747,8 @@ const animations = {
       0%, 100% { opacity: 1; }
       50% { opacity: 0.5; }
     }
-  `
-};
+  `,
+}
 ```
 
 ---
@@ -7713,8 +7762,8 @@ const breakpoints = {
   mobile: '375px',
   tablet: '768px',
   desktop: '1024px',
-  wide: '1280px'
-};
+  wide: '1280px',
+}
 ```
 
 #### 20.10.2 移动端布局
@@ -7765,16 +7814,16 @@ const breakpoints = {
 ```typescript
 // 触摸友好的最小尺寸
 const touchTargets = {
-  minHeight: '44px',              // iOS 建议
-  minTouchArea: '48px',           // Material Design 建议
-};
+  minHeight: '44px', // iOS 建议
+  minTouchArea: '48px', // Material Design 建议
+}
 
 // Slider 触摸优化
 const SliderMobile = styled(Slider)`
   .slider-thumb {
     width: 24px;
     height: 24px;
-    
+
     // 扩大触摸区域
     &::before {
       content: '';
@@ -7782,20 +7831,20 @@ const SliderMobile = styled(Slider)`
       inset: -12px;
     }
   }
-  
+
   .slider-track {
-    height: 8px;  // 比桌面版更粗
+    height: 8px; // 比桌面版更粗
   }
-`;
+`
 
 // 按钮组触摸优化
 const ButtonGroupMobile = styled(ButtonGroup)`
   .button-option {
     min-height: 44px;
     padding: 12px 16px;
-    font-size: 16px;  // 防止 iOS 缩放
+    font-size: 16px; // 防止 iOS 缩放
   }
-`;
+`
 ```
 
 ---
@@ -7809,28 +7858,28 @@ const darkColors = {
   // 主色（略微提亮）
   primary: '#60A5FA',
   primary_hover: '#3B82F6',
-  
+
   // 语义色
   success: '#34D399',
   warning: '#FBBF24',
   error: '#F87171',
   info: '#9CA3AF',
-  
+
   // 背景
-  bg_primary: '#111827',          // 最深
+  bg_primary: '#111827', // 最深
   bg_secondary: '#1F2937',
   bg_tertiary: '#374151',
-  bg_elevated: '#1F2937',         // 卡片背景
-  
+  bg_elevated: '#1F2937', // 卡片背景
+
   // 边框
   border: '#374151',
   border_hover: '#4B5563',
-  
+
   // 文字
   text_primary: '#F9FAFB',
   text_secondary: '#D1D5DB',
   text_tertiary: '#9CA3AF',
-};
+}
 ```
 
 #### 20.11.2 暗色模式切换
@@ -7851,17 +7900,17 @@ const ThemeProvider: React.FC = ({ children }) => {
     }
     return localStorage.getItem('theme') as 'light' | 'dark' || 'light';
   });
-  
+
   const toggleTheme = () => {
     const newTheme = theme === 'light' ? 'dark' : 'light';
     setTheme(newTheme);
     localStorage.setItem('theme', newTheme);
   };
-  
+
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
   }, [theme]);
-  
+
   return (
     <ThemeContext.Provider value={{ theme, toggleTheme }}>
       {children}
@@ -7991,51 +8040,51 @@ src/
 // Zustand Store
 interface InsightStore {
   // 状态
-  insights: Record<string, InsightData>;
-  activeInsightId: string | null;
-  
+  insights: Record<string, InsightData>
+  activeInsightId: string | null
+
   // 读取
-  getInsight: (id: string) => InsightData | undefined;
-  getActiveInsight: () => InsightData | undefined;
-  
+  getInsight: (id: string) => InsightData | undefined
+  getActiveInsight: () => InsightData | undefined
+
   // 写入
-  setInsight: (id: string, data: InsightData) => void;
-  updateParam: (insightId: string, paramId: string, value: any) => void;
-  setActiveInsight: (id: string) => void;
-  
+  setInsight: (id: string, data: InsightData) => void
+  updateParam: (insightId: string, paramId: string, value: any) => void
+  setActiveInsight: (id: string) => void
+
   // 验证
-  validateInsight: (id: string) => ConstraintResult[];
-  
+  validateInsight: (id: string) => ConstraintResult[]
+
   // 动作
-  executeAction: (insightId: string, actionId: string) => Promise<void>;
+  executeAction: (insightId: string, actionId: string) => Promise<void>
 }
 
 const useInsightStore = create<InsightStore>((set, get) => ({
   insights: {},
   activeInsightId: null,
-  
+
   getInsight: (id) => get().insights[id],
-  
+
   updateParam: (insightId, paramId, value) => {
-    set(state => ({
+    set((state) => ({
       insights: {
         ...state.insights,
         [insightId]: {
           ...state.insights[insightId],
-          params: state.insights[insightId].params.map(p =>
+          params: state.insights[insightId].params.map((p) =>
             p.id === paramId ? { ...p, value } : p
-          )
-        }
-      }
-    }));
-    
+          ),
+        },
+      },
+    }))
+
     // 触发约束验证
-    const results = get().validateInsight(insightId);
+    const results = get().validateInsight(insightId)
     // 更新验证结果...
   },
-  
+
   // ...
-}));
+}))
 ```
 
 #### 20.12.4 API 集成
@@ -8045,51 +8094,48 @@ const useInsightStore = create<InsightStore>((set, get) => ({
 const insightApi = {
   // 创建策略
   createStrategy: async (insight: InsightData) => {
-    const params = extractParams(insight);
-    return api.post('/strategies', params);
+    const params = extractParams(insight)
+    return api.post('/strategies', params)
   },
-  
+
   // 更新参数
   updateParams: async (strategyId: string, params: Record<string, any>) => {
-    return api.patch(`/strategies/${strategyId}/params`, params);
+    return api.patch(`/strategies/${strategyId}/params`, params)
   },
-  
+
   // 启动回测
   startBacktest: async (strategyId: string) => {
-    return api.post(`/strategies/${strategyId}/backtest`);
+    return api.post(`/strategies/${strategyId}/backtest`)
   },
-  
+
   // 启动模拟交易
   startPaperTrade: async (strategyId: string) => {
-    return api.post(`/strategies/${strategyId}/paper`);
-  }
-};
+    return api.post(`/strategies/${strategyId}/paper`)
+  },
+}
 
 // Action 执行器
 const executeInsightAction = async (
   insight: InsightData,
   actionId: string
 ): Promise<ActionResult> => {
-  const action = insight.actions.find(a => a.id === actionId);
-  if (!action) throw new Error('Action not found');
-  
+  const action = insight.actions.find((a) => a.id === actionId)
+  if (!action) throw new Error('Action not found')
+
   switch (action.action) {
     case 'START_BACKTEST':
-      return await insightApi.startBacktest(insight.strategy_id!);
-    
+      return await insightApi.startBacktest(insight.strategy_id!)
+
     case 'START_PAPER':
-      return await insightApi.startPaperTrade(insight.strategy_id!);
-    
+      return await insightApi.startPaperTrade(insight.strategy_id!)
+
     case 'SAVE_DRAFT':
-      return await insightApi.updateParams(
-        insight.strategy_id!,
-        extractParams(insight)
-      );
-    
+      return await insightApi.updateParams(insight.strategy_id!, extractParams(insight))
+
     default:
-      throw new Error('Unknown action');
+      throw new Error('Unknown action')
   }
-};
+}
 ```
 
 ---
@@ -8104,21 +8150,21 @@ const executeInsightAction = async (
 
 ### B. 控件配置速查
 
-| 场景 | 推荐控件 | 配置要点 |
-|------|----------|----------|
-| 数值范围 (连续) | Slider | min/max/step, 颜色区域 |
-| 数值范围 (少量选项) | ButtonGroup | 5 个以内选项 |
-| 数值范围 (精确输入) | NumberInput | 配合快捷值 |
-| 单选 (多选项) | Select | 可搜索，分组 |
-| 单选 (少量) | ButtonGroup / Radio | 3-5 个选项 |
-| 开关 | Switch / Checkbox | 布尔值 |
-| 复杂配置 | Custom | 自定义组件 |
+| 场景                | 推荐控件            | 配置要点               |
+| ------------------- | ------------------- | ---------------------- |
+| 数值范围 (连续)     | Slider              | min/max/step, 颜色区域 |
+| 数值范围 (少量选项) | ButtonGroup         | 5 个以内选项           |
+| 数值范围 (精确输入) | NumberInput         | 配合快捷值             |
+| 单选 (多选项)       | Select              | 可搜索，分组           |
+| 单选 (少量)         | ButtonGroup / Radio | 3-5 个选项             |
+| 开关                | Switch / Checkbox   | 布尔值                 |
+| 复杂配置            | Custom              | 自定义组件             |
 
 ### C. 约束表达式语法
 
 ```typescript
 // 支持的表达式语法
-type Expression = 
+type Expression =
   | `${param} > ${value}`
   | `${param} < ${value}`
   | `${param} >= ${value}`
@@ -8127,15 +8173,15 @@ type Expression =
   | `${param1} > ${param2}`
   | `${param1} < ${param2}`
   | `${expr1} && ${expr2}`
-  | `${expr1} || ${expr2}`;
+  | `${expr1} || ${expr2}`
 
 // 示例
 const examples = [
-  "take_profit > stop_loss",
-  "leverage <= 10",
-  "rsi_threshold >= 10 && rsi_threshold <= 50",
-  "leverage >= 5 ? stop_loss <= 3 : true"
-];
+  'take_profit > stop_loss',
+  'leverage <= 10',
+  'rsi_threshold >= 10 && rsi_threshold <= 50',
+  'leverage >= 5 ? stop_loss <= 3 : true',
+]
 ```
 
 ---
@@ -8146,31 +8192,32 @@ const examples = [
 
 ### 21.1 技术选型
 
-| Layer | Technology | Notes |
-|-------|------------|-------|
-| Frontend | React + TypeScript | 类型安全 |
-| | TailwindCSS | 快速开发 |
-| | Zustand | 状态管理 |
-| | TradingView Charts | 专业图表 |
-| API Gateway | FastAPI | Python, async |
-| | WebSocket | 实时推送 |
-| Intelligence | DeepAgents | LangChain 生态 |
-| | Claude Sonnet 4 | 主力模型 |
-| Database | PostgreSQL + TimescaleDB | 统一数据栈 |
-| Cache | Redis | 低延迟, 事件订阅 |
-| Object Store | S3 / OSS | 报告, 导出 |
-| Message Bus | Redis Streams | 事件驱动 |
-| Execution Engine | Python | 信号, 风控, 执行 |
-| | Backtesting.py | 回测 |
-| | TA-Lib / pandas-ta | 指标计算 |
-| Exchange | Hyperliquid SDK | 交易执行 |
-| Deployment | Docker + K8s | 容器化 |
+| Layer            | Technology               | Notes            |
+| ---------------- | ------------------------ | ---------------- |
+| Frontend         | React + TypeScript       | 类型安全         |
+|                  | TailwindCSS              | 快速开发         |
+|                  | Zustand                  | 状态管理         |
+|                  | TradingView Charts       | 专业图表         |
+| API Gateway      | FastAPI                  | Python, async    |
+|                  | WebSocket                | 实时推送         |
+| Intelligence     | DeepAgents               | LangChain 生态   |
+|                  | Claude Sonnet 4          | 主力模型         |
+| Database         | PostgreSQL + TimescaleDB | 统一数据栈       |
+| Cache            | Redis                    | 低延迟, 事件订阅 |
+| Object Store     | S3 / OSS                 | 报告, 导出       |
+| Message Bus      | Redis Streams            | 事件驱动         |
+| Execution Engine | Python                   | 信号, 风控, 执行 |
+|                  | Backtesting.py           | 回测             |
+|                  | TA-Lib / pandas-ta       | 指标计算         |
+| Exchange         | Hyperliquid SDK          | 交易执行         |
+| Deployment       | Docker + K8s             | 容器化           |
 
 ### 21.2 数据库统一栈设计
 
 > **V1 设计决策**：使用 **PostgreSQL + TimescaleDB** 替代 PostgreSQL + InfluxDB 的双数据库方案。
 >
 > **理由**：
+>
 > 1. 维护单一数据库栈降低运维负担
 > 2. TimescaleDB 是 PostgreSQL 插件，策略配置和行情数据在同一数据库
 > 3. 可以直接写 SQL 关联查询：`SELECT * FROM trades JOIN market_data ...`
@@ -8178,14 +8225,13 @@ const examples = [
 
 ```yaml
 database_design:
-  
   # 统一使用 PostgreSQL + TimescaleDB
   primary_database:
     type: PostgreSQL 16
     extensions:
-      - TimescaleDB    # 时序数据
-      - pgvector       # 向量搜索（可选，用于语义检索）
-    
+      - TimescaleDB # 时序数据
+      - pgvector # 向量搜索（可选，用于语义检索）
+
   # 表分类
   tables:
     # 普通业务表（PostgreSQL 原生）
@@ -8197,15 +8243,15 @@ database_design:
       - fills
       - audit_logs
       - users
-    
+
     # 时序表（TimescaleDB hypertable）
     hypertables:
-      - market_data_1m      # 1分钟K线
-      - market_data_1h      # 1小时K线
-      - factor_values       # 因子计算结果
-      - decision_traces     # 决策轨迹
-      - equity_curves       # 资金曲线
-  
+      - market_data_1m # 1分钟K线
+      - market_data_1h # 1小时K线
+      - factor_values # 因子计算结果
+      - decision_traces # 决策轨迹
+      - equity_curves # 资金曲线
+
   # 关联查询示例
   example_queries:
     # 查询某策略的交易 + 对应时刻的行情
@@ -8218,7 +8264,7 @@ database_design:
         ON m.time = date_trunc('minute', t.created_at)
         AND m.symbol = t.symbol
       WHERE t.deployment_id = 'dep_001'
-    
+
     # 查询回测期间的因子值
     backtest_factors: |
       SELECT 
@@ -8231,6 +8277,7 @@ database_design:
 ### 21.3 部署架构
 
 **V1 (Docker Compose)：**
+
 ```
 ├── api          (FastAPI, port 8000)
 ├── frontend     (React, port 3000)
@@ -8241,6 +8288,7 @@ database_design:
 ```
 
 **V2+ (Kubernetes)：**
+
 - 水平扩展 worker
 - 高可用数据库
 - 监控 + 告警
@@ -8250,24 +8298,24 @@ database_design:
 > **V1 设计决策**：明确限制最小时间粒度为 **1 分钟**。
 >
 > **理由**：
+>
 > 1. Python (pandas-ta) 在处理逐行逻辑或 Event-Driven 回测时较慢
 > 2. 避开高频交易竞争（HFT 需要 C++/Rust 级别的性能）
 > 3. 1 分钟粒度覆盖大部分散户和量化入门者的需求
 
 ```yaml
 performance_constraints:
-  
   v1_limits:
-    min_timeframe: 1m            # 最小 K 线周期
+    min_timeframe: 1m # 最小 K 线周期
     max_factors_per_strategy: 10 # 单策略最大因子数
-    max_concurrent_backtests: 5  # 并发回测数
-    backtest_max_bars: 50000     # 单次回测最大 K 线数
-  
+    max_concurrent_backtests: 5 # 并发回测数
+    backtest_max_bars: 50000 # 单次回测最大 K 线数
+
   v2_optimization:
     # 如遇性能瓶颈，考虑：
-    - library: Polars            # Rust-based DataFrame
-    - library: VectorBT          # 高性能回测库
-    - language: Rust/C++         # 核心计算模块
+    - library: Polars # Rust-based DataFrame
+    - library: VectorBT # 高性能回测库
+    - language: Rust/C++ # 核心计算模块
 ```
 
 ---
@@ -8277,16 +8325,19 @@ performance_constraints:
 ### Phase 1: MVP (4 周)
 
 **Week 1-2: 核心 Ontology + Agent**
+
 - [ ] Ontology 对象模型实现
 - [ ] Action 基础框架
 - [ ] Conversation Agent 基础对话
 
 **Week 3: 前端基础**
+
 - [ ] 对话界面
 - [ ] A2UI 参数配置
 - [ ] 策略列表
 
 **Week 4: 集成**
+
 - [ ] 模拟交易对接
 - [ ] HITL 确认流程
 - [ ] 基础风控
@@ -8294,11 +8345,13 @@ performance_constraints:
 ### Phase 2: 完善 (4 周)
 
 **Week 5-6: 执行引擎**
+
 - [ ] 真实回测引擎
 - [ ] Hyperliquid 集成
 - [ ] 对账机制
 
 **Week 7-8: 体验优化**
+
 - [ ] 流式对话
 - [ ] 实时参数调整
 - [ ] 错误处理优化
@@ -8307,23 +8360,25 @@ performance_constraints:
 ### Phase 3: 扩展 (4 周)
 
 **Week 9-10: SubAgent**
+
 - [ ] AnalystAgent
 - [ ] AdvisorAgent
 
 **Week 11-12: 高级功能**
+
 - [ ] 参数优化
 - [ ] 批量回测
 - [ ] 策略监控
 
 ### 技术债务追踪
 
-| 项目 | 优先级 | 解决时间 |
-|------|--------|----------|
-| Mock 回测 → 真实引擎 | P0 | Phase 2 Week 5 |
-| 硬编码因子 → 动态因子库 | P1 | Phase 2 Week 6 |
-| 本地状态 → 持久化存储 | P0 | Phase 1 Week 4 |
-| 单实例 → 多实例 | P2 | Phase 3 |
-| 无监控 → 可观测性 | P1 | Phase 2 Week 8 |
+| 项目                    | 优先级 | 解决时间       |
+| ----------------------- | ------ | -------------- |
+| Mock 回测 → 真实引擎    | P0     | Phase 2 Week 5 |
+| 硬编码因子 → 动态因子库 | P1     | Phase 2 Week 6 |
+| 本地状态 → 持久化存储   | P0     | Phase 1 Week 4 |
+| 单实例 → 多实例         | P2     | Phase 3        |
+| 无监控 → 可观测性       | P1     | Phase 2 Week 8 |
 
 ---
 
@@ -8331,50 +8386,50 @@ performance_constraints:
 
 ### A. 术语表
 
-| 术语 | 定义 |
-|------|------|
-| Ontology | 交易领域的统一语义层，定义对象、关系、约束 |
-| StrategyVersion | 策略配置的不可变快照 |
-| RuntimePlan | 编译后的执行产物，Engine 实际运行的配置 |
-| Deployment | 策略的运行实例 (Paper/Live) |
-| Factor | 可复用的信号计算组件 |
-| RiskPolicy | 风控规则集 |
-| Action | 对 Ontology 的写操作，带验证和审计 |
-| ActionEnvelope | Action 的标准格式，含幂等、并发、审计字段 |
-| Skill | Agent 的能力单元，封装独立的功能 |
-| Intelligence Skill | 需要 LLM 推理的技能 |
-| Action Skill | 封装 Ontology Action 的技能，有副作用 |
-| Query Skill | 只读查询技能，无副作用 |
-| Skill Registry | 技能注册与管理组件 |
-| Kill Switch | 熔断系统，紧急停止交易 |
-| Reconciliation | 对账，确保本地状态与交易所一致 |
-| DecisionTrace | 决策轨迹，记录每次信号判断的详情 |
-| A2UI | Agent-to-UI，AI 输出结构化配置，渲染为可交互 UI |
-| InsightData | A2UI 的数据结构，包含参数、约束、动作 |
+| 术语               | 定义                                            |
+| ------------------ | ----------------------------------------------- |
+| Ontology           | 交易领域的统一语义层，定义对象、关系、约束      |
+| StrategyVersion    | 策略配置的不可变快照                            |
+| RuntimePlan        | 编译后的执行产物，Engine 实际运行的配置         |
+| Deployment         | 策略的运行实例 (Paper/Live)                     |
+| Factor             | 可复用的信号计算组件                            |
+| RiskPolicy         | 风控规则集                                      |
+| Action             | 对 Ontology 的写操作，带验证和审计              |
+| ActionEnvelope     | Action 的标准格式，含幂等、并发、审计字段       |
+| Skill              | Agent 的能力单元，封装独立的功能                |
+| Intelligence Skill | 需要 LLM 推理的技能                             |
+| Action Skill       | 封装 Ontology Action 的技能，有副作用           |
+| Query Skill        | 只读查询技能，无副作用                          |
+| Skill Registry     | 技能注册与管理组件                              |
+| Kill Switch        | 熔断系统，紧急停止交易                          |
+| Reconciliation     | 对账，确保本地状态与交易所一致                  |
+| DecisionTrace      | 决策轨迹，记录每次信号判断的详情                |
+| A2UI               | Agent-to-UI，AI 输出结构化配置，渲染为可交互 UI |
+| InsightData        | A2UI 的数据结构，包含参数、约束、动作           |
 
 ### B. 设计决策记录
 
-| 决策 | 原因 |
-|------|------|
-| V1 单 Agent | 流程线性，不需要多视角；成本敏感；调试简单 |
-| Skill 分层 | 明确职责边界：Intelligence 推理，Action 执行，Query 查询 |
-| Action Skill 封装 | LLM 友好接口 → ActionEnvelope → Ontology Action |
-| 智能与确定性分离 | LLM 不适合高频确定性任务，成本高、延迟高、不可复现 |
-| Action 唯一写入口 | 统一幂等、并发、审计，避免状态不一致 |
-| 源配置与运行产物分离 | 保证可复现性，Engine 不每次都读大对象 |
-| 共享执行管线 | 减少"回测好、实盘崩"的结构性偏差 |
-| 静态/动态约束分离 | 静态在 Ontology 验证，动态在 Engine 评估 |
-| Fill append-only | 保证可审计、可重建 |
-| Kill Switch 独立进程 | 不依赖主流程，确保紧急情况能停 |
+| 决策                 | 原因                                                     |
+| -------------------- | -------------------------------------------------------- |
+| V1 单 Agent          | 流程线性，不需要多视角；成本敏感；调试简单               |
+| Skill 分层           | 明确职责边界：Intelligence 推理，Action 执行，Query 查询 |
+| Action Skill 封装    | LLM 友好接口 → ActionEnvelope → Ontology Action          |
+| 智能与确定性分离     | LLM 不适合高频确定性任务，成本高、延迟高、不可复现       |
+| Action 唯一写入口    | 统一幂等、并发、审计，避免状态不一致                     |
+| 源配置与运行产物分离 | 保证可复现性，Engine 不每次都读大对象                    |
+| 共享执行管线         | 减少"回测好、实盘崩"的结构性偏差                         |
+| 静态/动态约束分离    | 静态在 Ontology 验证，动态在 Engine 评估                 |
+| Fill append-only     | 保证可审计、可重建                                       |
+| Kill Switch 独立进程 | 不依赖主流程，确保紧急情况能停                           |
 
 ### C. 相关文档
 
-| 文档 | 路径 | 内容 |
-|------|------|------|
-| Agent Skills 规范 | delta-terminal-agent-skills-v1.md | 完整 Skill 定义、组合模式、SubAgent 分工 |
+| 文档               | 路径                                    | 内容                                       |
+| ------------------ | --------------------------------------- | ------------------------------------------ |
+| Agent Skills 规范  | delta-terminal-agent-skills-v1.md       | 完整 Skill 定义、组合模式、SubAgent 分工   |
 | Prompt Engineering | delta-terminal-prompt-engineering-v1.md | System Prompt、Tool Descriptions、Few-shot |
-| Factor Library | delta-terminal-factor-library-v1.md | 因子定义、组合逻辑、DAG 设计 |
-| A2UI 前端规范 | delta-terminal-a2ui-spec-v1.md | InsightData、控件体系、交互流程 |
+| Factor Library     | delta-terminal-factor-library-v1.md     | 因子定义、组合逻辑、DAG 设计               |
+| A2UI 前端规范      | delta-terminal-a2ui-spec-v1.md          | InsightData、控件体系、交互流程            |
 
 ### D. 参考资料
 
@@ -8387,4 +8442,4 @@ performance_constraints:
 
 **Document End**
 
-*Last Updated: 2024-12-24*
+_Last Updated: 2024-12-24_

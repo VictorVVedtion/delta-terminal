@@ -148,6 +148,7 @@ frontend/web-app/
 ### Next.js 15 配置文件
 
 #### next.config.mjs
+
 ```javascript
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -170,7 +171,7 @@ const nextConfig = {
         source: '/api/v1/:path*',
         destination: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api/v1/:path*',
       },
-    ];
+    ]
   },
 
   // 安全头
@@ -193,115 +194,116 @@ const nextConfig = {
           },
         ],
       },
-    ];
+    ]
   },
-};
+}
 
-export default nextConfig;
+export default nextConfig
 ```
 
 #### tailwind.config.ts
+
 ```typescript
-import type { Config } from "tailwindcss"
+import type { Config } from 'tailwindcss'
 
 const config = {
-  darkMode: ["class"],
+  darkMode: ['class'],
   content: [
-    "./pages/**/*.{ts,tsx}",
-    "./components/**/*.{ts,tsx}",
-    "./app/**/*.{ts,tsx}",
-    "./src/**/*.{ts,tsx}",
+    './pages/**/*.{ts,tsx}',
+    './components/**/*.{ts,tsx}',
+    './app/**/*.{ts,tsx}',
+    './src/**/*.{ts,tsx}',
   ],
-  prefix: "",
+  prefix: '',
   theme: {
     container: {
       center: true,
-      padding: "2rem",
+      padding: '2rem',
       screens: {
-        "2xl": "1400px",
+        '2xl': '1400px',
       },
     },
     extend: {
       colors: {
-        border: "hsl(var(--border))",
-        input: "hsl(var(--input))",
-        ring: "hsl(var(--ring))",
-        background: "hsl(var(--background))",
-        foreground: "hsl(var(--foreground))",
+        border: 'hsl(var(--border))',
+        input: 'hsl(var(--input))',
+        ring: 'hsl(var(--ring))',
+        background: 'hsl(var(--background))',
+        foreground: 'hsl(var(--foreground))',
         primary: {
-          DEFAULT: "hsl(var(--primary))",
-          foreground: "hsl(var(--primary-foreground))",
+          DEFAULT: 'hsl(var(--primary))',
+          foreground: 'hsl(var(--primary-foreground))',
         },
         secondary: {
-          DEFAULT: "hsl(var(--secondary))",
-          foreground: "hsl(var(--secondary-foreground))",
+          DEFAULT: 'hsl(var(--secondary))',
+          foreground: 'hsl(var(--secondary-foreground))',
         },
         destructive: {
-          DEFAULT: "hsl(var(--destructive))",
-          foreground: "hsl(var(--destructive-foreground))",
+          DEFAULT: 'hsl(var(--destructive))',
+          foreground: 'hsl(var(--destructive-foreground))',
         },
         muted: {
-          DEFAULT: "hsl(var(--muted))",
-          foreground: "hsl(var(--muted-foreground))",
+          DEFAULT: 'hsl(var(--muted))',
+          foreground: 'hsl(var(--muted-foreground))',
         },
         accent: {
-          DEFAULT: "hsl(var(--accent))",
-          foreground: "hsl(var(--accent-foreground))",
+          DEFAULT: 'hsl(var(--accent))',
+          foreground: 'hsl(var(--accent-foreground))',
         },
         popover: {
-          DEFAULT: "hsl(var(--popover))",
-          foreground: "hsl(var(--popover-foreground))",
+          DEFAULT: 'hsl(var(--popover))',
+          foreground: 'hsl(var(--popover-foreground))',
         },
         card: {
-          DEFAULT: "hsl(var(--card))",
-          foreground: "hsl(var(--card-foreground))",
+          DEFAULT: 'hsl(var(--card))',
+          foreground: 'hsl(var(--card-foreground))',
         },
         // 交易相关颜色
         success: {
-          DEFAULT: "#10b981",
-          foreground: "#ffffff",
+          DEFAULT: '#10b981',
+          foreground: '#ffffff',
         },
         danger: {
-          DEFAULT: "#ef4444",
-          foreground: "#ffffff",
+          DEFAULT: '#ef4444',
+          foreground: '#ffffff',
         },
         warning: {
-          DEFAULT: "#f59e0b",
-          foreground: "#ffffff",
+          DEFAULT: '#f59e0b',
+          foreground: '#ffffff',
         },
       },
       borderRadius: {
-        lg: "var(--radius)",
-        md: "calc(var(--radius) - 2px)",
-        sm: "calc(var(--radius) - 4px)",
+        lg: 'var(--radius)',
+        md: 'calc(var(--radius) - 2px)',
+        sm: 'calc(var(--radius) - 4px)',
       },
       keyframes: {
-        "accordion-down": {
-          from: { height: "0" },
-          to: { height: "var(--radix-accordion-content-height)" },
+        'accordion-down': {
+          from: { height: '0' },
+          to: { height: 'var(--radix-accordion-content-height)' },
         },
-        "accordion-up": {
-          from: { height: "var(--radix-accordion-content-height)" },
-          to: { height: "0" },
+        'accordion-up': {
+          from: { height: 'var(--radix-accordion-content-height)' },
+          to: { height: '0' },
         },
-        "fade-in": {
-          from: { opacity: "0" },
-          to: { opacity: "1" },
+        'fade-in': {
+          from: { opacity: '0' },
+          to: { opacity: '1' },
         },
-        "slide-in": {
-          from: { transform: "translateX(-100%)" },
-          to: { transform: "translateX(0)" },
+        'slide-in': {
+          from: { transform: 'translateX(-100%)' },
+          to: { transform: 'translateX(0)' },
         },
       },
       animation: {
-        "accordion-down": "accordion-down 0.2s ease-out",
-        "accordion-up": "accordion-up 0.2s ease-out",
-        "fade-in": "fade-in 0.3s ease-out",
-        "slide-in": "slide-in 0.3s ease-out",
+        'accordion-down': 'accordion-down 0.2s ease-out',
+        'accordion-up': 'accordion-up 0.2s ease-out',
+        'fade-in': 'fade-in 0.3s ease-out',
+        'slide-in': 'slide-in 0.3s ease-out',
       },
     },
   },
-  plugins: [require("tailwindcss-animate")],
+  plugins: [require('tailwindcss-animate')],
 } satisfies Config
 
 export default config
@@ -350,6 +352,7 @@ NEXT_PUBLIC_ENABLE_DEBUG=true
 ## 立即开始
 
 1. **初始化前端项目**
+
    ```bash
    cd "/Users/victor/delta terminal"
    mkdir -p frontend/web-app && cd frontend/web-app
@@ -357,6 +360,7 @@ NEXT_PUBLIC_ENABLE_DEBUG=true
    ```
 
 2. **安装 shadcn/ui 组件库**
+
    ```bash
    npx shadcn@latest init
    npx shadcn@latest add button card dialog form input
@@ -372,12 +376,14 @@ NEXT_PUBLIC_ENABLE_DEBUG=true
 ## Next.js 15 新特性使用
 
 ### 1. Turbopack (默认启用)
+
 开发环境自动使用 Turbopack，提供更快的构建速度。
 
 ### 2. Partial Prerendering (PPR)
+
 ```tsx
 // app/strategies/page.tsx
-export const experimental_ppr = true;
+export const experimental_ppr = true
 
 export default async function StrategiesPage() {
   // 静态外壳
@@ -388,65 +394,67 @@ export default async function StrategiesPage() {
         <StrategyList /> {/* 动态内容 */}
       </Suspense>
     </div>
-  );
+  )
 }
 ```
 
 ### 3. Server Actions
+
 ```tsx
 // app/actions/strategy.ts
 'use server'
 
 export async function createStrategy(formData: FormData) {
-  const name = formData.get('name');
+  const name = formData.get('name')
   // 直接在服务器端处理
   const result = await db.strategy.create({
-    data: { name }
-  });
-  revalidatePath('/strategies');
-  return result;
+    data: { name },
+  })
+  revalidatePath('/strategies')
+  return result
 }
 ```
 
 ## 核心组件示例
 
 ### AI 对话界面组件
+
 ```tsx
 // components/chat/ChatInterface.tsx
-'use client';
+'use client'
 
-import { useState } from 'react';
-import { useStrategyStore } from '@/lib/stores/strategyStore';
+import { useState } from 'react'
+import { useStrategyStore } from '@/lib/stores/strategyStore'
 
 export function ChatInterface() {
-  const [input, setInput] = useState('');
-  const { messages, sendMessage } = useStrategyStore();
+  const [input, setInput] = useState('')
+  const { messages, sendMessage } = useStrategyStore()
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!input.trim()) return;
+    e.preventDefault()
+    if (!input.trim()) return
 
-    await sendMessage(input);
-    setInput('');
-  };
+    await sendMessage(input)
+    setInput('')
+  }
 
   return (
-    <div className="flex flex-col h-full">
-      <div className="flex-1 overflow-y-auto p-4 space-y-4">
+    <div className="flex h-full flex-col">
+      <div className="flex-1 space-y-4 overflow-y-auto p-4">
         {messages.map((msg) => (
           <MessageBubble key={msg.id} message={msg} />
         ))}
       </div>
-      <form onSubmit={handleSubmit} className="p-4 border-t">
+      <form onSubmit={handleSubmit} className="border-t p-4">
         <input
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder="描述你的交易策略..."
-          className="w-full p-3 rounded-lg border"
+          className="w-full rounded-lg border p-3"
         />
       </form>
     </div>
-  );
+  )
 }
 ```
 

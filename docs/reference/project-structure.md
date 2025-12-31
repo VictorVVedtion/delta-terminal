@@ -56,6 +56,7 @@ delta-terminal/
 **技术栈**: Next.js 15 (App Router), React 19, TypeScript, TailwindCSS
 
 **职责**:
+
 - 用户界面展示
 - AI 对话式策略创建界面
 - 实时交易数据可视化
@@ -63,6 +64,7 @@ delta-terminal/
 - 用户账户管理
 
 **关键文件**:
+
 ```
 web-app/
 ├── src/
@@ -93,6 +95,7 @@ web-app/
 **技术栈**: Fastify, TypeScript
 
 **职责**:
+
 - 统一 API 入口
 - 请求路由与转发
 - 请求限流与防护
@@ -103,6 +106,7 @@ web-app/
 **技术栈**: Fastify, JWT, bcrypt, PostgreSQL
 
 **职责**:
+
 - 用户注册与登录
 - JWT Token 生成与验证
 - 密码加密与验证
@@ -113,6 +117,7 @@ web-app/
 **技术栈**: Fastify, Kysely (SQL Builder), PostgreSQL
 
 **职责**:
+
 - 用户信息管理
 - 用户配置存储
 - API Key 管理
@@ -122,6 +127,7 @@ web-app/
 **技术栈**: Fastify, PostgreSQL
 
 **职责**:
+
 - 策略 CRUD 操作
 - 策略版本控制
 - 策略执行日志
@@ -133,6 +139,7 @@ web-app/
 **技术栈**: Python, LangChain, Claude API
 
 **职责**:
+
 - 用户自然语言意图识别
 - 策略参数提取
 - 对话上下文管理
@@ -142,6 +149,7 @@ web-app/
 **技术栈**: Python, LangChain
 
 **职责**:
+
 - 基于用户描述生成策略代码
 - 策略参数优化建议
 - 策略风险评估
@@ -151,6 +159,7 @@ web-app/
 **技术栈**: Python, NumPy, Pandas
 
 **职责**:
+
 - 技术指标计算
 - 交易信号生成
 - 市场趋势分析
@@ -162,6 +171,7 @@ web-app/
 **技术栈**: Node.js/Python, CCXT
 
 **职责**:
+
 - 订单创建与提交
 - 订单状态跟踪
 - 订单执行确认
@@ -171,6 +181,7 @@ web-app/
 **技术栈**: Python, Redis
 
 **职责**:
+
 - 仓位风险控制
 - 止损/止盈管理
 - 资金分配管理
@@ -180,6 +191,7 @@ web-app/
 **技术栈**: Node.js, WebSocket, CCXT
 
 **职责**:
+
 - 多交易所适配
 - WebSocket 实时数据
 - REST API 封装
@@ -191,6 +203,7 @@ web-app/
 **技术栈**: Python, WebSocket, Redis, TimescaleDB
 
 **职责**:
+
 - 实时行情数据采集
 - K线数据存储
 - 订单簿数据缓存
@@ -200,6 +213,7 @@ web-app/
 **技术栈**: Python, Pandas, NumPy
 
 **职责**:
+
 - 历史数据回测
 - 策略性能评估
 - 回测报告生成
@@ -209,6 +223,7 @@ web-app/
 **技术栈**: Python, TimescaleDB
 
 **职责**:
+
 - 交易数据分析
 - 性能指标计算
 - 统计报表生成
@@ -218,11 +233,13 @@ web-app/
 #### shared/common-types
 
 **导出内容**:
+
 - TypeScript 接口定义
 - Zod 验证 Schema
 - 枚举类型
 
 **关键类型**:
+
 - `User`, `Strategy`, `Order`, `TradingSignal`
 - `ApiResponse`, `PaginatedResponse`
 - `Candlestick`, `OrderBook`, `Ticker`
@@ -230,6 +247,7 @@ web-app/
 #### shared/utils
 
 **导出内容**:
+
 - 日志工具 (`Logger`)
 - 格式化函数 (`formatPrice`, `formatPercentage`)
 - 日期时间工具 (`formatDateTime`, `formatRelativeTime`)
@@ -238,6 +256,7 @@ web-app/
 #### shared/config
 
 **导出内容**:
+
 - 环境变量解析
 - 数据库配置
 - Redis 配置

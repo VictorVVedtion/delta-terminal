@@ -39,6 +39,7 @@ pnpm install
 ```
 
 这将安装所有模块的依赖,包括:
+
 - 前端 (Next.js, React, TailwindCSS)
 - 后端 (Fastify, PostgreSQL, Redis)
 - 共享库 (TypeScript, Zod)
@@ -98,6 +99,7 @@ pnpm dev
 ```
 
 这将同时启动:
+
 - **Web 应用**: http://localhost:3000
 - **API 网关**: http://localhost:3001
 - **认证服务**: http://localhost:3002
@@ -118,6 +120,7 @@ curl http://localhost:3001/health
 ```
 
 预期响应:
+
 ```json
 {
   "status": "ok",

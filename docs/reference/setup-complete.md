@@ -2,9 +2,8 @@
 
 ## 项目初始化总结
 
-**初始化时间**: 2025-12-24
-**项目类型**: Monorepo (pnpm workspaces + Turbo)
-**状态**: ✅ 基础架构搭建完成
+**初始化时间**: 2025-12-24 **项目类型**: Monorepo (pnpm workspaces + Turbo) **状态**:
+✅ 基础架构搭建完成
 
 ---
 
@@ -54,6 +53,7 @@ delta-terminal/
 ### 3. Frontend Web App (Next.js 15) ✅
 
 **已完成**:
+
 - ✅ Next.js 15 配置 (`next.config.ts`)
 - ✅ TypeScript 配置 (`tsconfig.json`)
 - ✅ TailwindCSS 配置 (`tailwind.config.ts`)
@@ -73,6 +73,7 @@ delta-terminal/
 - ✅ `@delta/strategy-service` - Fastify, PostgreSQL, Kysely
 
 所有服务包含:
+
 - TypeScript 严格模式
 - tsx 开发服务器
 - Vitest 测试框架
@@ -83,6 +84,7 @@ delta-terminal/
 #### @delta/common-types ✅
 
 **已创建的类型**:
+
 - ✅ `common.types.ts` - 通用响应、分页、错误代码
 - ✅ `user.types.ts` - 用户、认证相关类型
 - ✅ `strategy.types.ts` - 策略、交易信号类型
@@ -90,6 +92,7 @@ delta-terminal/
 - ✅ `market.types.ts` - K线、订单簿、Ticker 类型
 
 **特性**:
+
 - 所有类型使用 Zod Schema 验证
 - 完整的 TypeScript 类型推导
 - 枚举类型定义 (Status, Role, OrderType, etc.)
@@ -97,6 +100,7 @@ delta-terminal/
 #### @delta/utils ✅
 
 **已实现的工具**:
+
 - ✅ `logger.ts` - 结构化日志工具
 - ✅ `validation.ts` - Zod Schema 验证工具
 - ✅ `formatting.ts` - 价格、百分比、货币格式化
@@ -105,6 +109,7 @@ delta-terminal/
 #### @delta/config ✅
 
 **已实现的配置**:
+
 - ✅ 环境变量解析 (使用 Zod 验证)
 - ✅ 数据库配置 (PostgreSQL)
 - ✅ Redis 配置
@@ -124,6 +129,7 @@ delta-terminal/
 ## 技术栈总览
 
 ### 前端
+
 - **框架**: Next.js 15 (App Router), React 19 RC
 - **语言**: TypeScript 5.3
 - **样式**: TailwindCSS 3.4
@@ -131,6 +137,7 @@ delta-terminal/
 - **UI 组件**: Shadcn/ui (待添加)
 
 ### 后端
+
 - **运行时**: Node.js 18+
 - **框架**: Fastify 4.x
 - **数据库**: PostgreSQL 15+, Redis 7+
@@ -139,16 +146,19 @@ delta-terminal/
 - **日志**: Pino
 
 ### AI 引擎
+
 - **语言**: Python 3.11+
 - **框架**: LangChain
 - **API**: Claude API, OpenAI API
 
 ### 交易引擎
+
 - **交易所接口**: CCXT
 - **实时通信**: WebSocket
 - **数据处理**: Pandas, NumPy
 
 ### 开发工具
+
 - **包管理**: pnpm 8.x
 - **构建工具**: Turbo 1.x
 - **代码规范**: ESLint, Prettier
@@ -162,6 +172,7 @@ delta-terminal/
 ### Phase 1: 基础服务开发 (优先级: 高)
 
 1. **共享模块构建** ⏭️
+
    ```bash
    cd shared/common-types && pnpm build
    cd ../utils && pnpm build
@@ -295,11 +306,13 @@ pnpm type-check
 ### 必须配置的环境变量
 
 1. 复制环境变量模板:
+
    ```bash
    cp .env.example .env
    ```
 
 2. 编辑 `.env` 文件,至少配置:
+
    ```env
    # 数据库
    POSTGRES_PASSWORD=your-secure-password
@@ -322,6 +335,7 @@ pnpm type-check
 ### Q1: pnpm install 报错?
 
 **解决方案**:
+
 ```bash
 # 清理缓存
 pnpm store prune
@@ -333,6 +347,7 @@ pnpm install
 ### Q2: TypeScript 找不到模块?
 
 **解决方案**:
+
 ```bash
 # 确保共享模块已构建
 cd shared/common-types && pnpm build
@@ -342,8 +357,8 @@ cd ../config && pnpm build
 
 ### Q3: 端口冲突?
 
-**解决方案**:
-在 `.env` 文件中修改端口:
+**解决方案**: 在 `.env` 文件中修改端口:
+
 ```env
 PORT=3100  # 改为其他端口
 ```
@@ -380,5 +395,4 @@ PORT=3100  # 改为其他端口
 
 ---
 
-**最后更新**: 2025-12-24
-**初始化完成者**: Delta Terminal Team
+**最后更新**: 2025-12-24 **初始化完成者**: Delta Terminal Team

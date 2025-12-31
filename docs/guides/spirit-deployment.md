@@ -47,6 +47,7 @@ ALTER PUBLICATION supabase_realtime ADD TABLE spirit_events;
 #### 1.3 获取密钥
 
 从 Supabase Dashboard > Settings > API 获取：
+
 - `SUPABASE_URL`
 - `SUPABASE_ANON_KEY`
 - `SUPABASE_SERVICE_ROLE_KEY` (用于服务端操作)
@@ -78,7 +79,8 @@ SUPABASE_SERVICE_ROLE_KEY=eyJhbGciOiJIUzI1NiIs... (仅用于服务端)
 }
 ```
 
-> **注意**: Vercel Cron 需要 Pro 计划。免费计划可使用外部 Cron 服务如 [cron-job.org](https://cron-job.org)。
+> **注意**: Vercel Cron 需要 Pro 计划。免费计划可使用外部 Cron 服务如
+> [cron-job.org](https://cron-job.org)。
 
 ### 3. 本地开发
 
@@ -142,18 +144,10 @@ curl -X POST http://localhost:3000/api/spirit/analyze \
 
 ## 成本估算
 
-| 服务 | 免费额度 | 预估月费 (小规模) |
-|------|----------|-------------------|
-| Vercel | 100GB 带宽 | $0 |
-| Supabase | 500MB 数据库, 2GB 带宽 | $0 |
-| **总计** | | **$0** |
+| 服务     | 免费额度               | 预估月费 (小规模) |
+| -------- | ---------------------- | ----------------- |
+| Vercel   | 100GB 带宽             | $0                |
+| Supabase | 500MB 数据库, 2GB 带宽 | $0                |
+| **总计** |                        | **$0**            |
 
 > 对于大多数个人项目，免费额度完全足够。
-
-
-
-
-
-
-
-

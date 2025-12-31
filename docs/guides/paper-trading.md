@@ -107,7 +107,7 @@ useEffect(() => {
 }, [updatePrice])
 
 // 查看未实现盈亏
-const btcPosition = account?.positions.find(p => p.symbol === 'BTC/USDT')
+const btcPosition = account?.positions.find((p) => p.symbol === 'BTC/USDT')
 console.log('未实现盈亏:', btcPosition?.unrealizedPnl, 'USDT')
 ```
 
@@ -119,7 +119,9 @@ const { stats } = usePaperTrading({ agentId: 'agent_1' })
 return (
   <div>
     <div>总资产: {stats?.totalEquity} USDT</div>
-    <div>总盈亏: {stats?.totalPnl} USDT ({stats?.totalPnlPercent}%)</div>
+    <div>
+      总盈亏: {stats?.totalPnl} USDT ({stats?.totalPnlPercent}%)
+    </div>
     <div>未实现盈亏: {stats?.unrealizedPnl} USDT</div>
     <div>已实现盈亏: {stats?.realizedPnl} USDT</div>
     <div>胜率: {stats?.winRate}%</div>
@@ -139,8 +141,8 @@ return (
 
 ```typescript
 interface UsePaperTradingOptions {
-  accountId?: string        // 账户 ID
-  agentId?: string          // Agent ID (自动查找账户)
+  accountId?: string // 账户 ID
+  agentId?: string // Agent ID (自动查找账户)
   autoUpdatePrices?: boolean // 是否自动更新价格
   priceUpdateInterval?: number // 价格更新间隔 (ms)
 }
@@ -192,10 +194,10 @@ interface UsePaperTradingReturn {
 interface PaperAccount {
   id: string
   agentId: string
-  initialCapital: number        // 初始资金
-  currentBalance: number         // 当前余额
-  positions: PaperPosition[]     // 持仓列表
-  trades: PaperTrade[]          // 交易记录
+  initialCapital: number // 初始资金
+  currentBalance: number // 当前余额
+  positions: PaperPosition[] // 持仓列表
+  trades: PaperTrade[] // 交易记录
   createdAt: number
   updatedAt: number
 }
@@ -206,13 +208,13 @@ interface PaperAccount {
 ```typescript
 interface PaperPosition {
   id: string
-  symbol: string                 // 交易对
-  side: 'long' | 'short'        // 方向
-  size: number                   // 持仓数量
-  entryPrice: number             // 开仓均价
-  currentPrice: number           // 当前市价
-  unrealizedPnl: number          // 未实现盈亏 (USDT)
-  unrealizedPnlPercent: number   // 未实现盈亏百分比
+  symbol: string // 交易对
+  side: 'long' | 'short' // 方向
+  size: number // 持仓数量
+  entryPrice: number // 开仓均价
+  currentPrice: number // 当前市价
+  unrealizedPnl: number // 未实现盈亏 (USDT)
+  unrealizedPnlPercent: number // 未实现盈亏百分比
   openedAt: number
   updatedAt: number
 }
@@ -229,10 +231,10 @@ interface PaperTrade {
   type: 'market' | 'limit'
   size: number
   price: number
-  fee: number                    // 手续费 (USDT)
-  feeRate: number                // 手续费率 (0.001 = 0.1%)
-  total: number                  // 总成本/收益 (含手续费)
-  realizedPnl?: number           // 已实现盈亏 (平仓时)
+  fee: number // 手续费 (USDT)
+  feeRate: number // 手续费率 (0.001 = 0.1%)
+  total: number // 总成本/收益 (含手续费)
+  realizedPnl?: number // 已实现盈亏 (平仓时)
   timestamp: number
 }
 ```
@@ -242,19 +244,19 @@ interface PaperTrade {
 ```typescript
 interface PaperAccountStats {
   accountId: string
-  totalEquity: number            // 总资产 (余额 + 持仓价值)
-  totalPnl: number               // 总盈亏 (USDT)
-  totalPnlPercent: number        // 总盈亏百分比
-  unrealizedPnl: number          // 未实现盈亏
-  realizedPnl: number            // 已实现盈亏
-  totalTrades: number            // 总交易次数
-  winTrades: number              // 盈利次数
-  lossTrades: number             // 亏损次数
-  winRate: number                // 胜率 (%)
-  maxDrawdown: number            // 最大回撤 (%)
-  avgWin: number                 // 平均盈利 (USDT)
-  avgLoss: number                // 平均亏损 (USDT)
-  totalFees: number              // 总手续费 (USDT)
+  totalEquity: number // 总资产 (余额 + 持仓价值)
+  totalPnl: number // 总盈亏 (USDT)
+  totalPnlPercent: number // 总盈亏百分比
+  unrealizedPnl: number // 未实现盈亏
+  realizedPnl: number // 已实现盈亏
+  totalTrades: number // 总交易次数
+  winTrades: number // 盈利次数
+  lossTrades: number // 亏损次数
+  winRate: number // 胜率 (%)
+  maxDrawdown: number // 最大回撤 (%)
+  avgWin: number // 平均盈利 (USDT)
+  avgLoss: number // 平均亏损 (USDT)
+  totalFees: number // 总手续费 (USDT)
 }
 ```
 
@@ -326,7 +328,7 @@ reset()
 useEffect(() => {
   if (!account) return
 
-  const symbols = account.positions.map(p => p.symbol)
+  const symbols = account.positions.map((p) => p.symbol)
   const ws = connectToExchangeWebSocket(symbols)
 
   ws.onPriceUpdate((symbol, price) => {
@@ -345,7 +347,7 @@ useEffect(() => {
 const priceMap = {
   'BTC/USDT': 50000,
   'ETH/USDT': 3000,
-  'SOL/USDT': 100
+  'SOL/USDT': 100,
 }
 
 updateAllPrices(priceMap)
@@ -431,7 +433,7 @@ buy('SOL/USDT', 50, 100)
 updateAllPrices({
   'BTC/USDT': 51000,
   'ETH/USDT': 3100,
-  'SOL/USDT': 105
+  'SOL/USDT': 105,
 })
 
 // 查看总未实现盈亏
@@ -479,5 +481,4 @@ console.log(stats?.unrealizedPnl)
 
 ---
 
-**最后更新**: 2025-12-26
-**维护者**: Delta Terminal 开发团队
+**最后更新**: 2025-12-26 **维护者**: Delta Terminal 开发团队

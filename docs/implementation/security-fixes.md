@@ -1,8 +1,6 @@
 # 安全修复报告
 
-> **日期**: 2025-12-28
-> **严重程度**: P0 (Critical)
-> **修复人**: 安全工程团队
+> **日期**: 2025-12-28 **严重程度**: P0 (Critical) **修复人**: 安全工程团队
 
 ---
 
@@ -19,6 +17,7 @@
 **问题位置**: `ai-engine/nlp-processor/src/api/endpoints/chat.py:31`
 
 **问题描述**:
+
 - 对话数据存储在内存字典 `conversations: Dict[str, Conversation] = {}`
 - 服务重启导致所有对话历史丢失
 - 内存无限增长可能导致 OOM
@@ -27,6 +26,7 @@
 **修复方案**:
 
 1. **创建对话存储抽象层** (`src/services/conversation_store.py`):
+
    ```python
    class ConversationStore:  # 抽象接口
        async def get_conversation(conversation_id) -> Conversation
@@ -35,6 +35,7 @@
    ```
 
 2. **实现 Redis 存储后端**:
+
    ```python
    class RedisConversationStore(ConversationStore):
        - 使用 Redis 持久化对话数据
@@ -44,6 +45,7 @@
    ```
 
 3. **提供内存 Fallback**:
+
    ```python
    class MemoryConversationStore(ConversationStore):
        - 开发环境备选方案
@@ -57,12 +59,14 @@
    - 所有端点 (send_message, get_conversation, delete_conversation) 已更新
 
 **影响范围**:
+
 - ✅ 对话数据持久化
 - ✅ 支持水平扩展
 - ✅ 自动过期清理
 - ✅ 向后兼容 (内存 fallback)
 
 **依赖更新**:
+
 ```txt
 # requirements.txt
 redis>=5.0.0  # 新增
@@ -75,6 +79,7 @@ redis>=5.0.0  # 新增
 **问题位置**: `backend/user-service/src/services/apiKey.service.ts`
 
 **问题描述**:
+
 - `getDecryptedApiKey()` 方法直接返回解密后的 `apiSecret`
 - 所有查询方法 (`getApiKeys`, `getApiKeyById`) 返回明文密钥
 - 无审计日志记录敏感操作
@@ -83,34 +88,37 @@ redis>=5.0.0  # 新增
 **修复方案**:
 
 1. **创建安全类型定义**:
+
    ```typescript
    export type SafeApiKey = Omit<ApiKey, 'apiSecret' | 'passphrase'> & {
-     apiSecret: string;     // '***masked***'
-     passphrase: string | null;  // '***masked***'
-   };
+     apiSecret: string // '***masked***'
+     passphrase: string | null // '***masked***'
+   }
    ```
 
 2. **实现掩码工具** (`src/utils/encryption.ts`):
+
    ```typescript
    export function maskSensitiveString(text: string, visibleChars = 4): string {
      // 显示前4位和后4位: "sk-1234********abcd"
-     return `${start}${masked}${end}`;
+     return `${start}${masked}${end}`
    }
    ```
 
 3. **添加审计日志**:
+
    ```typescript
    export interface AuditLogEntry {
-     timestamp: Date;
-     userId: string;
-     action: string;        // 'API_KEY_DECRYPT'
-     resource: string;      // 'ApiKey'
-     resourceId: string;
-     ipAddress?: string;
-     userAgent?: string;
+     timestamp: Date
+     userId: string
+     action: string // 'API_KEY_DECRYPT'
+     resource: string // 'ApiKey'
+     resourceId: string
+     ipAddress?: string
+     userAgent?: string
    }
 
-   export function logAuditEvent(entry: AuditLogEntry): void;
+   export function logAuditEvent(entry: AuditLogEntry): void
    ```
 
 4. **修复 API 密钥服务方法**:
@@ -120,6 +128,7 @@ redis>=5.0.0  # 新增
    - `getApiKeysByExchange()` → 返回 `SafeApiKey[]` (掩码版本)
 
 5. **getDecryptedApiKey 安全增强**:
+
    ```typescript
    async getDecryptedApiKey(
      id: string,
@@ -144,28 +153,30 @@ redis>=5.0.0  # 新增
    ```
 
 **影响范围**:
+
 - ✅ 所有 API 响应不再包含明文密钥
 - ✅ 敏感操作记录到审计日志
 - ✅ 保持向后兼容 (getDecryptedApiKey 仍可用于交易引擎)
 - ⚠️ **Breaking Change**: 调用方需要适配新的返回类型
 
 **迁移指南**:
+
 ```typescript
 // ❌ 旧代码 (不安全)
-const apiKey = await apiKeyService.getApiKeyById(id, userId);
-console.log(apiKey.apiSecret);  // 明文泄露
+const apiKey = await apiKeyService.getApiKeyById(id, userId)
+console.log(apiKey.apiSecret) // 明文泄露
 
 // ✅ 新代码 (安全)
-const apiKey = await apiKeyService.getApiKeyById(id, userId);
-console.log(apiKey.apiSecret);  // '***masked***'
+const apiKey = await apiKeyService.getApiKeyById(id, userId)
+console.log(apiKey.apiSecret) // '***masked***'
 
 // 🔒 内部使用 (需要审计)
 const decrypted = await apiKeyService.getDecryptedApiKey(id, userId, {
   ipAddress: req.ip,
   userAgent: req.headers['user-agent'],
   purpose: 'trading_execution',
-});
-console.log(decrypted.apiSecret);  // 明文 (已记录审计日志)
+})
+console.log(decrypted.apiSecret) // 明文 (已记录审计日志)
 ```
 
 ---
@@ -175,6 +186,7 @@ console.log(decrypted.apiSecret);  // 明文 (已记录审计日志)
 **问题位置**: `ai-engine/nlp-processor/src/services/intent_service.py`
 
 **问题描述**:
+
 - 直接将用户输入传递给 LLM
 - 无输入验证和清理
 - 易受 Prompt Injection 攻击
@@ -185,6 +197,7 @@ console.log(decrypted.apiSecret);  // 明文 (已记录审计日志)
 1. **创建输入清理工具** (`src/utils/input_sanitizer.py`):
 
    **a) Prompt Injection 模式检测**:
+
    ```python
    PROMPT_INJECTION_PATTERNS = [
        # 角色劫持
@@ -205,6 +218,7 @@ console.log(decrypted.apiSecret);  // 明文 (已记录审计日志)
    ```
 
    **b) 输入清理函数**:
+
    ```python
    def sanitize_user_input(
        text: str,
@@ -223,7 +237,8 @@ console.log(decrypted.apiSecret);  // 明文 (已记录审计日志)
    ```
 
    **c) LLM 专用清理**:
-   ```python
+
+   ````python
    def sanitize_for_llm(text: str, context: str = "user_input") -> str:
        """
        为 LLM 调用准备安全输入:
@@ -231,9 +246,10 @@ console.log(decrypted.apiSecret);  // 明文 (已记录审计日志)
        - 限制连续重复字符
        - 记录风险日志
        """
-   ```
+   ````
 
    **d) 滥用检测**:
+
    ```python
    class InputAbuseDetector:
        def check_repetition(user_id: str, text: str) -> bool:
@@ -241,6 +257,7 @@ console.log(decrypted.apiSecret);  // 明文 (已记录审计日志)
    ```
 
 2. **集成到 IntentService**:
+
    ```python
    async def recognize_intent(self, request, user_id):
        # 1. 输入清理
@@ -276,6 +293,7 @@ console.log(decrypted.apiSecret);  // 明文 (已记录审计日志)
    ```
 
 **影响范围**:
+
 - ✅ 防御 Prompt Injection 攻击
 - ✅ 检测和记录可疑输入
 - ✅ 限制输入长度和字符
@@ -283,6 +301,7 @@ console.log(decrypted.apiSecret);  // 明文 (已记录审计日志)
 - ✅ 非侵入式集成 (不影响现有功能)
 
 **测试覆盖** (`tests/test_input_sanitizer.py`):
+
 - ✅ 基本清理测试
 - ✅ Prompt Injection 检测
 - ✅ 严格模式阻止
@@ -322,6 +341,7 @@ console.log(decrypted.apiSecret);  // 明文 (已记录审计日志)
 ### 1. 环境变量配置
 
 **AI Engine (nlp-processor)**:
+
 ```bash
 # Redis 配置
 REDIS_HOST=localhost
@@ -335,6 +355,7 @@ CONVERSATION_TTL=3600
 ```
 
 **User Service**:
+
 ```bash
 # 无需新增配置，使用现有 ENCRYPTION_KEY
 ```
@@ -342,6 +363,7 @@ CONVERSATION_TTL=3600
 ### 2. 依赖安装
 
 **Python (nlp-processor)**:
+
 ```bash
 cd ai-engine/nlp-processor
 pip install -r requirements.txt
@@ -350,6 +372,7 @@ poetry install
 ```
 
 **TypeScript (user-service)**:
+
 ```bash
 cd backend/user-service
 pnpm install
@@ -474,15 +497,14 @@ prompt_value = INTENT_RECOGNITION_PROMPT.format_messages(
 
 ---
 
-**修复完成日期**: 2025-12-28
-**下次审查日期**: 2026-01-15
-**审批人**: AI 安全工程师
+**修复完成日期**: 2025-12-28 **下次审查日期**: 2026-01-15 **审批人**: AI 安全工程师
 
 ---
 
 ## 附录: 修改文件清单
 
 ### 新增文件
+
 - `ai-engine/nlp-processor/src/services/conversation_store.py`
 - `ai-engine/nlp-processor/src/utils/input_sanitizer.py`
 - `ai-engine/nlp-processor/src/utils/__init__.py`
@@ -490,6 +512,7 @@ prompt_value = INTENT_RECOGNITION_PROMPT.format_messages(
 - `SECURITY_FIXES.md` (本文档)
 
 ### 修改文件
+
 - `ai-engine/nlp-processor/src/api/endpoints/chat.py`
 - `ai-engine/nlp-processor/src/services/intent_service.py`
 - `ai-engine/nlp-processor/requirements.txt`
@@ -497,6 +520,7 @@ prompt_value = INTENT_RECOGNITION_PROMPT.format_messages(
 - `backend/user-service/src/services/apiKey.service.ts`
 
 ### 影响的端点
+
 - `POST /api/v1/chat/message`
 - `GET /api/v1/chat/conversation/{id}`
 - `DELETE /api/v1/chat/conversation/{id}`
