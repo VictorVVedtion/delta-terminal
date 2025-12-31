@@ -17,6 +17,7 @@ import { templateRoutes } from './routes/templates.js';
 import { executionRoutes } from './routes/executions.js';
 import { perpetualRoutes } from './routes/perpetual.js';
 import { spiritRoutes } from './routes/spirit.js';
+import { healthScoreRoutes } from './routes/health-score.js';
 
 // 扩展 Fastify 类型以支持 authenticate 方法
 declare module 'fastify' {
@@ -90,6 +91,15 @@ export async function buildApp() {
       await perpetualRoutes(instance, perpetualService);
     },
     { prefix: '/api/v1' }
+  );
+
+  // 健康评分路由 (需要认证)
+  await fastify.register(
+    async (instance) => {
+      instance.addHook('onRequest', fastify.authenticate as any);
+      await healthScoreRoutes(instance);
+    },
+    { prefix: '/api/v1/health-scores' }
   );
 
   // Spirit 实时事件路由 (无需认证，用于 WebSocket 连接)

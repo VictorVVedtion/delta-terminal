@@ -5,7 +5,7 @@
  */
 
 import { create } from 'zustand'
-import { devtools } from 'zustand/middleware'
+import { devtools, persist } from 'zustand/middleware'
 
 import type { AgentDeploymentStatus, DeploymentStatus } from '@/types/deployment'
 
@@ -137,7 +137,9 @@ const initialAgents: Agent[] = []
 const initialChatHistory: ChatHistory[] = []
 
 export const useAgentStore = create<AgentState>()(
-  devtools((set) => ({
+  devtools(
+    persist(
+      (set) => ({
     // 初始状态 (清空硬编码，数据从用户批准的策略动态创建)
     agents: initialAgents,
     activeAgentId: null,
@@ -331,5 +333,11 @@ export const useAgentStore = create<AgentState>()(
       const msPerDay = 24 * 60 * 60 * 1000
       return Math.floor((Date.now() - agent.paperStartedAt) / msPerDay)
     },
-  }))
+  }),
+      {
+        name: 'delta-agent-store',
+        partialize: (state) => ({ agents: state.agents }),
+      }
+    )
+  )
 )

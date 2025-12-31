@@ -19,6 +19,12 @@ import type {
   PaperPerformance,
 } from '@/types/deployment'
 import { DeploymentError } from '@/types/deployment'
+import type {
+  StrategyHealthScore,
+  HealthScoreHistory,
+  HealthLevel,
+  HealthDimension,
+} from '@/types/health-score'
 
 // =============================================================================
 // API 特定类型 (Story 2.2)
@@ -733,6 +739,178 @@ class ApiClient {
     return this.request('/strategies/analysis/comparison', {
       method: 'POST',
       body: JSON.stringify({ strategyIds }),
+    })
+  }
+
+  // ========== 健康评分相关 (S74) ==========
+
+  /** API 响应类型定义 */
+  private mapHealthScoreResponse(data: {
+    strategyId: string
+    overallScore: number
+    level: HealthLevel
+    trend: 'up' | 'down' | 'stable'
+    trendValue: number
+    dimensions: {
+      profitability: number
+      riskControl: number
+      stability: number
+      executionQuality: number
+      marketAdaptability: number
+    }
+    calculatedAt?: string
+    nextUpdateAt?: string
+  }, strategyName = '策略'): StrategyHealthScore {
+    const { dimensions, calculatedAt, nextUpdateAt, ...rest } = data
+    return {
+      ...rest,
+      strategyName,
+      dimensions: [
+        { dimension: 'profitability' as HealthDimension, score: dimensions.profitability, trend: 'stable', trendValue: 0, indicators: [] },
+        { dimension: 'riskControl' as HealthDimension, score: dimensions.riskControl, trend: 'stable', trendValue: 0, indicators: [] },
+        { dimension: 'stability' as HealthDimension, score: dimensions.stability, trend: 'stable', trendValue: 0, indicators: [] },
+        { dimension: 'executionQuality' as HealthDimension, score: dimensions.executionQuality, trend: 'stable', trendValue: 0, indicators: [] },
+        { dimension: 'marketAdaptability' as HealthDimension, score: dimensions.marketAdaptability, trend: 'stable', trendValue: 0, indicators: [] },
+      ],
+      updatedAt: calculatedAt ? new Date(calculatedAt).getTime() : Date.now(),
+      nextUpdateAt: nextUpdateAt ? new Date(nextUpdateAt).getTime() : Date.now() + 3600000,
+    }
+  }
+
+  /**
+   * 获取单个策略健康评分
+   * @param strategyId 策略 ID
+   * @param strategyName 策略名称 (用于返回数据)
+   */
+  async getHealthScore(strategyId: string, strategyName?: string): Promise<StrategyHealthScore> {
+    const result = await this.request<{
+      success: boolean
+      data: {
+        strategyId: string
+        overallScore: number
+        level: HealthLevel
+        trend: 'up' | 'down' | 'stable'
+        trendValue: number
+        dimensions: {
+          profitability: number
+          riskControl: number
+          stability: number
+          executionQuality: number
+          marketAdaptability: number
+        }
+        calculatedAt?: string
+        nextUpdateAt?: string
+      }
+    }>(`/health-scores/${strategyId}`)
+    return this.mapHealthScoreResponse(result.data, strategyName)
+  }
+
+  /**
+   * 批量获取策略健康评分
+   * @param strategyIds 策略 ID 列表
+   */
+  async getHealthScores(strategyIds: string[]): Promise<Record<string, StrategyHealthScore>> {
+    const result = await this.request<{
+      success: boolean
+      data: Array<{
+        strategyId: string
+        overallScore: number
+        level: HealthLevel
+        trend: 'up' | 'down' | 'stable'
+        trendValue: number
+        dimensions: {
+          profitability: number
+          riskControl: number
+          stability: number
+          executionQuality: number
+          marketAdaptability: number
+        }
+        calculatedAt?: string
+        nextUpdateAt?: string
+      }>
+    }>('/health-scores', {
+      params: { strategyIds: strategyIds.join(',') },
+    })
+    const scores: Record<string, StrategyHealthScore> = {}
+    for (const item of result.data) {
+      scores[item.strategyId] = this.mapHealthScoreResponse(item)
+    }
+    return scores
+  }
+
+  /**
+   * 获取健康评分趋势数据
+   * @param strategyId 策略 ID
+   * @param days 天数 (默认 30)
+   */
+  async getHealthScoreTrend(strategyId: string, days = 30): Promise<{
+    strategyId: string
+    period: string
+    history: HealthScoreHistory[]
+  }> {
+    const result = await this.request<{
+      success: boolean
+      data: {
+        strategyId: string
+        period: string
+        history: Array<{
+          overallScore: number
+          profitability: number
+          riskControl: number
+          stability: number
+          executionQuality: number
+          marketAdaptability: number
+          calculatedAt: string
+        }>
+      }
+    }>(`/health-scores/${strategyId}/trend`, {
+      params: { days },
+    })
+    return {
+      strategyId: result.data.strategyId,
+      period: result.data.period,
+      history: result.data.history.map((h) => ({
+        timestamp: new Date(h.calculatedAt).getTime(),
+        overallScore: h.overallScore,
+        dimensions: {
+          profitability: h.profitability,
+          riskControl: h.riskControl,
+          stability: h.stability,
+          executionQuality: h.executionQuality,
+          marketAdaptability: h.marketAdaptability,
+        },
+      })),
+    }
+  }
+
+  /**
+   * 强制刷新健康评分
+   * @param strategyId 策略 ID
+   */
+  async refreshHealthScore(strategyId: string): Promise<StrategyHealthScore> {
+    const result = await this.request<{
+      success: boolean
+      data: {
+        strategyId: string
+        overallScore: number
+        level: HealthLevel
+        trend: 'up' | 'down' | 'stable'
+        trendValue: number
+        dimensions: {
+          profitability: number
+          riskControl: number
+          stability: number
+          executionQuality: number
+          marketAdaptability: number
+        }
+        refreshedAt: string
+      }
+    }>(`/health-scores/${strategyId}/refresh`, {
+      method: 'POST',
+    })
+    return this.mapHealthScoreResponse({
+      ...result.data,
+      calculatedAt: result.data.refreshedAt,
     })
   }
 

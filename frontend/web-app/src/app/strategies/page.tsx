@@ -1,20 +1,53 @@
 'use client'
 
-import { Activity, Archive, Bot, Grid, Trash2, TrendingUp, Zap } from 'lucide-react'
+import {
+  Activity,
+  Archive,
+  Bot,
+  Grid,
+  Heart,
+  MoreHorizontal,
+  Pause,
+  Play,
+  Trash2,
+  TrendingUp,
+  Zap,
+} from 'lucide-react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
-import React, { Suspense } from 'react'
+import React, { Suspense, useEffect, useState } from 'react'
 
 import { TermTooltip } from '@/components/common/TermTooltip'
+import { HealthScoreBadge, HealthScoreSummary } from '@/components/health'
 import { A2UILayout } from '@/components/layout/A2UILayout'
 import { ArchivedStrategyView, RecycleBinPage } from '@/components/strategy'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { apiClient } from '@/lib/api'
 import { cn } from '@/lib/utils'
-import { useAgentStore } from '@/store/agent'
+import { type Agent, useAgentStore } from '@/store/agent'
+import { useHealthScoreStore } from '@/store/healthScore'
 import { useStrategyLifecycleStore, useStrategyLifecycleHydration } from '@/store/strategyLifecycle'
+import { generateMockHealthScore, generateMockTrendData, type StrategyHealthScore } from '@/types/health-score'
 
 /**
  * Strategies Page - 策略概览页面
@@ -37,8 +70,9 @@ function StrategiesContent() {
   const searchParams = useSearchParams()
   const tab = searchParams.get('tab') || 'active'
 
-  const { agents } = useAgentStore()
+  const { agents, updateAgent, removeAgent } = useAgentStore()
   const { getArchivedStrategies, getDeletedStrategies } = useStrategyLifecycleStore()
+  const { scores, setScore, setTrend, getAllScores } = useHealthScoreStore()
 
   // Hydrate store on mount
   const hydrated = useStrategyLifecycleHydration()
@@ -46,6 +80,90 @@ function StrategiesContent() {
   // Get strategies (only after hydration to avoid mismatch)
   const archivedStrategies = hydrated ? getArchivedStrategies() : []
   const deletedStrategies = hydrated ? getDeletedStrategies() : []
+
+  // Initialize health scores for agents - try real API first, fallback to mock
+  useEffect(() => {
+    const fetchHealthScores = async () => {
+      // 过滤出还没有健康评分的 agent
+      const agentsNeedingScores = agents.filter((agent) => !scores[agent.id])
+      if (agentsNeedingScores.length === 0) return
+
+      try {
+        // 尝试从后端 API 批量获取健康评分
+        const strategyIds = agentsNeedingScores.map((a) => a.id)
+        const apiScores = await apiClient.getHealthScores(strategyIds)
+
+        // 设置从 API 获取的评分
+        for (const agent of agentsNeedingScores) {
+          if (apiScores[agent.id]) {
+            // 使用 API 返回的真实数据，补充策略名称
+            const score: StrategyHealthScore = {
+              ...apiScores[agent.id],
+              strategyName: agent.name,
+            }
+            setScore(agent.id, score)
+
+            // 获取趋势数据
+            try {
+              const trendData = await apiClient.getHealthScoreTrend(agent.id, 30)
+              setTrend(agent.id, {
+                strategyId: agent.id,
+                period: '30d',
+                history: trendData.history,
+                averageScore: trendData.history.reduce((sum, h) => sum + h.overallScore, 0) / (trendData.history.length || 1),
+                maxScore: Math.max(...trendData.history.map((h) => h.overallScore), 0),
+                minScore: Math.min(...trendData.history.map((h) => h.overallScore), 100),
+              })
+            } catch {
+              // 趋势数据获取失败，使用 mock
+              setTrend(agent.id, generateMockTrendData(agent.id, '30d'))
+            }
+          } else {
+            // API 没有返回该策略的数据，使用 mock
+            const score = generateMockHealthScore(agent.id, agent.name)
+            setScore(agent.id, score)
+            setTrend(agent.id, generateMockTrendData(agent.id, '30d'))
+          }
+        }
+      } catch {
+        // API 调用失败，回退到 mock 数据
+        console.warn('[HealthScore] API unavailable, using mock data')
+        for (const agent of agentsNeedingScores) {
+          const score = generateMockHealthScore(agent.id, agent.name)
+          setScore(agent.id, score)
+          setTrend(agent.id, generateMockTrendData(agent.id, '30d'))
+        }
+      }
+    }
+
+    fetchHealthScores()
+  }, [agents, scores, setScore, setTrend])
+
+  // Delete dialog state
+  const [agentToDelete, setAgentToDelete] = useState<Agent | null>(null)
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false)
+
+  const handleToggleStatus = (agent: Agent) => {
+    const newStatus = agent.status === 'live' || agent.status === 'paper' ? 'paused' : 'paper'
+    updateAgent(agent.id, { status: newStatus })
+  }
+
+  const handleDeleteClick = (agent: Agent) => {
+    // 运行中的策略不能删除
+    if (agent.status === 'live' || agent.status === 'paper') {
+      return
+    }
+    setAgentToDelete(agent)
+    setShowDeleteDialog(true)
+  }
+
+  const handleConfirmDelete = () => {
+    if (agentToDelete) {
+      removeAgent(agentToDelete.id)
+      setAgentToDelete(null)
+      setShowDeleteDialog(false)
+    }
+  }
 
   return (
     <A2UILayout>
@@ -86,6 +204,24 @@ function StrategiesContent() {
 
             {/* 活跃策略 */}
             <TabsContent value="active" className="space-y-6 mt-6">
+              {/* 健康评分汇总 */}
+              {agents.length > 0 && (
+                <Card>
+                  <CardHeader className="pb-2">
+                    <div className="flex items-center gap-2">
+                      <Heart className="h-5 w-5 text-red-500" />
+                      <CardTitle className="text-lg">策略健康概览</CardTitle>
+                    </div>
+                    <CardDescription>
+                      实时监控您所有策略的健康状态
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <HealthScoreSummary scores={getAllScores()} />
+                  </CardContent>
+                </Card>
+              )}
+
               {/* 策略类型说明 */}
               <Card>
                 <CardHeader>
@@ -153,48 +289,96 @@ function StrategiesContent() {
                   </Card>
                 ) : (
                   <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                    {agents.map((agent) => (
-                      <Card key={agent.id} className="hover:border-primary/50 transition-colors">
-                        <CardHeader className="pb-2">
-                          <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-2">
-                              {strategyIcons[agent.name.toLowerCase()] || <Bot className="h-5 w-5" />}
-                              <CardTitle className="text-base">{agent.name}</CardTitle>
-                            </div>
-                            <Badge
-                              variant={agent.status === 'live' || agent.status === 'paper' ? 'success' : agent.status === 'shadow' ? 'secondary' : 'outline'}
-                              className="text-xs"
-                            >
-                              {agent.status === 'live' ? '实盘' : agent.status === 'paper' ? '模拟' : agent.status === 'shadow' ? '观望' : agent.status === 'paused' ? '暂停' : '已停止'}
-                            </Badge>
-                          </div>
-                          <CardDescription>{agent.symbol}</CardDescription>
-                        </CardHeader>
-                        <CardContent>
-                          <div className="grid grid-cols-3 gap-2 text-sm">
-                            <div>
-                              <div className="text-muted-foreground text-xs">盈亏</div>
-                              <div className={cn(
-                                'font-medium',
-                                agent.pnl >= 0 ? 'text-green-500' : 'text-red-500'
-                              )}>
-                                {agent.pnl >= 0 ? '+' : ''}{agent.pnl.toFixed(2)}
+                    {agents.map((agent) => {
+                      const isRunning = agent.status === 'live' || agent.status === 'paper'
+                      const healthScore = scores[agent.id]
+                      return (
+                        <Card key={agent.id} className="hover:border-primary/50 transition-colors">
+                          <CardHeader className="pb-2">
+                            <div className="flex items-center justify-between">
+                              <div className="flex items-center gap-2">
+                                {strategyIcons[agent.name.toLowerCase()] || <Bot className="h-5 w-5" />}
+                                <CardTitle className="text-base">{agent.name}</CardTitle>
+                              </div>
+                              <div className="flex items-center gap-2">
+                                {/* 健康评分徽章 */}
+                                {healthScore && (
+                                  <HealthScoreBadge
+                                    score={healthScore.overallScore}
+                                    showLabel={false}
+                                  />
+                                )}
+                                <Badge
+                                  variant={isRunning ? 'success' : agent.status === 'shadow' ? 'secondary' : 'outline'}
+                                  className="text-xs"
+                                >
+                                  {agent.status === 'live' ? '实盘' : agent.status === 'paper' ? '模拟' : agent.status === 'shadow' ? '观望' : agent.status === 'paused' ? '暂停' : '已停止'}
+                                </Badge>
+                                <DropdownMenu>
+                                  <DropdownMenuTrigger asChild>
+                                    <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+                                      <MoreHorizontal className="h-4 w-4" />
+                                    </Button>
+                                  </DropdownMenuTrigger>
+                                  <DropdownMenuContent align="end">
+                                    <DropdownMenuItem onClick={() => handleToggleStatus(agent)}>
+                                      {isRunning ? (
+                                        <>
+                                          <Pause className="h-4 w-4 mr-2" />
+                                          暂停
+                                        </>
+                                      ) : (
+                                        <>
+                                          <Play className="h-4 w-4 mr-2" />
+                                          启动
+                                        </>
+                                      )}
+                                    </DropdownMenuItem>
+                                    <DropdownMenuSeparator />
+                                    <DropdownMenuItem
+                                      onClick={() => handleDeleteClick(agent)}
+                                      disabled={isRunning}
+                                      className={cn(
+                                        'text-destructive focus:text-destructive',
+                                        isRunning && 'opacity-50 cursor-not-allowed'
+                                      )}
+                                    >
+                                      <Trash2 className="h-4 w-4 mr-2" />
+                                      删除
+                                      {isRunning && <span className="ml-2 text-xs">（需先停止）</span>}
+                                    </DropdownMenuItem>
+                                  </DropdownMenuContent>
+                                </DropdownMenu>
                               </div>
                             </div>
-                            <div>
-                              <div className="text-muted-foreground text-xs">
-                                <TermTooltip term="winRate" showIcon={false}>胜率</TermTooltip>
+                            <CardDescription>{agent.symbol}</CardDescription>
+                          </CardHeader>
+                          <CardContent>
+                            <div className="grid grid-cols-3 gap-2 text-sm">
+                              <div>
+                                <div className="text-muted-foreground text-xs">盈亏</div>
+                                <div className={cn(
+                                  'font-medium',
+                                  agent.pnl >= 0 ? 'text-green-500' : 'text-red-500'
+                                )}>
+                                  {agent.pnl >= 0 ? '+' : ''}{agent.pnl.toFixed(2)}
+                                </div>
                               </div>
-                              <div className="font-medium">{(agent.winRate * 100).toFixed(1)}%</div>
+                              <div>
+                                <div className="text-muted-foreground text-xs">
+                                  <TermTooltip term="winRate" showIcon={false}>胜率</TermTooltip>
+                                </div>
+                                <div className="font-medium">{(agent.winRate * 100).toFixed(1)}%</div>
+                              </div>
+                              <div>
+                                <div className="text-muted-foreground text-xs">交易次数</div>
+                                <div className="font-medium">{agent.trades}</div>
+                              </div>
                             </div>
-                            <div>
-                              <div className="text-muted-foreground text-xs">交易次数</div>
-                              <div className="font-medium">{agent.trades}</div>
-                            </div>
-                          </div>
-                        </CardContent>
-                      </Card>
-                    ))}
+                          </CardContent>
+                        </Card>
+                      )
+                    })}
                   </div>
                 )}
               </div>
@@ -212,6 +396,40 @@ function StrategiesContent() {
           </Tabs>
         </div>
       </div>
+
+      {/* Agent 删除确认对话框 */}
+      <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-2">
+              <Trash2 className="h-5 w-5 text-destructive" />
+              确认删除策略
+            </AlertDialogTitle>
+            <AlertDialogDescription asChild>
+              <div className="space-y-4">
+                {agentToDelete && (
+                  <div className="rounded-lg border bg-muted/50 p-3">
+                    <span className="font-medium text-foreground">{agentToDelete.name}</span>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      {agentToDelete.symbol}
+                    </p>
+                  </div>
+                )}
+                <p>删除后，策略配置将被永久移除。历史交易记录会保留用于统计分析。</p>
+              </div>
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>取消</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleConfirmDelete}
+              className="bg-destructive hover:bg-destructive/90"
+            >
+              确认删除
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </A2UILayout>
   )
 }

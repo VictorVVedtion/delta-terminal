@@ -111,6 +111,7 @@ model Strategy {
   logs            StrategyLog[]
   alerts          StrategyAlert[]
   backtest        BacktestResult[]
+  healthScore     StrategyHealthScore?  // S74: 健康评分
 
   @@index([userId])
   @@index([status])
@@ -293,6 +294,81 @@ model BacktestResult {
   @@index([strategyId])
   @@index([createdAt])
   @@map("backtest_results")
+}
+
+// =============================================================================
+// 策略健康评分 (S74)
+// =============================================================================
+
+// 健康级别
+enum HealthLevel {
+  healthy   // 80-100 分
+  normal    // 60-79 分
+  warning   // 40-59 分
+  danger    // 0-39 分
+}
+
+// 趋势方向
+enum TrendDirection {
+  up
+  down
+  stable
+}
+
+// 策略健康评分
+model StrategyHealthScore {
+  id              String         @id @default(uuid())
+  strategyId      String
+  strategy        Strategy       @relation(fields: [strategyId], references: [id], onDelete: Cascade)
+
+  // 综合评分
+  overallScore    Int            // 0-100 综合评分
+  level           HealthLevel    // 健康级别
+  trend           TrendDirection @default(stable) // 趋势方向
+  trendValue      Decimal        @default(0) @db.Decimal(5, 2) // 趋势变化值
+
+  // 五维度评分 (JSON 存储详细数据)
+  profitability       Int        // 盈利能力 (0-100)
+  riskControl         Int        // 风险控制 (0-100)
+  stability           Int        // 稳定性 (0-100)
+  executionQuality    Int        // 执行质量 (0-100)
+  marketAdaptability  Int        // 市场适应性 (0-100)
+
+  // 维度详细指标 (JSON)
+  dimensionDetails    Json?      // 各维度的详细指标数据
+
+  // 时间戳
+  calculatedAt    DateTime       @default(now())
+  nextUpdateAt    DateTime?      // 下次更新时间
+
+  @@unique([strategyId])
+  @@index([strategyId])
+  @@index([level])
+  @@index([overallScore])
+  @@index([calculatedAt])
+  @@map("strategy_health_scores")
+}
+
+// 健康评分历史 (用于趋势分析)
+model HealthScoreHistory {
+  id              String         @id @default(uuid())
+  strategyId      String
+
+  overallScore    Int
+  level           HealthLevel
+
+  // 五维度评分快照
+  profitability       Int
+  riskControl         Int
+  stability           Int
+  executionQuality    Int
+  marketAdaptability  Int
+
+  recordedAt      DateTime       @default(now())
+
+  @@index([strategyId])
+  @@index([recordedAt])
+  @@map("health_score_history")
 }
 
 // =============================================================================

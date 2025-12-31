@@ -270,5 +270,57 @@ export async function proxyRoutes(app: FastifyInstance): Promise<void> {
     }
   );
 
+  /**
+   * 健康评分服务代理 (S74)
+   * 路径: /api/health-scores/*
+   * 需要 JWT 认证
+   * 提供策略健康评分计算和查询
+   */
+  app.all(
+    '/api/health-scores/*',
+    {
+      preHandler: authenticateJWT,
+      schema: {
+        tags: ['HealthScore'],
+        security: [{ bearerAuth: [] }],
+        description: '策略健康评分服务 - 五维度健康评分计算',
+      },
+    },
+    async (request, reply) => {
+      await proxyRequest(
+        request,
+        reply,
+        config.services.strategy.url,
+        '/api',
+        { injectUser: true }
+      );
+    }
+  );
+
+  /**
+   * 健康评分服务代理 (根路径)
+   * 路径: /api/health-scores
+   * 用于批量查询
+   */
+  app.all(
+    '/api/health-scores',
+    {
+      preHandler: authenticateJWT,
+      schema: {
+        tags: ['HealthScore'],
+        security: [{ bearerAuth: [] }],
+      },
+    },
+    async (request, reply) => {
+      await proxyRequest(
+        request,
+        reply,
+        config.services.strategy.url,
+        '/api',
+        { injectUser: true }
+      );
+    }
+  );
+
   app.log.info('代理路由已注册');
 }
