@@ -6,51 +6,66 @@ import { MainLayout } from '@/components/layout/MainLayout'
 import { OrderBook } from '@/components/trading/OrderBook'
 import { OrderForm } from '@/components/trading/OrderForm'
 import { TradeHistory } from '@/components/trading/TradeHistory'
-import { TradingView } from '@/components/trading/TradingView'
+import { TradingViewChart } from '@/components/trading/TradingViewChart'
+import { useKlineData } from '@/hooks/useKlineData'
+import type { Timeframe } from '@/types/market'
 
 export default function TradingPage() {
-  // 模拟数据 - 价格基于 2025年12月 BTC 价格范围
-  const tradingViewData = {
-    symbol: 'BTC/USDT',
-    price: 95256.78,
-    change24h: 2.34,
-    high24h: 96120.45,
-    low24h: 94890.23,
-    volume24h: 2340000000,
+  const symbol = 'BTC/USDT'
+
+  const {
+    candles,
+    loading,
+    timeframe,
+    setTimeframe,
+    currentPrice,
+    change24h,
+    high24h,
+    low24h,
+    volume24h,
+  } = useKlineData(symbol, {
+    initialTimeframe: '1h',
+    limit: 200,
+    refreshInterval: 60000,
+    priceUpdateInterval: 5000,
+  })
+
+  const handleTimeframeChange = (tf: string) => {
+    setTimeframe(tf as Timeframe)
   }
 
   const orderBookData = {
     asks: Array.from({ length: 20 }, (_, i) => ({
-      price: 95260 + i * 10,
+      price: (currentPrice || 95260) + i * 10,
       amount: Math.random() * 2,
       total: 0,
-    })).map(order => ({
+    })).map((order) => ({
       ...order,
       total: order.price * order.amount,
     })),
     bids: Array.from({ length: 20 }, (_, i) => ({
-      price: 95250 - i * 10,
+      price: (currentPrice || 95250) - i * 10,
       amount: Math.random() * 2,
       total: 0,
-    })).map(order => ({
+    })).map((order) => ({
       ...order,
       total: order.price * order.amount,
     })),
     spread: 10,
-    spreadPercent: 0.010,
+    spreadPercent: 0.01,
   }
 
   const tradesData = Array.from({ length: 20 }, (_, i) => ({
     id: `trade-${i}`,
     timestamp: Date.now() - i * 5 * 60 * 1000,
-    symbol: 'BTC/USDT',
+    symbol,
     side: (i % 2 === 0 ? 'buy' : 'sell') as 'buy' | 'sell',
-    price: 95200 + Math.random() * 500,
+    price: (currentPrice || 95200) + Math.random() * 500 - 250,
     amount: Math.random() * 0.5,
     total: 0,
     fee: 0,
     status: 'completed' as const,
-  })).map(trade => ({
+  })).map((trade) => ({
     ...trade,
     total: trade.price * trade.amount,
     fee: trade.price * trade.amount * 0.001,
@@ -59,30 +74,35 @@ export default function TradingPage() {
   return (
     <MainLayout>
       <div className="space-y-6">
-        {/* Page Header */}
         <div>
-          <h1 className="text-3xl font-bold">现货交易</h1>
-          <p className="text-muted-foreground mt-1">
-            实时交易主流加密货币
+          <h1 className="text-3xl font-bold">\u73b0\u8d27\u4ea4\u6613</h1>
+          <p className="mt-1 text-muted-foreground">
+            \u5b9e\u65f6\u4ea4\u6613\u4e3b\u6d41\u52a0\u5bc6\u8d27\u5e01
           </p>
         </div>
 
-        {/* Trading Layout */}
         <div className="grid gap-6 lg:grid-cols-4">
-          {/* Left Column - Chart */}
-          <div className="lg:col-span-3 space-y-6">
-            <TradingView {...tradingViewData} />
+          <div className="space-y-6 lg:col-span-3">
+            <TradingViewChart
+              symbol={symbol}
+              candles={candles}
+              currentPrice={currentPrice ?? undefined}
+              change24h={change24h}
+              high24h={high24h}
+              low24h={low24h}
+              volume24h={volume24h}
+              timeframe={timeframe}
+              onTimeframeChange={handleTimeframeChange}
+              height={400}
+              showVolume={true}
+              className={loading ? 'opacity-75' : ''}
+            />
             <TradeHistory trades={tradesData} />
           </div>
 
-          {/* Right Column - Order Book & Order Form */}
-          <div className="lg:col-span-1 space-y-6">
+          <div className="space-y-6 lg:col-span-1">
             <OrderBook {...orderBookData} />
-            <OrderForm
-              symbol="BTC/USDT"
-              currentPrice={95256.78}
-              balance={10000}
-            />
+            <OrderForm symbol={symbol} currentPrice={currentPrice || 95256.78} balance={10000} />
           </div>
         </div>
       </div>
