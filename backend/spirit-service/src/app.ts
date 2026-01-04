@@ -1,7 +1,7 @@
 /**
  * Spirit Service - Fastify 应用配置
  */
-import Fastify from 'fastify';
+import Fastify, { type FastifyServerOptions } from 'fastify';
 import cors from '@fastify/cors';
 import helmet from '@fastify/helmet';
 import websocket from '@fastify/websocket';
@@ -13,33 +13,40 @@ import { SpiritDaemon } from './services/daemon.js';
  * 创建 Fastify 应用实例
  */
 export async function createApp() {
-  const app = Fastify({
-    logger: {
-      level: config.log.level,
-      transport: config.service.nodeEnv === 'development' ? {
-        target: 'pino-pretty',
-        options: {
-          colorize: true,
-          translateTime: 'HH:MM:ss',
-          ignore: 'pid,hostname',
+  // 构建 logger 配置
+  const loggerOptions: FastifyServerOptions['logger'] = config.service.nodeEnv === 'development'
+    ? {
+        level: config.log.level,
+        transport: {
+          target: 'pino-pretty',
+          options: {
+            colorize: true,
+            translateTime: 'HH:MM:ss',
+            ignore: 'pid,hostname',
+          },
         },
-      } : undefined,
-    },
+      }
+    : {
+        level: config.log.level,
+      };
+
+  const app = Fastify({
+    logger: loggerOptions,
   });
 
   // 安全中间件
-  await app.register(helmet, {
+  await app.register(helmet as any, {
     contentSecurityPolicy: false,
   });
 
   // CORS
-  await app.register(cors, {
+  await app.register(cors as any, {
     origin: config.cors.origin,
     credentials: config.cors.credentials,
   });
 
   // WebSocket 支持
-  await app.register(websocket);
+  await app.register(websocket as any);
 
   // 创建 Spirit Daemon
   const daemon = new SpiritDaemon(app.log);

@@ -19,6 +19,7 @@ import { executionRoutes } from './routes/executions.js';
 import { perpetualRoutes } from './routes/perpetual.js';
 import { spiritRoutes } from './routes/spirit.js';
 import { healthScoreRoutes } from './routes/health-score.js';
+import { performanceAlertRoutes } from './routes/performance-alert.js';
 
 // 扩展 Fastify 类型以支持 JWT 和 authenticate 方法
 declare module 'fastify' {
@@ -104,6 +105,15 @@ export async function buildApp() {
       await healthScoreRoutes(instance);
     },
     { prefix: '/api/v1/health-scores' }
+  );
+
+  // 性能预警路由 (需要认证) - S76
+  await fastify.register(
+    async (instance) => {
+      instance.addHook('onRequest', fastify.authenticate);
+      await performanceAlertRoutes(instance);
+    },
+    { prefix: '/api/v1/alerts' }
   );
 
   // Spirit 实时事件路由 (无需认证，用于 WebSocket 连接)

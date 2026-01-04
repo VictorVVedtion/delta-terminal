@@ -2,7 +2,14 @@
 
 ## Status
 
-**Draft** - 待开发
+**Done** - 已完成
+
+> **完成时间**: 2026-01-03
+> **实现内容**:
+> - 后端 performance-monitor.service.ts - 性能衰退检测引擎
+> - 后端 performance-alert.ts routes - 预警 API 路由
+> - Prisma PerformanceAlert/AlertSensitivityConfig 数据模型
+> - 前端 DecayWarningBanner 组件 (已在 S74 一起实现)
 
 ---
 

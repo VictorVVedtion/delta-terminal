@@ -59,7 +59,7 @@ export async function spiritRoutes(
    * WebSocket 端点
    * GET /api/v1/spirit/ws
    */
-  app.get('/api/v1/spirit/ws', { websocket: true }, (socket: WebSocket) => {
+  (app as any).get('/api/v1/spirit/ws', { websocket: true }, (socket: WebSocket) => {
     clients.add(socket);
     app.log.info({ clientCount: clients.size }, 'Spirit WebSocket 客户端已连接');
 

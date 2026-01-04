@@ -500,3 +500,56 @@ model PerpetualPosition {
   @@index([side])
   @@map("perpetual_positions")
 }
+
+// =============================================================================
+// 性能预警系统 (S76)
+// =============================================================================
+
+// 性能预警
+model PerformanceAlert {
+  id              String   @id @default(uuid())
+  strategyId      String
+  userId          String
+
+  // 预警信息
+  alertType       String   // 预警类型: win_rate, return, sharpe, drawdown, signal_freq
+  severity        String   // 严重程度: low, medium, high, critical
+  status          String   @default("pending") // 状态: pending, acknowledged, resolved, ignored
+
+  // 检测数据
+  metrics         Json     // 衰退指标详情
+  diagnosis       Json?    // 诊断报告
+
+  // 时间戳
+  createdAt       DateTime @default(now())
+  acknowledgedAt  DateTime?
+  resolvedAt      DateTime?
+
+  @@index([strategyId])
+  @@index([userId])
+  @@index([status])
+  @@index([severity])
+  @@index([createdAt])
+  @@map("performance_alerts")
+}
+
+// 预警灵敏度配置
+model AlertSensitivityConfig {
+  id              String   @id @default(uuid())
+  userId          String
+  strategyId      String?  // null 表示全局配置
+
+  // 灵敏度设置
+  sensitivity     String   @default("medium") // low, medium, high
+
+  // 通知渠道
+  channels        Json     @default("{\"app\": true, \"email\": false, \"telegram\": false}")
+
+  // 时间戳
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([userId, strategyId])
+  @@index([userId])
+  @@map("alert_sensitivity_configs")
+}

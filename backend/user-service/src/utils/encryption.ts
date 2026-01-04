@@ -69,3 +69,42 @@ export async function verifyPassword(password: string, hash: string): Promise<bo
   const bcrypt = await import('bcryptjs');
   return bcrypt.compare(password, hash);
 }
+
+/**
+ * 掩码敏感字符串（如 API Key）
+ * 显示前4位和后4位，中间用 **** 代替
+ */
+export function maskSensitiveString(text: string): string {
+  if (!text || text.length <= 8) {
+    return '***masked***';
+  }
+  return `${text.slice(0, 4)}****${text.slice(-4)}`;
+}
+
+/**
+ * 审计事件类型
+ */
+export interface AuditEvent {
+  timestamp: Date;
+  userId: string;
+  action: string;
+  resource: string;
+  resourceId: string;
+  ipAddress?: string;
+  userAgent?: string;
+  metadata?: Record<string, unknown>;
+}
+
+/**
+ * 记录审计日志
+ * TODO: 集成真实的审计日志系统（如 Supabase, ELK）
+ */
+export function logAuditEvent(event: AuditEvent): void {
+  console.log(
+    '[AUDIT]',
+    JSON.stringify({
+      ...event,
+      timestamp: event.timestamp.toISOString(),
+    })
+  );
+}

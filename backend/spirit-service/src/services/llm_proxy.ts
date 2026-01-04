@@ -79,8 +79,11 @@ export class LLMAnalyzer {
         throw new Error(`LLM API error: ${response.statusText}`);
       }
 
-      const data = await response.json();
-      const content = data.content?.[0]?.text || data.choices?.[0]?.message?.content;
+      const data = await response.json() as {
+        content?: Array<{ text?: string }>;
+        choices?: Array<{ message?: { content?: string } }>;
+      };
+      const content = data.content?.[0]?.text || data.choices?.[0]?.message?.content || '';
 
       // 解析 LLM 响应
       return this.parseResponse(content);

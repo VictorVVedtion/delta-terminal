@@ -17,3 +17,6 @@ export * from './spirit';
 
 // Perpetual Futures Trading Types
 export * from './perpetual';
+
+// Multi-Factor Strategy Types (S07)
+export * from './multi-factor';

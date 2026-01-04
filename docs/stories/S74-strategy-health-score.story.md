@@ -2,7 +2,20 @@
 
 ## Status
 
-**Draft** - 待开发
+**Done** - ✅ 已完成
+
+### 实现情况
+
+- **后端**: `backend/strategy-service/src/services/health-score.service.ts` (585行完整实现)
+- **API 路由**: `backend/strategy-service/src/routes/health-score.ts`
+- **前端类型**: `frontend/web-app/src/types/health-score.ts`
+- **状态管理**: `frontend/web-app/src/store/healthScore.ts` (Zustand)
+- **UI 组件**:
+  - `StrategyHealthCard.tsx` - 主健康评分卡片
+  - `HealthScoreRing.tsx` - 评分环形图
+  - `HealthScoreGauge.tsx` - 评分仪表盘
+  - `HealthRadarChart.tsx` - 雷达图
+  - `HealthTrendChart.tsx` - 趋势图
 
 ---
 
