@@ -169,6 +169,7 @@ pnpm test:integration --filter=@delta/spirit-service
 - [ ] 多轮对话上下文管理
 - [x] 心跳超时处理 ✅ (2026-01-03)
 - [x] 并发连接限制 ✅ (2026-01-03)
+- [x] 对接真实 LLM API ✅ (2026-01-03)
 
 ### 已实现的增强功能
 
@@ -179,6 +180,21 @@ pnpm test:integration --filter=@delta/spirit-service
 - 客户端心跳响应：处理 ping/pong 消息
 - 连接统计 API：`GET /api/v1/spirit/connections`
 
+**LLM 集成** (2026-01-03):
+
+- OpenRouter API 集成：`src/services/llm_proxy.ts`
+- 支持模型：Claude 3.5 Sonnet (可配置)
+- 自动 Fallback：API 不可用时回退到模拟分析
+- 配置：`OPENROUTER_API_KEY` 环境变量
+
+```typescript
+// llm_proxy.ts - 信号分析流程
+if (this.apiUrl && this.apiKey) {
+  return this.callRealLLM(signal) // 调用 OpenRouter API
+}
+return this.simulateAnalysis(signal) // 降级到模拟
+```
+
 ---
 
-**最后更新**: 2025-12-31
+**最后更新**: 2026-01-03
