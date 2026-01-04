@@ -2,7 +2,18 @@
 
 ## Status
 
-**Draft** - 待开发
+**Done** - 已完成
+
+> **完成时间**: 2026-01-03
+> **实现内容**:
+> - shared/common-types/src/multi-factor.ts - 多因子类型定义 (~450行)
+> - frontend/web-app/src/components/strategy/multi-factor/ConditionTree.tsx - 条件树可视化
+> - frontend/web-app/src/components/strategy/multi-factor/ConditionEditor.tsx - 条件编辑器
+> - frontend/web-app/src/components/strategy/multi-factor/FactorWeightConfig.tsx - 权重配置
+> - frontend/web-app/src/components/strategy/multi-factor/FactorContributionChart.tsx - 贡献度图表
+> - frontend/web-app/src/components/strategy/multi-factor/ConflictWarning.tsx - 冲突警告
+> - frontend/web-app/src/lib/conflictDetector.ts - 冲突检测引擎
+> - frontend/web-app/src/lib/scoreCalculator.ts - 综合评分计算
 
 ---
 
