@@ -13,6 +13,7 @@ import { TemplateService } from './services/template.service.js';
 import { ExecutionService } from './services/execution.service.js';
 import { PerpetualService } from './services/perpetual.service.js';
 import { SpiritDaemon } from './services/spirit/daemon.js';
+import { SpiritEmitter } from './services/spirit/emitter.js';
 import { strategyRoutes } from './routes/strategies.js';
 import { templateRoutes } from './routes/templates.js';
 import { executionRoutes } from './routes/executions.js';
@@ -26,9 +27,6 @@ import { performanceAlertRoutes } from './routes/performance-alert.js';
 declare module 'fastify' {
   interface FastifyInstance extends FastifyJwtNamespace<{ namespace: 'jwt' }> {
     authenticate: (request: FastifyRequest, reply: FastifyReply) => Promise<void>;
-  }
-  interface FastifyRequest {
-    jwtVerify: () => Promise<void>;
   }
 }
 
@@ -79,8 +77,13 @@ export async function buildApp() {
   const executionService = new ExecutionService(prisma);
   const perpetualService = new PerpetualService(prisma);
 
+  // 初始化 Spirit Emitter (用于 SSE)
+  const spiritEmitter = new SpiritEmitter(fastify.log);
+  (fastify as any).spiritEmitter = spiritEmitter;
+
   // 初始化 Spirit Daemon
   const spiritDaemon = new SpiritDaemon(fastify.log);
+  (fastify as any).spiritDaemon = spiritDaemon; // 注册到 fastify 实例
   try {
     await spiritDaemon.start();
   } catch (err) {
@@ -140,6 +143,7 @@ export async function buildApp() {
 
   // 优雅关闭
   fastify.addHook('onClose', async () => {
+    await spiritEmitter.close();
     await spiritDaemon.shutdown();
     await prisma.$disconnect();
   });

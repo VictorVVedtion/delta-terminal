@@ -33,6 +33,9 @@ const { default: helmet } = await import('@fastify/helmet')
 const { default: rateLimit } = await import('@fastify/rate-limit')
 const { registerRoutes } = await import('./routes/index.js')
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type AnyPlugin = any
+
 // =============================================================================
 // 环境配置
 // =============================================================================
@@ -65,7 +68,7 @@ const fastify = Fastify({
 
 async function registerPlugins() {
   // CORS
-  await fastify.register(cors, {
+  await fastify.register(cors as AnyPlugin, {
     origin: NODE_ENV === 'development'
       ? true  // 开发环境允许所有来源
       : ['https://delta-terminal.app', 'http://localhost:3000'],
@@ -74,15 +77,15 @@ async function registerPlugins() {
   })
 
   // 安全头
-  await fastify.register(helmet, {
+  await fastify.register(helmet as AnyPlugin, {
     contentSecurityPolicy: false,  // 允许 SSE
   })
 
   // 速率限制
-  await fastify.register(rateLimit, {
+  await fastify.register(rateLimit as AnyPlugin, {
     max: parseInt(process.env.RATE_LIMIT_MAX || '100', 10),
     timeWindow: parseInt(process.env.RATE_LIMIT_WINDOW_MS || '60000', 10),
-    errorResponseBuilder: (request, context) => ({
+    errorResponseBuilder: (_request: AnyPlugin, context: AnyPlugin) => ({
       success: false,
       error: '请求过于频繁，请稍后再试',
       retryAfter: context.after,
