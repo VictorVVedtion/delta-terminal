@@ -1,7 +1,7 @@
 /**
  * Spirit Service 配置管理
  */
-import { z } from 'zod';
+import { z } from 'zod'
 
 const envSchema = z.object({
   // 服务配置
@@ -20,18 +20,19 @@ const envSchema = z.object({
   MARKET_SCAN_INTERVAL: z.string().default('10000'), // 市场扫描间隔
   EVENT_HISTORY_SIZE: z.string().default('100'), // 事件历史记录数
 
-  // LLM 配置
-  LLM_API_URL: z.string().optional(),
-  LLM_API_KEY: z.string().optional(),
+  // OpenRouter LLM 配置
+  OPENROUTER_API_URL: z.string().default('https://openrouter.ai/api/v1/chat/completions'),
+  OPENROUTER_API_KEY: z.string().optional(),
+  LLM_MODEL: z.string().default('anthropic/claude-3.5-sonnet'),
 
   // CORS
   CORS_ORIGIN: z.string().default('http://localhost:3100'),
 
   // 日志
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace']).default('info'),
-});
+})
 
-const env = envSchema.parse(process.env);
+const env = envSchema.parse(process.env)
 
 export const config = {
   service: {
@@ -51,8 +52,9 @@ export const config = {
     eventHistorySize: parseInt(env.EVENT_HISTORY_SIZE, 10),
   },
   llm: {
-    apiUrl: env.LLM_API_URL,
-    apiKey: env.LLM_API_KEY,
+    apiUrl: env.OPENROUTER_API_URL,
+    apiKey: env.OPENROUTER_API_KEY,
+    model: env.LLM_MODEL,
   },
   cors: {
     origin: env.CORS_ORIGIN.split(','),
@@ -61,6 +63,6 @@ export const config = {
   log: {
     level: env.LOG_LEVEL,
   },
-};
+}
 
-export type Config = typeof config;
+export type Config = typeof config

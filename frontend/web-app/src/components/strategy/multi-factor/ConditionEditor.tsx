@@ -21,12 +21,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from '@/components/ui/tooltip'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import type {
   FactorCondition,
   FactorType,
@@ -140,7 +135,7 @@ function ParamField({
       <div className="space-y-2">
         <Label className="text-xs text-zinc-400">{label}</Label>
         <Select value={String(value)} onValueChange={onChange}>
-          <SelectTrigger className="h-9 bg-zinc-900 border-zinc-700">
+          <SelectTrigger className="h-9 border-zinc-700 bg-zinc-900">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -163,7 +158,7 @@ function ParamField({
           <TooltipProvider>
             <Tooltip>
               <TooltipTrigger>
-                <Info className="w-3 h-3 text-zinc-500" />
+                <Info className="h-3 w-3 text-zinc-500" />
               </TooltipTrigger>
               <TooltipContent>
                 <p className="text-xs">{description}</p>
@@ -179,7 +174,7 @@ function ParamField({
         min={min}
         max={max}
         step={step}
-        className="h-9 bg-zinc-900 border-zinc-700"
+        className="h-9 border-zinc-700 bg-zinc-900"
       />
     </div>
   )
@@ -369,9 +364,7 @@ function FactorParamsEditor({ type, params, onChange }: FactorParamsEditorProps)
       )
 
     case 'OBV':
-      return (
-        <p className="text-sm text-zinc-500 italic">OBV 无需额外参数配置</p>
-      )
+      return <p className="text-sm italic text-zinc-500">OBV 无需额外参数配置</p>
 
     default:
       return null
@@ -382,12 +375,7 @@ function FactorParamsEditor({ type, params, onChange }: FactorParamsEditorProps)
 // ConditionEditor Component
 // =============================================================================
 
-export function ConditionEditor({
-  condition,
-  onSave,
-  onCancel,
-  className,
-}: ConditionEditorProps) {
+export function ConditionEditor({ condition, onSave, onCancel, className }: ConditionEditorProps) {
   const isEditing = !!condition
 
   // Form state
@@ -443,14 +431,12 @@ export function ConditionEditor({
   }, [])
 
   return (
-    <div className={cn('p-4 rounded-lg bg-zinc-950 border border-zinc-800', className)}>
+    <div className={cn('rounded-lg border border-zinc-800 bg-zinc-950 p-4', className)}>
       {/* Header */}
-      <div className="flex items-center justify-between mb-4">
-        <h3 className="text-sm font-medium text-zinc-300">
-          {isEditing ? '编辑条件' : '添加条件'}
-        </h3>
+      <div className="mb-4 flex items-center justify-between">
+        <h3 className="text-sm font-medium text-zinc-300">{isEditing ? '编辑条件' : '添加条件'}</h3>
         <Button variant="ghost" size="icon" className="h-6 w-6" onClick={onCancel}>
-          <X className="w-4 h-4" />
+          <X className="h-4 w-4" />
         </Button>
       </div>
 
@@ -460,15 +446,13 @@ export function ConditionEditor({
         <div className="space-y-2">
           <Label className="text-xs text-zinc-400">指标类型</Label>
           <Select value={factorType} onValueChange={(v) => handleTypeChange(v as FactorType)}>
-            <SelectTrigger className="h-9 bg-zinc-900 border-zinc-700">
+            <SelectTrigger className="h-9 border-zinc-700 bg-zinc-900">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
               {Object.entries(groupedFactors).map(([category, factors]) => (
                 <div key={category}>
-                  <div className="px-2 py-1.5 text-xs font-semibold text-zinc-500">
-                    {category}
-                  </div>
+                  <div className="px-2 py-1.5 text-xs font-semibold text-zinc-500">{category}</div>
                   {factors.map((factor) => (
                     <SelectItem key={factor.type} value={factor.type}>
                       {factor.name}
@@ -490,7 +474,7 @@ export function ConditionEditor({
         <div className="space-y-2">
           <Label className="text-xs text-zinc-400">触发条件</Label>
           <Select value={operator} onValueChange={(v) => setOperator(v as ConditionOperator)}>
-            <SelectTrigger className="h-9 bg-zinc-900 border-zinc-700">
+            <SelectTrigger className="h-9 border-zinc-700 bg-zinc-900">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -514,7 +498,7 @@ export function ConditionEditor({
               type="number"
               value={typeof threshold === 'number' ? threshold : 0}
               onChange={(e) => setThreshold(Number(e.target.value))}
-              className="h-9 bg-zinc-900 border-zinc-700"
+              className="h-9 border-zinc-700 bg-zinc-900"
             />
           </div>
         )}
@@ -526,12 +510,13 @@ export function ConditionEditor({
             <span className="text-xs text-zinc-500">{weight}%</span>
           </div>
           <Slider
-            value={[weight]}
-            onValueChange={([v]) => setWeight(v)}
+            value={weight}
+            onChange={setWeight}
             min={0}
             max={100}
             step={5}
             className="py-2"
+            showValue={false}
           />
         </div>
 
@@ -543,12 +528,12 @@ export function ConditionEditor({
       </div>
 
       {/* Actions */}
-      <div className="flex items-center justify-end gap-2 mt-6 pt-4 border-t border-zinc-800">
+      <div className="mt-6 flex items-center justify-end gap-2 border-t border-zinc-800 pt-4">
         <Button variant="ghost" size="sm" onClick={onCancel}>
           取消
         </Button>
         <Button size="sm" onClick={handleSave}>
-          <Check className="w-4 h-4 mr-1" />
+          <Check className="mr-1 h-4 w-4" />
           保存
         </Button>
       </div>

@@ -19,6 +19,7 @@ import { executionRoutes } from './routes/executions.js';
 import { perpetualRoutes } from './routes/perpetual.js';
 import { spiritRoutes } from './routes/spirit.js';
 import { healthScoreRoutes } from './routes/health-score.js';
+import { strategyHealthScoreRoutes } from './routes/strategy-health-score.js';
 import { performanceAlertRoutes } from './routes/performance-alert.js';
 
 // 扩展 Fastify 类型以支持 JWT 和 authenticate 方法
@@ -77,7 +78,7 @@ export async function buildApp() {
   const templateService = new TemplateService(prisma);
   const executionService = new ExecutionService(prisma);
   const perpetualService = new PerpetualService(prisma);
-  
+
   // 初始化 Spirit Daemon
   const spiritDaemon = new SpiritDaemon(fastify.log);
   try {
@@ -98,13 +99,22 @@ export async function buildApp() {
     { prefix: '/api/v1' }
   );
 
-  // 健康评分路由 (需要认证)
+  // 健康评分路由 (需要认证) - 旧版 API
   await fastify.register(
     async (instance) => {
       instance.addHook('onRequest', fastify.authenticate);
       await healthScoreRoutes(instance);
     },
     { prefix: '/api/v1/health-scores' }
+  );
+
+  // 策略健康评分路由 (需要认证) - S74 新版 API
+  await fastify.register(
+    async (instance) => {
+      instance.addHook('onRequest', fastify.authenticate);
+      await strategyHealthScoreRoutes(instance, prisma);
+    },
+    { prefix: '/api/v1' }
   );
 
   // 性能预警路由 (需要认证) - S76
