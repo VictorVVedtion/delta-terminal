@@ -4,6 +4,8 @@
 
 ## 变更记录 (Changelog)
 
+- **2026-01-04T18:30:00** - 架构整合: 修复端口冲突 (api-gateway→4000,
+  user-service→3003), 标记 spirit-service 为废弃, 创建服务架构图 (docs/architecture/service-map.md)
 - **2025-12-31T04:35:00** - 架构师全面审视: 修复目录命名问题、清理遗留备份、补充 infra/scripts/supabase 文档、重组 docs 目录结构
 - **2025-12-31T04:15:00** - 完成模块级 CLAUDE.md 生成,新增 8 个父级/模块索引文件,文档覆盖率提升至 100%
 - **2025-12-31T04:10:24** - 项目架构初始化扫描完成,识别12个核心模块,覆盖率95%
@@ -119,37 +121,41 @@ graph TD
 
 ### 后端服务模块
 
-| 模块路径                   | 职责                         | 技术栈                                    | 入口文件       | 状态      |
-| -------------------------- | ---------------------------- | ----------------------------------------- | -------------- | --------- |
-| `backend/api-gateway`      | API网关、路由、认证、限流    | Fastify 4, TypeScript                     | `src/index.ts` | ✅ 已完成 |
-| `backend/auth-service`     | 用户认证、JWT管理、OAuth     | Fastify 5, TypeScript, bcrypt, PostgreSQL | `src/index.ts` | ✅ 已完成 |
-| `backend/user-service`     | 用户资料管理                 | Fastify, TypeScript, PostgreSQL           | `src/index.ts` | ✅ 已完成 |
-| `backend/strategy-service` | 策略CRUD、版本管理、执行记录 | Fastify 5, Prisma 6, BullMQ               | `src/index.ts` | ✅ 已完成 |
-| `backend/ai-orchestrator`  | AI服务编排、多模型调度       | Fastify, TypeScript                       | `src/index.ts` | 🚧 开发中 |
-| `backend/spirit-service`   | SPIRIT实时AI引擎服务         | Fastify, WebSocket, SSE                   | `src/index.ts` | 🚧 开发中 |
+> 📋 详细服务架构图见: [docs/architecture/service-map.md](./docs/architecture/service-map.md)
 
-### AI引擎模块
+| 模块路径                   | 端口 | 职责                         | 技术栈                                    | 状态    |
+| -------------------------- | ---- | ---------------------------- | ----------------------------------------- | ------- |
+| `backend/auth-service`     | 3001 | 用户认证、JWT管理、OAuth     | Fastify 5, TypeScript, bcrypt, PostgreSQL | ✅ 活跃 |
+| `backend/strategy-service` | 3002 | 策略管理 + Spirit 实时 AI    | Fastify 5, Prisma 6, BullMQ, WebSocket    | ✅ 活跃 |
+| `backend/ai-orchestrator`  | 4010 | AI服务编排、多模型调度、配额 | Fastify 5, TypeScript                     | ✅ 活跃 |
+| `backend/user-service`     | 3003 | 用户资料管理                 | Fastify 4, TypeScript, PostgreSQL         | ⚠️ 闲置 |
+| `backend/api-gateway`      | 4000 | API网关、路由、认证、限流    | Fastify 4, TypeScript                     | ⚠️ 闲置 |
+| `backend/spirit-service`   | 3010 | ~~SPIRIT实时AI引擎~~         | Fastify 5, WebSocket, SSE                 | ❌ 废弃 |
 
-| 模块路径                       | 职责                                    | 技术栈                                  | 入口文件      | 状态      |
-| ------------------------------ | --------------------------------------- | --------------------------------------- | ------------- | --------- |
-| `ai-engine/nlp-processor`      | NLP处理、意图识别、A2UI InsightData生成 | Python 3.11, FastAPI, LangChain, Claude | `src/main.py` | ✅ 已完成 |
-| `ai-engine/strategy-generator` | AI策略生成、模板系统                    | Python 3.11, FastAPI, LangChain         | `src/main.py` | ✅ 已完成 |
-| `ai-engine/signal-analyzer`    | 交易信号分析、市场洞察                  | Python 3.11, FastAPI, ML                | `src/main.py` | ✅ 已完成 |
+**状态说明**: ✅ 活跃 = 前端正在使用 | ⚠️ 闲置 = 代码完成但未集成 | ❌ 废弃 = 功能已迁移
 
-### 交易引擎模块
+### AI引擎模块 (Python)
 
-| 模块路径                            | 职责                     | 技术栈                            | 入口文件      | 状态      |
-| ----------------------------------- | ------------------------ | --------------------------------- | ------------- | --------- |
-| `trading-engine/order-executor`     | 订单执行、TWAP、冰山单   | Python 3.11, FastAPI, CCXT, Redis | `src/main.py` | ✅ 已完成 |
-| `trading-engine/risk-manager`       | 风险控制、限额管理、告警 | Python 3.11, FastAPI, Redis       | `src/main.py` | ✅ 已完成 |
-| `trading-engine/exchange-connector` | 多交易所连接、WebSocket  | Python 3.11, FastAPI, CCXT        | `src/main.py` | ✅ 已完成 |
+| 模块路径                       | 端口 | 职责                                    | 技术栈                                  | 状态    |
+| ------------------------------ | ---- | --------------------------------------- | --------------------------------------- | ------- |
+| `ai-engine/nlp-processor`      | 8001 | NLP处理、意图识别、A2UI InsightData生成 | Python 3.11, FastAPI, LangChain, Claude | ✅ 活跃 |
+| `ai-engine/strategy-generator` | 8003 | AI策略生成、模板系统                    | Python 3.11, FastAPI, LangChain         | ⚠️ 闲置 |
+| `ai-engine/signal-analyzer`    | 8002 | 交易信号分析、市场洞察                  | Python 3.11, FastAPI, ML                | ⚠️ 闲置 |
 
-### 数据管道模块
+### 交易引擎模块 (Python)
 
-| 模块路径                              | 职责                       | 技术栈                                              | 入口文件      | 状态      |
-| ------------------------------------- | -------------------------- | --------------------------------------------------- | ------------- | --------- |
-| `data-pipeline/market-data-collector` | 市场数据采集、存储、订阅   | Python 3.11, FastAPI, WebSocket, Redis, TimescaleDB | `src/main.py` | ✅ 已完成 |
-| `data-pipeline/backtest-engine`       | 事件驱动回测引擎、性能分析 | Python 3.11, FastAPI, Pandas, NumPy, Numba          | `src/main.py` | ✅ 已完成 |
+| 模块路径                            | 端口 | 职责                     | 技术栈                            | 状态    |
+| ----------------------------------- | ---- | ------------------------ | --------------------------------- | ------- |
+| `trading-engine/order-executor`     | 8020 | 订单执行、TWAP、冰山单   | Python 3.11, FastAPI, CCXT, Redis | ⚠️ 闲置 |
+| `trading-engine/risk-manager`       | 8022 | 风险控制、限额管理、告警 | Python 3.11, FastAPI, Redis       | ⚠️ 闲置 |
+| `trading-engine/exchange-connector` | 8021 | 多交易所连接、WebSocket  | Python 3.11, FastAPI, CCXT        | ⚠️ 闲置 |
+
+### 数据管道模块 (Python)
+
+| 模块路径                              | 端口 | 职责                       | 技术栈                                              | 状态    |
+| ------------------------------------- | ---- | -------------------------- | --------------------------------------------------- | ------- |
+| `data-pipeline/backtest-engine`       | 8010 | 事件驱动回测引擎、性能分析 | Python 3.11, FastAPI, Pandas, NumPy, Numba          | ✅ 活跃 |
+| `data-pipeline/market-data-collector` | 8011 | 市场数据采集、存储、订阅   | Python 3.11, FastAPI, WebSocket, Redis, TimescaleDB | ⚠️ 闲置 |
 
 ### 共享模块
 

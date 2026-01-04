@@ -10,27 +10,33 @@ dotenvConfig();
  */
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
-  PORT: z.string().transform(Number).default('3000'),
+  PORT: z.string().transform(Number).default('4000'),
   HOST: z.string().default('0.0.0.0'),
-  
+
   JWT_SECRET: z.string().min(32, 'JWT_SECRET must be at least 32 characters'),
   JWT_EXPIRES_IN: z.string().default('24h'),
-  
+
   RATE_LIMIT_MAX: z.string().transform(Number).default('100'),
   RATE_LIMIT_TIME_WINDOW: z.string().transform(Number).default('60000'),
-  
+
   AUTH_SERVICE_URL: z.string().url().default('http://localhost:3001'),
-  USER_SERVICE_URL: z.string().url().default('http://localhost:3002'),
-  STRATEGY_SERVICE_URL: z.string().url().default('http://localhost:3003'),
-  TRADING_ENGINE_URL: z.string().url().default('http://localhost:3004'),
-  DATA_PIPELINE_URL: z.string().url().default('http://localhost:3005'),
-  SPIRIT_SERVICE_URL: z.string().url().default('http://localhost:3006'),
-  
+  USER_SERVICE_URL: z.string().url().default('http://localhost:3003'),
+  STRATEGY_SERVICE_URL: z.string().url().default('http://localhost:3002'),
+  TRADING_ENGINE_URL: z.string().url().default('http://localhost:8010'),
+  DATA_PIPELINE_URL: z.string().url().default('http://localhost:8020'),
+  SPIRIT_SERVICE_URL: z.string().url().default('http://localhost:3010'),
+
   CORS_ORIGIN: z.string().default('http://localhost:3100'),
-  CORS_CREDENTIALS: z.string().transform(val => val === 'true').default('true'),
-  
+  CORS_CREDENTIALS: z
+    .string()
+    .transform((val) => val === 'true')
+    .default('true'),
+
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace']).default('info'),
-  LOG_PRETTY: z.string().transform(val => val === 'true').default('true'),
+  LOG_PRETTY: z
+    .string()
+    .transform((val) => val === 'true')
+    .default('true'),
 });
 
 /**
@@ -61,22 +67,22 @@ export const config: AppConfig = {
   env: env.NODE_ENV,
   port: env.PORT,
   host: env.HOST,
-  
+
   jwt: {
     secret: env.JWT_SECRET,
     expiresIn: env.JWT_EXPIRES_IN,
   },
-  
+
   rateLimit: {
     max: env.RATE_LIMIT_MAX,
     timeWindow: env.RATE_LIMIT_TIME_WINDOW,
   },
-  
+
   cors: {
-    origin: env.CORS_ORIGIN.split(',').map(s => s.trim()),
+    origin: env.CORS_ORIGIN.split(',').map((s) => s.trim()),
     credentials: env.CORS_CREDENTIALS,
   },
-  
+
   services: {
     auth: {
       url: env.AUTH_SERVICE_URL,
@@ -109,7 +115,7 @@ export const config: AppConfig = {
       retries: 2,
     },
   },
-  
+
   logging: {
     level: env.LOG_LEVEL,
     pretty: env.LOG_PRETTY,
@@ -120,13 +126,9 @@ export const config: AppConfig = {
  * 验证配置是否有效
  */
 export const validateConfig = (): boolean => {
-  const requiredFields = [
-    config.jwt.secret,
-    config.services.auth.url,
-    config.services.user.url,
-  ];
-  
-  return requiredFields.every(field => field && field.length > 0);
+  const requiredFields = [config.jwt.secret, config.services.auth.url, config.services.user.url];
+
+  return requiredFields.every((field) => field && field.length > 0);
 };
 
 export default config;

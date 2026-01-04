@@ -5,7 +5,7 @@ dotenv.config();
 export const config = {
   // 服务配置
   env: process.env.NODE_ENV || 'development',
-  port: parseInt(process.env.PORT || '3002', 10),
+  port: parseInt(process.env.PORT || '3003', 10),
   host: process.env.HOST || '0.0.0.0',
 
   // 数据库

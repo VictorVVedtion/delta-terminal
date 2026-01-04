@@ -2,15 +2,22 @@
 
 > [← 返回根目录](../../CLAUDE.md) | [← 后端服务](../CLAUDE.md)
 
+## ⚠️ 状态: DEPRECATED
+
+> **此服务已废弃**。Spirit 功能已整合到 `backend/strategy-service` 中。前端 `spiritClient.ts`
+> 连接的是 strategy-service (端口 3002)，而非此服务。
+>
+> **保留原因**: 参考实现 + 未来可能独立扩展 **废弃日期**: 2026-01-04
+
 ## 模块信息
 
 | 属性         | 值                                           |
 | ------------ | -------------------------------------------- |
 | **模块路径** | `backend/spirit-service`                     |
 | **技术栈**   | Fastify 5, TypeScript, WebSocket, SSE, Redis |
-| **端口**     | 4004 (开发环境)                              |
+| **端口**     | 3010 (未使用)                                |
 | **入口文件** | `src/index.ts`                               |
-| **状态**     | 🚧 开发中                                    |
+| **状态**     | ⚠️ DEPRECATED (功能已在 strategy-service)    |
 
 ---
 
