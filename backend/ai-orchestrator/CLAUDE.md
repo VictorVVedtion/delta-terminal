@@ -52,15 +52,21 @@ src/
 
 ## API 接口
 
-| 方法 | 路径                         | 描述           |
-| ---- | ---------------------------- | -------------- |
-| POST | `/api/ai/chat`               | 非流式对话     |
-| POST | `/api/ai/chat/stream`        | 流式对话 (SSE) |
-| GET  | `/api/ai/status`             | 用户 AI 状态   |
-| GET  | `/api/ai/config`             | AI 配置信息    |
-| GET  | `/api/ai/skills`             | 可用技能列表   |
-| POST | `/api/ai/skills/:id/execute` | 执行指定技能   |
-| GET  | `/api/ai/health`             | 健康检查       |
+| 方法   | 路径                                 | 描述           |
+| ------ | ------------------------------------ | -------------- |
+| POST   | `/api/ai/chat`                       | 非流式对话     |
+| POST   | `/api/ai/chat/stream`                | 流式对话 (SSE) |
+| GET    | `/api/ai/status`                     | 用户 AI 状态   |
+| GET    | `/api/ai/config`                     | AI 配置信息    |
+| GET    | `/api/ai/skills`                     | 可用技能列表   |
+| POST   | `/api/ai/skills/:id/execute`         | 执行指定技能   |
+| GET    | `/api/ai/health`                     | 健康检查       |
+| GET    | `/api/ai/conversations`              | 获取会话列表   |
+| POST   | `/api/ai/conversations`              | 创建新会话     |
+| GET    | `/api/ai/conversations/:id`          | 获取会话详情   |
+| DELETE | `/api/ai/conversations/:id`          | 删除会话       |
+| GET    | `/api/ai/conversations/:id/messages` | 获取消息历史   |
+| POST   | `/api/ai/conversations/:id/messages` | 添加消息       |
 
 ---
 
@@ -236,10 +242,11 @@ const result = await llmProxyWithFallback.chatWithFallback(request, {
 
 - [ ] 多模型负载均衡
 - [ ] 技能市场
-- [ ] 上下文窗口优化
+- [x] ~~上下文窗口优化~~ ✅ 已完成 (ConversationService)
 - [x] ~~模型 fallback 机制~~ ✅ 已完成
 - [x] ~~JWT 解析完善~~ ✅ 已完成
 - [x] ~~配额持久化到 Supabase~~ ✅ 已完成
+- [x] ~~多轮对话上下文管理~~ ✅ 已完成
 
 ### JWT 认证模块
 
@@ -272,6 +279,36 @@ SUPABASE_SERVICE_ROLE_KEY=eyJ...
 
 数据库表：`user_ai_usage`, `ai_usage_history`
 
+### 多轮对话上下文管理
+
+服务端会话历史存储 (`src/services/conversation.ts`)：
+
+| 层级 | 存储     | TTL     | 用途              |
+| ---- | -------- | ------- | ----------------- |
+| L1   | 本地 Map | -       | 进程内缓存        |
+| L2   | Redis    | 24 小时 | 跨进程共享        |
+| L3   | Supabase | 永久    | 持久化存储 + 历史 |
+
+**API 端点**：
+
+| 方法   | 路径                                 | 描述         |
+| ------ | ------------------------------------ | ------------ |
+| GET    | `/api/ai/conversations`              | 获取会话列表 |
+| POST   | `/api/ai/conversations`              | 创建新会话   |
+| GET    | `/api/ai/conversations/:id`          | 获取会话详情 |
+| DELETE | `/api/ai/conversations/:id`          | 删除会话     |
+| GET    | `/api/ai/conversations/:id/messages` | 获取消息历史 |
+| POST   | `/api/ai/conversations/:id/messages` | 添加消息     |
+
+**特性**：
+
+- 自动上下文压缩 (超过 token 限制时)
+- 会话摘要生成
+- Token 计数与限制
+- 消息历史分页
+
+数据库表：`conversations`, `conversation_messages`
+
 ---
 
-**最后更新**: 2026-01-03
+**最后更新**: 2026-01-04

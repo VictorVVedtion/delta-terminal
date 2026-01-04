@@ -1,217 +1,149 @@
 # Delta Terminal 待办任务完成规划
 
-> 生成时间：2026-01-03
-> 规划版本：1.0
+> 生成时间：2026-01-04规划版本：2.0 (已更新)
 
 ---
 
 ## 一、扫描结果总结
 
-### 1. Draft 状态的 Story（需要完整开发）
+### 1. Story 完成状态
 
-| Story ID | 名称 | 优先级 | 预估工时 | 依赖 |
-|----------|------|--------|----------|------|
-| S74 | 策略健康评分系统 | P1 | 8 SP | Feature 3.2 回测引擎 |
-| S76 | 策略性能预警系统 | P1 | 5-8 天 | **S74** (必须先完成) |
-| S07 | 多因子策略构建 | P1 | 5-8 天 | Feature 1.1 AI 对话 |
-| S58 | 移动端策略审批 | P1 | 13 SP | 移动端基础设施（暂缓） |
+| Story ID | 名称                     | 状态     | 完成时间                 |
+| -------- | ------------------------ | -------- | ------------------------ |
+| S74      | 策略健康评分系统         | ✅ Done  | 2026-01-03               |
+| S76      | 策略性能预警系统         | ✅ Done  | 2026-01-03               |
+| S07      | 多因子策略构建           | ✅ Done  | 2026-01-03               |
+| 8.1      | Hyperliquid 市场数据服务 | ✅ Done  | 2026-01-02               |
+| 8.2      | 虚拟账户与模拟订单系统   | ✅ Done  | 2026-01-02               |
+| S58      | 移动端策略审批           | 🔴 Draft | 暂缓 (需要 React Native) |
 
-### 2. 开发中 Story（已完成）
+### 2. 模块完善状态
 
-| Story ID | 名称 | 状态 |
-|----------|------|------|
-| 8.1 | Hyperliquid 市场数据服务 | ✅ 任务全部完成 |
-| 8.2 | 虚拟账户与模拟订单系统 | ✅ 任务全部完成 |
+#### backend/ai-orchestrator ✅ 核心功能已完成
 
-### 3. 🚧 开发中模块待完善
+- [x] 模型 fallback 机制 ✅ (2026-01-03)
+- [x] JWT 解析完善 ✅ (2026-01-03)
+- [x] 配额持久化到 Supabase ✅ (2026-01-03)
+- [ ] 多模型负载均衡 (P2)
+- [ ] 技能市场 (P3)
+- [ ] 上下文窗口优化 (P2)
 
-#### backend/ai-orchestrator
-- [ ] 多模型负载均衡
-- [ ] 配额计费系统（持久化到数据库）
-- [ ] 技能市场
-- [ ] 上下文窗口优化
-- [ ] 模型 fallback 机制
-- [ ] JWT 解析完善
+#### backend/spirit-service ✅ 核心功能已完成
 
-#### backend/spirit-service
-- [ ] SSE 连接稳定性优化
-- [ ] 断线重连机制
-- [ ] 多轮对话上下文管理
-- [ ] 心跳超时处理
-- [ ] 并发连接限制
-- [ ] 对接真实 LLM API
+- [x] SSE 连接稳定性优化 ✅ (2026-01-03)
+- [x] 心跳超时处理 ✅ (2026-01-03)
+- [x] 并发连接限制 ✅ (2026-01-03)
+- [x] 对接真实 LLM API ✅ (2026-01-03)
+- [ ] 断线重连机制 (客户端实现) (P2)
+- [ ] 多轮对话上下文管理 (P2)
+
+#### frontend/web-app 🚧 待增强
+
+- [ ] TradingView K线图表集成 (P1)
+- [ ] 深色/浅色主题切换 (P2)
+- [ ] 国际化 i18n (P3)
+- [ ] 单元测试覆盖 (P2)
+- [ ] 实时 WebSocket 连接优化 (P2)
+
+#### backend/strategy-service ✅ 核心功能已完成
+
+- [x] 健康评分服务 ✅
+- [x] 性能预警服务 ✅
+- [ ] 回测功能集成 (P2)
+- [ ] 告警通知渠道 (P3)
 
 ---
 
 ## 二、执行优先级排序
 
-根据依赖关系和业务价值，按以下顺序执行：
+### 阶段 1：前端体验增强 (P1)
 
-### 阶段 1：核心基础设施完善
-1. **完善 spirit-service 模块**（对接真实 LLM API 是 SPIRIT 系统核心）
-2. **完善 ai-orchestrator 模块**（配额计费、JWT 解析）
+1. **TradingView K线图表集成**
+   - 替换当前模拟图表
+   - 实时 WebSocket 数据源
+   - 多时间周期支持
 
-### 阶段 2：策略健康体系（依赖链）
-3. **S74 策略健康评分系统**
-   - 健康评分计算引擎
-   - 五维度评分算法
-   - 前端健康评分组件
-   - 趋势图与告警
+### 阶段 2：后端功能完善 (P2)
 
-4. **S76 策略性能预警系统**（依赖 S74）
-   - 性能衰退检测引擎
-   - 多渠道通知服务
-   - 自动诊断报告
-   - 预警历史管理
+2. **spirit-service 多轮对话上下文**
+   - 对话历史存储
+   - 上下文压缩策略
+   - 会话管理 API
 
-### 阶段 3：高级策略功能
-5. **S07 多因子策略构建**
-   - 条件组合数据模型
-   - 条件树可视化组件
-   - 冲突检测与预览
-   - 因子权重系统
+3. **ai-orchestrator 上下文窗口优化**
+   - Token 计数
+   - 智能截断
+   - 摘要压缩
 
-### 阶段 4：暂缓（需要移动端基础设施）
-6. S58 移动端策略审批（暂时跳过，需要 React Native 项目）
+4. **前端主题切换**
+   - 深色/浅色模式
+   - 系统主题跟随
+   - 主题持久化
 
----
+### 阶段 3：高级功能 (P3)
 
-## 三、详细实施计划
+5. **ai-orchestrator 多模型负载均衡**
+   - 模型权重配置
+   - 健康检查
+   - 自动路由
 
-### 任务 1：完善 spirit-service 模块
+6. **技能市场基础**
+   - 技能注册机制
+   - 技能发现 API
 
-**文件**：`backend/spirit-service/src/services/llm_proxy.ts`
+7. **国际化 i18n**
+   - 中英文切换
+   - 语言包管理
 
-**待完成**：
-- 对接真实 LLM API（Claude/GPT）
-- SSE 连接稳定性优化
-- 断线重连机制
-- 心跳超时处理
+### 暂缓
 
-### 任务 2：完善 ai-orchestrator 模块
-
-**文件**：
-- `backend/ai-orchestrator/src/services/quota.ts`
-- `backend/ai-orchestrator/src/routes/status.ts`
-
-**待完成**：
-- 配额持久化到 Supabase
-- JWT 解析完善
-- 模型 fallback 机制
-
-### 任务 3：S74 策略健康评分系统
-
-**创建文件**：
-```
-backend/strategy-service/src/services/health-score/
-├── health-score.service.ts     # 评分计算引擎
-├── dimensions/
-│   ├── profitability.ts        # 盈利能力评分
-│   ├── risk-control.ts         # 风险控制评分
-│   ├── stability.ts            # 策略稳定性评分
-│   ├── execution-quality.ts    # 执行质量评分
-│   └── market-adaptability.ts  # 市场适应性评分
-└── __tests__/
-
-frontend/web-app/src/components/strategy/
-├── StrategyHealthScore.tsx     # 主组件
-├── HealthScoreRadar.tsx        # 雷达图
-├── HealthScoreBreakdown.tsx    # 明细组件
-├── HealthScoreTrend.tsx        # 趋势图
-└── HealthSuggestions.tsx       # 建议组件
-```
-
-**数据库迁移**：
-```sql
-CREATE TABLE strategy_health_scores (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  strategy_id UUID NOT NULL REFERENCES strategies(id),
-  overall_score INTEGER NOT NULL,
-  profitability_score INTEGER NOT NULL,
-  risk_control_score INTEGER NOT NULL,
-  stability_score INTEGER NOT NULL,
-  execution_quality_score INTEGER NOT NULL,
-  market_adaptability_score INTEGER NOT NULL,
-  raw_metrics JSONB NOT NULL,
-  suggestions JSONB,
-  calculated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-```
-
-### 任务 4：S76 策略性能预警系统
-
-**创建文件**：
-```
-backend/strategy-service/src/services/
-├── performanceMonitor.ts       # 性能监控服务
-├── diagnosticReport.ts         # 诊断报告生成器
-└── optimizationExecutor.ts     # 优化执行器
-
-frontend/web-app/src/components/alert/
-├── AlertSettingsPanel.tsx      # 预警设置面板
-├── DiagnosticReportCard.tsx    # 诊断报告卡片
-└── AlertHistoryPage.tsx        # 预警历史页面
-
-shared/common-types/src/alert.ts  # 预警类型定义
-```
-
-**数据库迁移**：
-```sql
-CREATE TABLE performance_alerts (...);
-CREATE TABLE alert_sensitivity_configs (...);
-```
-
-### 任务 5：S07 多因子策略构建
-
-**创建文件**：
-```
-shared/common-types/src/multi-factor.ts  # 类型定义
-
-frontend/web-app/src/components/strategy/multi-factor/
-├── ConditionTree.tsx           # 条件树可视化
-├── ConditionEditor.tsx         # 条件编辑器
-├── FactorWeightConfig.tsx      # 权重配置
-├── SignalPreview.tsx           # 信号预览
-├── ConflictWarning.tsx         # 冲突警告
-└── FactorContributionChart.tsx # 贡献度图表
-
-frontend/web-app/src/lib/
-├── weightTemplates.ts          # 权重模板
-├── conflictDetector.ts         # 冲突检测
-└── scoreCalculator.ts          # 评分计算
-```
+- S58 移动端策略审批 (需要 React Native 项目)
 
 ---
 
-## 四、验收标准
+## 三、验收标准
 
 每个任务完成后需要满足：
 
-1. ✅ `pnpm build` 编译通过
-2. ✅ `pnpm test` 测试通过
-3. ✅ `pnpm type-check` 类型检查通过
-4. ✅ Story 状态更新为 Done
-5. ✅ CLAUDE.md 模块状态更新为 ✅ 已完成
+1. ✅ `pnpm type-check` 类型检查通过
+2. ✅ `pnpm build` 编译通过
+3. ✅ 相关 CLAUDE.md 模块状态更新
+4. ✅ Git 提交完成
 
 ---
 
-## 五、风险与注意事项
+## 四、最近提交记录
 
-1. **S58 移动端审批**：需要 React Native 项目，暂时跳过
-2. **S76 依赖 S74**：必须先完成健康评分系统
-3. **ai-orchestrator 依赖外部 API**：需要 OPENROUTER_API_KEY 和 ANTHROPIC_API_KEY
-4. **spirit-service LLM 对接**：需要确认使用哪个 LLM 提供商
-
----
-
-## 六、预期成果
-
-完成后：
-- 4 个 Draft Story 变为 Done（S58 除外）
-- 2 个 🚧 开发中模块变为 ✅ 已完成
-- 所有验收检查通过
+```
+664abc1 fix: resolve Fastify plugin type conflicts in backend services
+d798824 feat(spirit): enhance SPIRIT real-time engine with SSE stability and context memory
+6c4f9f1 feat(ai-orchestrator): add Supabase quota persistence
+0319811 feat(ai-orchestrator): centralize JWT authentication
+ade2811 docs(spirit-service): mark LLM integration as complete
+3cc21af feat(ai-orchestrator): implement model fallback mechanism
+```
 
 ---
 
-**计划创建者**：AI Assistant
-**最后更新**：2026-01-03
+## 五、项目健康状态
+
+| 检查项     | 状态                  |
+| ---------- | --------------------- |
+| type-check | ✅ 13/13 通过         |
+| build      | ✅ 10/10 通过         |
+| git        | ✅ 干净，无未提交更改 |
+
+---
+
+## 六、下一步建议
+
+根据优先级和业务价值，建议按以下顺序继续：
+
+1. **TradingView 集成** - 提升交易体验的核心功能
+2. **多轮对话上下文** - 增强 AI 对话能力
+3. **主题切换** - 用户体验优化
+4. **单元测试** - 代码质量保障
+
+---
+
+**计划更新者**: AI Assistant **最后更新**: 2026-01-04

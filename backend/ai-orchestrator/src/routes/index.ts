@@ -5,17 +5,17 @@
 import type { FastifyInstance } from 'fastify'
 import { chatRoutes } from './chat.js'
 import { statusRoutes } from './status.js'
+import { conversationRoutes } from './conversations.js'
 
 export async function registerRoutes(fastify: FastifyInstance) {
-  // API 前缀
-  fastify.register(async (app) => {
-    // Chat 相关路由
-    await app.register(chatRoutes)
-
-    // Status 相关路由
-    await app.register(statusRoutes)
-
-  }, { prefix: '/api/ai' })
+  fastify.register(
+    async (app) => {
+      await app.register(chatRoutes)
+      await app.register(statusRoutes)
+      await app.register(conversationRoutes)
+    },
+    { prefix: '/api/ai' }
+  )
 
   // 根路由健康检查
   fastify.get('/', async () => ({
