@@ -15,79 +15,84 @@ import type { ReasoningChain, ReasoningDisplayMode } from './reasoning'
 // =============================================================================
 
 export type InsightType =
-  | 'strategy_create'  // Create a new strategy
-  | 'strategy_modify'  // Modify an existing strategy
-  | 'batch_adjust'     // Batch adjust multiple strategies
-  | 'risk_alert'       // Risk alert notification
-  | 'trade_signal'     // Trade signal recommendation
-  | 'backtest'         // Backtest result (EPIC-007)
-  | 'clarification'    // AI clarification question (EPIC-010)
-  | 'sensitivity'      // Parameter sensitivity analysis (EPIC-008)
-  | 'attribution'      // PnL attribution analysis (EPIC-008)
-  | 'comparison'       // Strategy comparison (EPIC-008)
-  | 'paper_trading';   // Paper trading order confirmation (EPIC-008)
+  | 'strategy_create' // Create a new strategy
+  | 'strategy_modify' // Modify an existing strategy
+  | 'batch_adjust' // Batch adjust multiple strategies
+  | 'risk_alert' // Risk alert notification
+  | 'trade_signal' // Trade signal recommendation
+  | 'backtest' // Backtest result (EPIC-007)
+  | 'clarification' // AI clarification question (EPIC-010)
+  | 'sensitivity' // Parameter sensitivity analysis (EPIC-008)
+  | 'attribution' // PnL attribution analysis (EPIC-008)
+  | 'comparison' // Strategy comparison (EPIC-008)
+  | 'paper_trading' // Paper trading order confirmation (EPIC-008)
 
 // =============================================================================
 // Parameter Types
 // =============================================================================
 
 export type ParamType =
-  | 'slider'         // Numeric range slider
-  | 'number'         // Number input
-  | 'select'         // Dropdown select
-  | 'toggle'         // Boolean toggle
-  | 'button_group'   // Radio button group
-  | 'logic_builder'  // Multi-condition logic builder
-  | 'heatmap_slider'; // Risk level heatmap slider
+  | 'slider' // Numeric range slider
+  | 'number' // Number input
+  | 'select' // Dropdown select
+  | 'toggle' // Boolean toggle
+  | 'button_group' // Radio button group
+  | 'logic_builder' // Multi-condition logic builder
+  | 'heatmap_slider' // Risk level heatmap slider
+  | 'range_slider' // Dual-thumb range slider (min/max selection)
+  | 'date_picker' // Date/datetime picker
 
-export type ParamLevel = 1 | 2; // 1 = core, 2 = advanced
+export type ParamLevel = 1 | 2 // 1 = core, 2 = advanced
 
 export interface ParamOption {
-  value: string | number;
-  label: string;
-  description?: string;
+  value: string | number
+  label: string
+  description?: string
 }
 
 export interface HeatmapZone {
-  start: number;
-  end: number;
-  color: 'green' | 'gray' | 'red' | 'yellow' | 'blue';
-  label: string;
+  start: number
+  end: number
+  color: 'green' | 'gray' | 'red' | 'yellow' | 'blue'
+  label: string
 }
 
 export interface ParamConfig {
-  min?: number;
-  max?: number;
-  step?: number;
-  options?: ParamOption[];
-  unit?: string;
-  heatmap_zones?: HeatmapZone[];
-  precision?: number;
+  min?: number
+  max?: number
+  step?: number
+  options?: ParamOption[]
+  unit?: string
+  heatmap_zones?: HeatmapZone[]
+  precision?: number
+  // Date picker config
+  dateFormat?: string // e.g., 'YYYY-MM-DD', 'YYYY-MM-DD HH:mm'
+  minDate?: string // ISO date string
+  maxDate?: string // ISO date string
+  showTime?: boolean // Include time selection
+  // Range slider config
+  rangeLabels?: [string, string] // Labels for min/max thumbs
 }
 
 // =============================================================================
 // Constraint Types
 // =============================================================================
 
-export type ConstraintType =
-  | 'min_max'
-  | 'dependency'
-  | 'mutual_exclusive'
-  | 'conditional';
+export type ConstraintType = 'min_max' | 'dependency' | 'mutual_exclusive' | 'conditional'
 
 export interface Constraint {
-  type: ConstraintType;
-  related_param?: string | undefined;
-  rule: string;
-  message: string;
-  severity?: 'error' | 'warning' | undefined;
+  type: ConstraintType
+  related_param?: string | undefined
+  rule: string
+  message: string
+  severity?: 'error' | 'warning' | undefined
 }
 
 // =============================================================================
 // Logic Builder Types
 // =============================================================================
 
-export type LogicConnector = 'AND' | 'OR';
+export type LogicConnector = 'AND' | 'OR'
 
 export type ComparisonOperator =
   | '>'
@@ -97,38 +102,38 @@ export type ComparisonOperator =
   | '=='
   | '!='
   | 'crosses_above'
-  | 'crosses_below';
+  | 'crosses_below'
 
 export interface LogicCondition {
-  id: string;
-  indicator: string;
-  operator: ComparisonOperator;
-  value: number | string;
-  indicator_params?: Record<string, number>;
+  id: string
+  indicator: string
+  operator: ComparisonOperator
+  value: number | string
+  indicator_params?: Record<string, number>
 }
 
 // =============================================================================
 // InsightParam
 // =============================================================================
 
-export type ParamValue =
-  | number
-  | string
-  | boolean
-  | string[]
-  | LogicCondition[];
+export interface RangeValue {
+  min: number
+  max: number
+}
+
+export type ParamValue = number | string | boolean | string[] | LogicCondition[] | RangeValue
 
 export interface InsightParam {
-  key: string;
-  label: string;
-  type: ParamType;
-  value: ParamValue;
-  old_value?: ParamValue;
-  level: ParamLevel;
-  constraints?: Constraint[];
-  config: ParamConfig;
-  description?: string;
-  disabled?: boolean;
+  key: string
+  label: string
+  type: ParamType
+  value: ParamValue
+  old_value?: ParamValue
+  level: ParamLevel
+  constraints?: Constraint[]
+  config: ParamConfig
+  description?: string
+  disabled?: boolean
 }
 
 // =============================================================================
@@ -136,49 +141,49 @@ export interface InsightParam {
 // =============================================================================
 
 export interface Candle {
-  timestamp: number;
-  open: number;
-  high: number;
-  low: number;
-  close: number;
-  volume: number;
+  timestamp: number
+  open: number
+  high: number
+  low: number
+  close: number
+  volume: number
 }
 
 export interface ChartSignal {
-  timestamp: number;
-  type: 'buy' | 'sell' | 'close';
-  price: number;
-  label?: string;
+  timestamp: number
+  type: 'buy' | 'sell' | 'close'
+  price: number
+  label?: string
 }
 
 export interface ChartOverlay {
-  name: string;
-  color: string;
-  data: { timestamp: number; value: number }[];
+  name: string
+  color: string
+  data: { timestamp: number; value: number }[]
 }
 
 export interface ChartData {
-  symbol: string;
-  timeframe: string;
-  candles: Candle[];
-  signals?: ChartSignal[];
-  overlays?: ChartOverlay[];
+  symbol: string
+  timeframe: string
+  candles: Candle[]
+  signals?: ChartSignal[]
+  overlays?: ChartOverlay[]
 }
 
 export interface EvidenceEquityCurvePoint {
-  timestamp: number;
-  value: number;
+  timestamp: number
+  value: number
 }
 
 export interface ComparisonData {
-  original: EvidenceEquityCurvePoint[];
-  modified: EvidenceEquityCurvePoint[];
-  baseline?: EvidenceEquityCurvePoint[];
+  original: EvidenceEquityCurvePoint[]
+  modified: EvidenceEquityCurvePoint[]
+  baseline?: EvidenceEquityCurvePoint[]
 }
 
 export interface InsightEvidence {
-  chart?: ChartData;
-  comparison?: ComparisonData;
+  chart?: ChartData
+  comparison?: ComparisonData
 }
 
 // =============================================================================
@@ -243,21 +248,21 @@ export type ImpactMetricKey =
   | 'avgCostReduction'
   | 'dipOpportunities'
   | 'capitalUtilization'
-  | 'averageEntryPrice';
+  | 'averageEntryPrice'
 
 export interface ImpactMetric {
-  key: ImpactMetricKey;
-  label: string;
-  value: number | string;  // 支持数值或描述性文本
-  old_value?: number | string;
-  unit?: string;  // 单位可选
-  trend: 'up' | 'down' | 'neutral';
+  key: ImpactMetricKey
+  label: string
+  value: number | string // 支持数值或描述性文本
+  old_value?: number | string
+  unit?: string // 单位可选
+  trend: 'up' | 'down' | 'neutral'
 }
 
 export interface InsightImpact {
-  metrics: ImpactMetric[];
-  confidence: number;
-  sample_size: number;
+  metrics: ImpactMetric[]
+  confidence: number
+  sample_size: number
 }
 
 // =============================================================================
@@ -265,18 +270,18 @@ export interface InsightImpact {
 // =============================================================================
 
 export interface InsightTarget {
-  strategy_id: string;
-  name: string;
-  symbol: string;
+  strategy_id: string
+  name: string
+  symbol: string
   /** Story 3.3: Agent ID for monitoring */
-  agent_id?: string;
+  agent_id?: string
 }
 
 // =============================================================================
 // Risk Alert Types
 // =============================================================================
 
-export type RiskAlertSeverity = 'info' | 'warning' | 'critical';
+export type RiskAlertSeverity = 'info' | 'warning' | 'critical'
 
 export type RiskAlertType =
   | 'high_volatility'
@@ -284,9 +289,9 @@ export type RiskAlertType =
   | 'liquidation_risk'
   | 'drawdown_limit'
   | 'market_crash'
-  | 'strategy_anomaly';
+  | 'strategy_anomaly'
 
-export type TimeoutAction = 'auto_execute' | 'pause' | 'notify';
+export type TimeoutAction = 'auto_execute' | 'pause' | 'notify'
 
 // =============================================================================
 // Canvas Types
@@ -299,59 +304,59 @@ export type CanvasMode =
   | 'monitor'
   | 'config'
   | 'detail'
-  | 'deploy';
+  | 'deploy'
 
 // =============================================================================
 // Main InsightData Structure
 // =============================================================================
 
 export interface InsightData {
-  id: string;
-  type: InsightType;
-  target?: InsightTarget;
-  params: InsightParam[];
-  evidence?: InsightEvidence;
-  impact?: InsightImpact;
-  explanation: string;
-  created_at: string;
+  id: string
+  type: InsightType
+  target?: InsightTarget
+  params: InsightParam[]
+  evidence?: InsightEvidence
+  impact?: InsightImpact
+  explanation: string
+  created_at: string
   /**
    * 可用动作列表 (Story 1.3)
    * 当 AI 返回包含 'deploy_paper' 或 'deploy_live' 时，
    * ChatInterface 会自动弹出 DeployCanvas
    */
-  actions?: InsightActionType[];
+  actions?: InsightActionType[]
 
   // === A2UI 2.0: 推理链支持 ===
   /**
    * AI 推理链数据 (可选)
    * 展示 AI 的思考过程，让用户可以介入任意推理步骤
    */
-  reasoning_chain?: ReasoningChain;
+  reasoning_chain?: ReasoningChain
   /**
    * 是否默认展示推理链
    */
-  show_reasoning?: boolean;
+  show_reasoning?: boolean
   /**
    * 推理链展示模式
    */
-  reasoning_display_mode?: ReasoningDisplayMode;
+  reasoning_display_mode?: ReasoningDisplayMode
 }
 
 export interface RiskAlertInsight extends InsightData {
-  type: 'risk_alert';
-  severity: RiskAlertSeverity;
-  alert_type: RiskAlertType;
-  suggested_action: InsightParam[];
-  timeout_action?: TimeoutAction;
-  timeout_seconds?: number;
-  affected_strategies?: string[];
+  type: 'risk_alert'
+  severity: RiskAlertSeverity
+  alert_type: RiskAlertType
+  suggested_action: InsightParam[]
+  timeout_action?: TimeoutAction
+  timeout_seconds?: number
+  affected_strategies?: string[]
 }
 
 /**
  * 类型守卫: 判断是否为 RiskAlertInsight
  */
 export function isRiskAlertInsight(insight: InsightData): insight is RiskAlertInsight {
-  return insight.type === 'risk_alert';
+  return insight.type === 'risk_alert'
 }
 
 // =============================================================================
@@ -361,45 +366,45 @@ export function isRiskAlertInsight(insight: InsightData): insight is RiskAlertIn
 /**
  * 交易信号方向
  */
-export type SignalDirection = 'long' | 'short' | 'close';
+export type SignalDirection = 'long' | 'short' | 'close'
 
 /**
  * 交易信号强度
  */
-export type SignalStrength = 'strong' | 'moderate' | 'weak';
+export type SignalStrength = 'strong' | 'moderate' | 'weak'
 
 /**
  * 交易信号 Insight 数据
  */
 export interface TradeSignalInsight extends InsightData {
-  type: 'trade_signal';
+  type: 'trade_signal'
   /** 交易对 */
-  symbol: string;
+  symbol: string
   /** 信号方向 */
-  direction: SignalDirection;
+  direction: SignalDirection
   /** 信号强度 */
-  strength: SignalStrength;
+  strength: SignalStrength
   /** 建议入场价 */
-  entryPrice: number;
+  entryPrice: number
   /** 止损价 */
-  stopLoss: number;
+  stopLoss: number
   /** 止盈价 */
-  takeProfit: number;
+  takeProfit: number
   /** 风险收益比 */
-  riskRewardRatio: number;
+  riskRewardRatio: number
   /** 信号触发原因 */
-  triggers: string[];
+  triggers: string[]
   /** 建议仓位百分比 */
-  positionSize?: number;
+  positionSize?: number
   /** 有效期 (毫秒) */
-  validUntil?: number;
+  validUntil?: number
 }
 
 /**
  * 类型守卫: 判断是否为 TradeSignalInsight
  */
 export function isTradeSignalInsight(insight: InsightData): insight is TradeSignalInsight {
-  return insight.type === 'trade_signal';
+  return insight.type === 'trade_signal'
 }
 
 // =============================================================================
@@ -409,39 +414,39 @@ export function isTradeSignalInsight(insight: InsightData): insight is TradeSign
 /**
  * 追问选项类型
  */
-export type ClarificationOptionType = 'single' | 'multiple' | 'text';
+export type ClarificationOptionType = 'single' | 'multiple' | 'text'
 
 /**
  * 追问选项
  */
 export interface ClarificationOption {
   /** 选项唯一标识 */
-  id: string;
+  id: string
   /** 显示文本 */
-  label: string;
+  label: string
   /** 选项描述 (可选) */
-  description?: string;
+  description?: string
   /** 选项图标 (可选, emoji 或 lucide icon 名称) */
-  icon?: string;
+  icon?: string
   /** 是否为推荐选项 */
-  recommended?: boolean;
+  recommended?: boolean
 }
 
 /**
  * 追问分类 (与后端 ClarificationCategory 同步)
  */
 export type ClarificationCategory =
-  | 'trading_pair'           // 交易对选择
-  | 'strategy_type'          // 策略类型
-  | 'strategy_perspective'   // 策略角度 (抄底/追涨的判断方式)
-  | 'risk_preference'        // 风险偏好
-  | 'timeframe'              // 时间周期
-  | 'entry_condition'        // 入场条件
-  | 'exit_condition'         // 出场条件
-  | 'position_size'          // 仓位大小偏好
-  | 'market_context'         // 市场环境偏好
-  | 'capital_allocation'     // 资金配置 (保留兼容)
-  | 'general';               // 一般问题
+  | 'trading_pair' // 交易对选择
+  | 'strategy_type' // 策略类型
+  | 'strategy_perspective' // 策略角度 (抄底/追涨的判断方式)
+  | 'risk_preference' // 风险偏好
+  | 'timeframe' // 时间周期
+  | 'entry_condition' // 入场条件
+  | 'exit_condition' // 出场条件
+  | 'position_size' // 仓位大小偏好
+  | 'market_context' // 市场环境偏好
+  | 'capital_allocation' // 资金配置 (保留兼容)
+  | 'general' // 一般问题
 
 /**
  * AI 追问 Insight 数据
@@ -450,29 +455,29 @@ export type ClarificationCategory =
  * Instead of guessing, AI asks structured questions with options.
  */
 export interface ClarificationInsight extends InsightData {
-  type: 'clarification';
+  type: 'clarification'
   /** 追问问题 */
-  question: string;
+  question: string
   /** 问题分类 */
-  category: ClarificationCategory;
+  category: ClarificationCategory
   /** 选项类型 */
-  optionType: ClarificationOptionType;
+  optionType: ClarificationOptionType
   /** 可选选项列表 */
-  options: ClarificationOption[];
+  options: ClarificationOption[]
   /** 是否允许自定义输入 */
-  allowCustomInput: boolean;
+  allowCustomInput: boolean
   /** 自定义输入占位符 */
-  customInputPlaceholder?: string;
+  customInputPlaceholder?: string
   /** 跳过按钮文本 (如果允许跳过) */
-  skipLabel?: string;
+  skipLabel?: string
   /** 问题上下文 (AI 对之前对话的理解) */
-  context?: string;
+  context?: string
   /** 上下文提示 (为什么需要这个澄清) */
-  contextHint?: string;
+  contextHint?: string
   /** 已收集的参数 (多步骤流程中) */
-  collectedParams?: Record<string, unknown>;
+  collectedParams?: Record<string, unknown>
   /** 剩余问题数量 (多步骤引导) */
-  remainingQuestions?: number;
+  remainingQuestions?: number
 }
 
 /**
@@ -480,20 +485,20 @@ export interface ClarificationInsight extends InsightData {
  */
 export interface ClarificationAnswer {
   /** 问题 ID (insight.id) */
-  questionId: string;
+  questionId: string
   /** 选中的选项 ID 列表 */
-  selectedOptions: string[];
+  selectedOptions: string[]
   /** 自定义输入文本 */
-  customText?: string;
+  customText?: string
   /** 是否跳过 */
-  skipped: boolean;
+  skipped: boolean
 }
 
 /**
  * 类型守卫: 判断是否为 ClarificationInsight
  */
 export function isClarificationInsight(insight: InsightData): insight is ClarificationInsight {
-  return insight.type === 'clarification';
+  return insight.type === 'clarification'
 }
 
 // =============================================================================
@@ -501,17 +506,17 @@ export function isClarificationInsight(insight: InsightData): insight is Clarifi
 // =============================================================================
 
 export interface InsightActionResult {
-  success: boolean;
-  message: string;
-  entity_id?: string;
-  status?: string;
-  errors?: { field: string; message: string }[];
+  success: boolean
+  message: string
+  entity_id?: string
+  status?: string
+  errors?: { field: string; message: string }[]
 }
 
 export interface ParamValidationResult {
-  valid: boolean;
-  errors: Record<string, string>;
-  warnings: Record<string, string>;
+  valid: boolean
+  errors: Record<string, string>
+  warnings: Record<string, string>
 }
 
 // =============================================================================
@@ -535,7 +540,7 @@ export type InsightActionType =
   | 'deploy_paper'
   | 'deploy_live'
   | 'stop_agent'
-  | 'modify_params';
+  | 'modify_params'
 
 // =============================================================================
 // Backtest Types (EPIC-007)
@@ -544,42 +549,42 @@ export type InsightActionType =
 /**
  * 交易方向
  */
-export type TradeDirection = 'long' | 'short';
+export type TradeDirection = 'long' | 'short'
 
 /**
  * 交易状态
  */
-export type TradeStatus = 'open' | 'closed' | 'liquidated';
+export type TradeStatus = 'open' | 'closed' | 'liquidated'
 
 /**
  * 单笔回测交易记录
  */
 export interface BacktestTrade {
-  id: string;
+  id: string
   /** 开仓时间戳 */
-  entryTime: number;
+  entryTime: number
   /** 平仓时间戳 (未平仓时为 undefined) */
-  exitTime?: number;
+  exitTime?: number
   /** 交易方向 */
-  direction: TradeDirection;
+  direction: TradeDirection
   /** 开仓价格 */
-  entryPrice: number;
+  entryPrice: number
   /** 平仓价格 */
-  exitPrice?: number;
+  exitPrice?: number
   /** 持仓数量 */
-  quantity: number;
+  quantity: number
   /** 盈亏金额 (USDT) */
-  pnl: number;
+  pnl: number
   /** 盈亏百分比 */
-  pnlPercent: number;
+  pnlPercent: number
   /** 交易状态 */
-  status: TradeStatus;
+  status: TradeStatus
   /** 开仓信号类型 (如 RSI超卖, 支撑位触及) */
-  entrySignal?: string;
+  entrySignal?: string
   /** 平仓信号类型 (如 止盈, 止损, 信号反转) */
-  exitSignal?: string;
+  exitSignal?: string
   /** 手续费 */
-  fee: number;
+  fee: number
 }
 
 /**
@@ -588,49 +593,49 @@ export interface BacktestTrade {
 export interface BacktestStats {
   // 核心指标
   /** 总收益率 (%) */
-  totalReturn: number;
+  totalReturn: number
   /** 年化收益率 (%) */
-  annualizedReturn: number;
+  annualizedReturn: number
   /** 胜率 (%) */
-  winRate: number;
+  winRate: number
   /** 盈亏比 */
-  profitFactor: number;
+  profitFactor: number
   /** 最大回撤 (%) */
-  maxDrawdown: number;
+  maxDrawdown: number
   /** 最大回撤持续天数 */
-  maxDrawdownDays: number;
+  maxDrawdownDays: number
   /** 夏普比率 */
-  sharpeRatio: number;
+  sharpeRatio: number
   /** 索提诺比率 */
-  sortinoRatio: number;
+  sortinoRatio: number
 
   // 交易统计
   /** 总交易次数 */
-  totalTrades: number;
+  totalTrades: number
   /** 盈利次数 */
-  winningTrades: number;
+  winningTrades: number
   /** 亏损次数 */
-  losingTrades: number;
+  losingTrades: number
   /** 平均盈利 (USDT) */
-  avgWin: number;
+  avgWin: number
   /** 平均亏损 (USDT) */
-  avgLoss: number;
+  avgLoss: number
   /** 最大单笔盈利 (USDT) */
-  maxWin: number;
+  maxWin: number
   /** 最大单笔亏损 (USDT) */
-  maxLoss: number;
+  maxLoss: number
   /** 平均持仓时间 (小时) */
-  avgHoldingTime: number;
+  avgHoldingTime: number
 
   // 资金统计
   /** 初始资金 (USDT) */
-  initialCapital: number;
+  initialCapital: number
   /** 最终资金 (USDT) */
-  finalCapital: number;
+  finalCapital: number
   /** 最高资金 (USDT) */
-  peakCapital: number;
+  peakCapital: number
   /** 总手续费 (USDT) */
-  totalFees: number;
+  totalFees: number
 }
 
 /**
@@ -638,15 +643,15 @@ export interface BacktestStats {
  */
 export interface BacktestEquityPoint {
   /** 时间戳 */
-  timestamp: number;
+  timestamp: number
   /** 资金余额 */
-  equity: number;
+  equity: number
   /** 当日盈亏 */
-  dailyPnl: number;
+  dailyPnl: number
   /** 累计盈亏 */
-  cumulativePnl: number;
+  cumulativePnl: number
   /** 回撤百分比 */
-  drawdown: number;
+  drawdown: number
 }
 
 /**
@@ -654,27 +659,27 @@ export interface BacktestEquityPoint {
  */
 export interface BacktestParameter {
   /** 参数唯一标识 */
-  key: string;
+  key: string
   /** 显示名称 */
-  label: string;
+  label: string
   /** 参数描述 */
-  description?: string;
+  description?: string
   /** 参数类型 */
-  type: 'slider' | 'number' | 'select' | 'toggle';
+  type: 'slider' | 'number' | 'select' | 'toggle'
   /** 当前值 */
-  value: number | string | boolean;
+  value: number | string | boolean
   /** 默认值 */
-  defaultValue: number | string | boolean;
+  defaultValue: number | string | boolean
   /** 配置 */
   config: {
-    min?: number;
-    max?: number;
-    step?: number;
-    unit?: string;
-    options?: { value: string | number; label: string }[];
-  };
+    min?: number
+    max?: number
+    step?: number
+    unit?: string
+    options?: { value: string | number; label: string }[]
+  }
   /** 参数分组 (用于UI分组显示) */
-  group?: string;
+  group?: string
 }
 
 /**
@@ -682,19 +687,19 @@ export interface BacktestParameter {
  */
 export interface BacktestStrategyConfig {
   /** 策略名称 */
-  name: string;
+  name: string
   /** 策略描述 (AI生成) */
-  description: string;
+  description: string
   /** 交易对 */
-  symbol: string;
+  symbol: string
   /** 时间周期 */
-  timeframe: string;
+  timeframe: string
   /** 可调参数列表 */
-  parameters: BacktestParameter[];
+  parameters: BacktestParameter[]
   /** 入场条件描述 */
-  entryConditions: string[];
+  entryConditions: string[]
   /** 出场条件描述 */
-  exitConditions: string[];
+  exitConditions: string[]
 }
 
 /**
@@ -702,53 +707,53 @@ export interface BacktestStrategyConfig {
  * 继承自 InsightData，params 字段用于参数调节面板
  */
 export interface BacktestInsightData extends InsightData {
-  type: 'backtest';
+  type: 'backtest'
   /** 策略配置 */
-  strategy: BacktestStrategyConfig;
+  strategy: BacktestStrategyConfig
   /** 回测统计 */
-  stats: BacktestStats;
+  stats: BacktestStats
   /** 交易记录列表 */
-  trades: BacktestTrade[];
+  trades: BacktestTrade[]
   /** 收益曲线数据 */
-  equityCurve: BacktestEquityPoint[];
+  equityCurve: BacktestEquityPoint[]
   /** K线数据 (含买卖信号) */
-  chartData: ChartData;
+  chartData: ChartData
   /** 基准对比 (Buy & Hold) */
   benchmark?: {
-    equityCurve: BacktestEquityPoint[];
-    totalReturn: number;
-  };
+    equityCurve: BacktestEquityPoint[]
+    totalReturn: number
+  }
   /** 回测时间范围 */
   period: {
-    start: number;
-    end: number;
-  };
+    start: number
+    end: number
+  }
   /** AI 解读与建议 */
-  aiSummary: string;
+  aiSummary: string
   /** 参数优化建议 */
-  suggestions?: string[];
+  suggestions?: string[]
 }
 
 /**
  * 类型守卫: 判断是否为 BacktestInsightData
  */
 export function isBacktestInsight(insight: InsightData): insight is BacktestInsightData {
-  return insight.type === 'backtest';
+  return insight.type === 'backtest'
 }
 
 // =============================================================================
 // InsightCard Display Types
 // =============================================================================
 
-export type InsightCardStatus = 'pending' | 'approved' | 'rejected' | 'expired';
+export type InsightCardStatus = 'pending' | 'approved' | 'rejected' | 'expired'
 
 export interface InsightCardProps {
-  insight: InsightData;
-  status?: InsightCardStatus;
-  onExpand?: () => void;
-  onApprove?: (params: InsightParam[]) => void;
-  onReject?: () => void;
-  compact?: boolean;
+  insight: InsightData
+  status?: InsightCardStatus
+  onExpand?: () => void
+  onApprove?: (params: InsightParam[]) => void
+  onReject?: () => void
+  compact?: boolean
 }
 
 // =============================================================================
@@ -758,72 +763,72 @@ export interface InsightCardProps {
 /**
  * 参数敏感度等级
  */
-export type SensitivityLevel = 'high' | 'medium' | 'low';
+export type SensitivityLevel = 'high' | 'medium' | 'low'
 
 /**
  * 参数影响数据点
  */
 export interface ParamImpactPoint {
-  paramValue: number;
-  totalReturn: number;
-  winRate: number;
-  maxDrawdown: number;
-  sharpeRatio: number;
+  paramValue: number
+  totalReturn: number
+  winRate: number
+  maxDrawdown: number
+  sharpeRatio: number
 }
 
 /**
  * 参数敏感度矩阵项
  */
 export interface SensitivityMatrixItem {
-  paramKey: string;
-  paramLabel: string;
-  impacts: ParamImpactPoint[];
+  paramKey: string
+  paramLabel: string
+  impacts: ParamImpactPoint[]
 }
 
 /**
  * 关键参数信息
  */
 export interface KeyParameter {
-  paramKey: string;
-  paramLabel: string;
-  impactScore: number; // 0-100
-  sensitivity: SensitivityLevel;
+  paramKey: string
+  paramLabel: string
+  impactScore: number // 0-100
+  sensitivity: SensitivityLevel
 }
 
 /**
  * 敏感度分析基准数据
  */
 export interface SensitivityBaseline {
-  totalReturn: number;
-  winRate: number;
-  maxDrawdown: number;
-  sharpeRatio: number;
+  totalReturn: number
+  winRate: number
+  maxDrawdown: number
+  sharpeRatio: number
 }
 
 /**
  * 敏感度分析 Insight 数据 (Story 8.1)
  */
 export interface SensitivityInsightData extends InsightData {
-  type: 'sensitivity';
+  type: 'sensitivity'
   /** 策略名称 */
-  strategyName: string;
+  strategyName: string
   /** 交易对 */
-  symbol: string;
+  symbol: string
   /** 参数敏感度矩阵 */
-  sensitivityMatrix: SensitivityMatrixItem[];
+  sensitivityMatrix: SensitivityMatrixItem[]
   /** 关键参数排序 (按影响程度) */
-  keyParameters: KeyParameter[];
+  keyParameters: KeyParameter[]
   /** 基准性能 (未调参) */
-  baseline: SensitivityBaseline;
+  baseline: SensitivityBaseline
   /** AI 分析洞察 */
-  aiInsight: string;
+  aiInsight: string
 }
 
 /**
  * 类型守卫: 判断是否为 SensitivityInsightData
  */
 export function isSensitivityInsight(insight: InsightData): insight is SensitivityInsightData {
-  return insight.type === 'sensitivity';
+  return insight.type === 'sensitivity'
 }
 
 // =============================================================================
@@ -834,50 +839,50 @@ export function isSensitivityInsight(insight: InsightData): insight is Sensitivi
  * 归因因子分解项
  */
 export interface AttributionBreakdownItem {
-  factor: string;           // 因子名称 (趋势跟踪, 波段交易, 止损, 手续费等)
-  contribution: number;     // 贡献金额 (USDT)
-  contributionPercent: number; // 贡献百分比
-  color: string;            // 图表颜色
-  description?: string;
+  factor: string // 因子名称 (趋势跟踪, 波段交易, 止损, 手续费等)
+  contribution: number // 贡献金额 (USDT)
+  contributionPercent: number // 贡献百分比
+  color: string // 图表颜色
+  description?: string
 }
 
 /**
  * 时间序列归因数据点
  */
 export interface TimeSeriesAttributionPoint {
-  timestamp: number;
-  factors: Record<string, number>; // factor -> 累计贡献
+  timestamp: number
+  factors: Record<string, number> // factor -> 累计贡献
 }
 
 /**
  * 归因分析 Insight 数据 (Story 8.2)
  */
 export interface AttributionInsightData extends InsightData {
-  type: 'attribution';
+  type: 'attribution'
   /** 策略名称 */
-  strategyName: string;
+  strategyName: string
   /** 交易对 */
-  symbol: string;
+  symbol: string
   /** 盈亏归因分解 */
-  attributionBreakdown: AttributionBreakdownItem[];
+  attributionBreakdown: AttributionBreakdownItem[]
   /** 时间序列因子表现 */
-  timeSeriesAttribution: TimeSeriesAttributionPoint[];
+  timeSeriesAttribution: TimeSeriesAttributionPoint[]
   /** 总盈亏 */
-  totalPnL: number;
+  totalPnL: number
   /** 分析周期 */
   period: {
-    start: number;
-    end: number;
-  };
+    start: number
+    end: number
+  }
   /** AI 分析洞察 */
-  aiInsight: string;
+  aiInsight: string
 }
 
 /**
  * 类型守卫: 判断是否为 AttributionInsightData
  */
 export function isAttributionInsight(insight: InsightData): insight is AttributionInsightData {
-  return insight.type === 'attribution';
+  return insight.type === 'attribution'
 }
 
 // =============================================================================
@@ -887,69 +892,69 @@ export function isAttributionInsight(insight: InsightData): insight is Attributi
 /**
  * 差异显著性
  */
-export type DifferenceSignificance = 'high' | 'medium' | 'low';
+export type DifferenceSignificance = 'high' | 'medium' | 'low'
 
 /**
  * 策略性能指标
  */
 export interface StrategyMetrics {
-  totalReturn: number;
-  annualizedReturn: number;
-  winRate: number;
-  maxDrawdown: number;
-  sharpeRatio: number;
-  sortinoRatio: number;
-  profitFactor: number;
-  totalTrades: number;
+  totalReturn: number
+  annualizedReturn: number
+  winRate: number
+  maxDrawdown: number
+  sharpeRatio: number
+  sortinoRatio: number
+  profitFactor: number
+  totalTrades: number
 }
 
 /**
  * 收益曲线数据点
  */
 export interface EquityCurvePoint {
-  timestamp: number;
-  equity: number;
+  timestamp: number
+  equity: number
 }
 
 /**
  * 对比策略项
  */
 export interface ComparisonStrategy {
-  id: string;
-  name: string;
-  symbol: string;
-  color: string;
-  metrics: StrategyMetrics;
-  equityCurve: EquityCurvePoint[];
+  id: string
+  name: string
+  symbol: string
+  color: string
+  metrics: StrategyMetrics
+  equityCurve: EquityCurvePoint[]
 }
 
 /**
  * 指标差异分析
  */
 export interface MetricDifference {
-  metric: string;
-  metricLabel: string;
-  significance: DifferenceSignificance;
-  bestStrategy: string;
-  worstStrategy: string;
+  metric: string
+  metricLabel: string
+  significance: DifferenceSignificance
+  bestStrategy: string
+  worstStrategy: string
 }
 
 /**
  * 策略对比 Insight 数据 (Story 8.3)
  */
 export interface ComparisonInsightData extends InsightData {
-  type: 'comparison';
+  type: 'comparison'
   /** 对比的策略列表 (2-4个) */
-  strategies: ComparisonStrategy[];
+  strategies: ComparisonStrategy[]
   /** 差异分析 */
-  differences: MetricDifference[];
+  differences: MetricDifference[]
   /** AI 对比总结 */
-  aiSummary: string;
+  aiSummary: string
 }
 
 /**
  * 类型守卫: 判断是否为 ComparisonInsightData
  */
 export function isComparisonInsight(insight: InsightData): insight is ComparisonInsightData {
-  return insight.type === 'comparison';
+  return insight.type === 'comparison'
 }

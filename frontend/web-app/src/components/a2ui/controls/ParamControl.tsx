@@ -3,10 +3,12 @@
 import React from 'react'
 
 import { cn } from '@/lib/utils'
-import type { InsightParam, ParamValue } from '@/types/insight'
+import type { InsightParam, ParamValue, RangeValue } from '@/types/insight'
 
 import { HeatmapSlider } from './HeatmapSlider'
 import { LogicBuilder } from './LogicBuilder'
+import { ParamDatePicker } from './ParamDatePicker'
+import { ParamRangeSlider } from './ParamRangeSlider'
 import { ParamSlider } from './ParamSlider'
 
 // =============================================================================
@@ -130,7 +132,33 @@ export function ParamControl({
       return (
         <LogicBuilder
           param={param}
-          value={currentValue as any[]} // LogicBuilder expects array
+          value={currentValue as any[]}
+          onChange={onChange}
+          error={error}
+          warning={warning}
+          disabled={disabled}
+          className={className}
+        />
+      )
+
+    case 'range_slider':
+      return (
+        <ParamRangeSlider
+          param={param}
+          value={currentValue as RangeValue}
+          onChange={onChange}
+          error={error}
+          warning={warning}
+          disabled={disabled}
+          className={className}
+        />
+      )
+
+    case 'date_picker':
+      return (
+        <ParamDatePicker
+          param={param}
+          value={currentValue as string}
           onChange={onChange}
           error={error}
           warning={warning}
@@ -204,11 +232,11 @@ function NumberControl({
           onChange={handleChange}
           disabled={disabled}
           className={cn(
-            'flex-1 h-9 px-3 rounded-md border bg-background text-sm',
+            'h-9 flex-1 rounded-md border bg-background px-3 text-sm',
             'focus:outline-none focus:ring-2 focus:ring-ring',
             hasError && 'border-red-500 focus:ring-red-500',
             hasWarning && 'border-yellow-500 focus:ring-yellow-500',
-            disabled && 'opacity-50 cursor-not-allowed',
+            disabled && 'cursor-not-allowed opacity-50'
           )}
         />
         {unit && <span className="text-sm text-muted-foreground">{unit}</span>}
@@ -257,18 +285,20 @@ function ToggleControl({
         </div>
 
         <button
-          onClick={() => { onChange(!value); }}
+          onClick={() => {
+            onChange(!value)
+          }}
           disabled={disabled}
           className={cn(
             'relative inline-flex h-6 w-11 items-center rounded-full transition-colors',
             value ? 'bg-primary' : 'bg-muted',
-            disabled && 'opacity-50 cursor-not-allowed',
+            disabled && 'cursor-not-allowed opacity-50'
           )}
         >
           <span
             className={cn(
-              'inline-block h-4 w-4 transform rounded-full bg-white transition-transform shadow-sm',
-              value ? 'translate-x-6' : 'translate-x-1',
+              'inline-block h-4 w-4 transform rounded-full bg-white shadow-sm transition-transform',
+              value ? 'translate-x-6' : 'translate-x-1'
             )}
           />
         </button>
@@ -318,17 +348,19 @@ function ButtonGroupControl({
       </div>
 
       <div className="flex gap-1">
-        {options.map(opt => (
+        {options.map((opt) => (
           <button
             key={String(opt.value)}
-            onClick={() => { onChange(String(opt.value)); }}
+            onClick={() => {
+              onChange(String(opt.value))
+            }}
             disabled={disabled}
             className={cn(
-              'flex-1 px-3 py-2 text-sm rounded-md transition-colors',
+              'flex-1 rounded-md px-3 py-2 text-sm transition-colors',
               value === String(opt.value)
                 ? 'bg-primary text-primary-foreground'
-                : 'bg-muted hover:bg-muted/80 text-foreground',
-              disabled && 'opacity-50 cursor-not-allowed',
+                : 'bg-muted text-foreground hover:bg-muted/80',
+              disabled && 'cursor-not-allowed opacity-50'
             )}
           >
             {opt.label}
@@ -383,17 +415,19 @@ function SelectControl({
 
       <select
         value={value}
-        onChange={(e) => { onChange(e.target.value); }}
+        onChange={(e) => {
+          onChange(e.target.value)
+        }}
         disabled={disabled}
         className={cn(
-          'w-full h-9 px-3 rounded-md border bg-background text-sm',
+          'h-9 w-full rounded-md border bg-background px-3 text-sm',
           'focus:outline-none focus:ring-2 focus:ring-ring',
           hasError && 'border-red-500 focus:ring-red-500',
           hasWarning && 'border-yellow-500 focus:ring-yellow-500',
-          disabled && 'opacity-50 cursor-not-allowed',
+          disabled && 'cursor-not-allowed opacity-50'
         )}
       >
-        {options.map(opt => (
+        {options.map((opt) => (
           <option key={String(opt.value)} value={String(opt.value)}>
             {opt.label}
           </option>
