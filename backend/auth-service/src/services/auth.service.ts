@@ -120,12 +120,7 @@ export class AuthService {
     await this.updateNonceAndLastLogin(user.id);
 
     // 生成 Token
-    const tokens = await this.tokenService.generateTokenPair(
-      jwt,
-      user.id,
-      user.walletAddress,
-      user.role
-    );
+    const tokens = this.tokenService.generateTokenPair(jwt, user.id, user.walletAddress, user.role);
 
     return {
       user: {
@@ -155,12 +150,7 @@ export class AuthService {
     }
 
     // 生成新的 Token 对
-    const tokens = await this.tokenService.generateTokenPair(
-      jwt,
-      user.id,
-      user.walletAddress,
-      user.role
-    );
+    const tokens = this.tokenService.generateTokenPair(jwt, user.id, user.walletAddress, user.role);
 
     // 将旧的刷新令牌加入黑名单
     const ttl = this.tokenService.getTokenTTL(payload);

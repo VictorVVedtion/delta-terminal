@@ -5,7 +5,6 @@
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { StrategyService } from '../../services/strategy.service';
-import { StrategyRepository } from '../../repositories/strategy.repository';
 
 // Mock AI 服务响应
 interface AIIntentResponse {
@@ -59,7 +58,7 @@ class MockAIClient {
     };
   }
 
-  async parseStrategy(description: string): Promise<AIStrategyConfig> {
+  async parseStrategy(_description: string): Promise<AIStrategyConfig> {
     // 模拟策略解析
     return {
       name: 'BTC RSI 策略',
@@ -156,11 +155,14 @@ describe('策略创建流程集成测试', () => {
       });
 
       // 步骤 5: 验证存储
-      expect(mockRepository.create).toHaveBeenCalledWith(userId, expect.objectContaining({
-        name: strategyConfig.name,
-        type: strategyConfig.type,
-        symbol: 'BTC/USDT',
-      }));
+      expect(mockRepository.create).toHaveBeenCalledWith(
+        userId,
+        expect.objectContaining({
+          name: strategyConfig.name,
+          type: strategyConfig.type,
+          symbol: 'BTC/USDT',
+        })
+      );
 
       expect(createdStrategy).toBeDefined();
       expect(createdStrategy.id).toBe('strategy-456');
@@ -193,9 +195,9 @@ describe('策略创建流程集成测试', () => {
       // 模拟数据库验证错误
       mockRepository.create.mockRejectedValue(new Error('Invalid strategy configuration'));
 
-      await expect(
-        strategyService.createStrategy(userId, invalidConfig)
-      ).rejects.toThrow('Invalid strategy configuration');
+      await expect(strategyService.createStrategy(userId, invalidConfig)).rejects.toThrow(
+        'Invalid strategy configuration'
+      );
     });
   });
 
@@ -237,7 +239,10 @@ describe('策略创建流程集成测试', () => {
       expect(strategyConfig.riskManagement.takeProfitPercent).toBeGreaterThan(0);
 
       // 警告: 止损大于止盈
-      if (strategyConfig.riskManagement.stopLossPercent > strategyConfig.riskManagement.takeProfitPercent) {
+      if (
+        strategyConfig.riskManagement.stopLossPercent >
+        strategyConfig.riskManagement.takeProfitPercent
+      ) {
         console.warn('警告: 止损百分比大于止盈百分比，风险收益比不合理');
       }
     });
@@ -370,9 +375,9 @@ describe('策略创建流程集成测试', () => {
 
       mockRepository.create.mockRejectedValue(new Error('Database connection failed'));
 
-      await expect(
-        strategyService.createStrategy(userId, strategyData)
-      ).rejects.toThrow('Database connection failed');
+      await expect(strategyService.createStrategy(userId, strategyData)).rejects.toThrow(
+        'Database connection failed'
+      );
     });
 
     it('应该在AI服务超时时提供降级方案', async () => {

@@ -9,13 +9,10 @@ import { AuthError, UserRole, JwtPayload } from '../types/index.js';
  * JWT 认证中间件
  * 验证请求头中的 Bearer Token
  */
-export async function authenticate(
-  request: FastifyRequest,
-  _reply: FastifyReply
-) {
+export async function authenticate(request: FastifyRequest, _reply: FastifyReply) {
   try {
     await request.jwtVerify();
-  } catch (error) {
+  } catch {
     throw new AuthError('未授权访问', 401, 'UNAUTHORIZED');
   }
 }
@@ -24,10 +21,7 @@ export async function authenticate(
  * 可选认证中间件
  * Token 存在时验证，不存在时继续
  */
-export async function optionalAuth(
-  request: FastifyRequest,
-  _reply: FastifyReply
-) {
+export async function optionalAuth(request: FastifyRequest, _reply: FastifyReply) {
   try {
     const authorization = request.headers.authorization;
     if (authorization && authorization.startsWith('Bearer ')) {
@@ -55,7 +49,7 @@ export async function optionalAuth(
 export function requireRole(...roles: UserRole[]) {
   return async (request: FastifyRequest, _reply: FastifyReply) => {
     // 确保用户已认证
-    const user = request.user as JwtPayload | undefined;
+    const user = request.user as JwtPayload;
 
     if (!user) {
       throw new AuthError('未授权访问', 401, 'UNAUTHORIZED');
@@ -63,11 +57,7 @@ export function requireRole(...roles: UserRole[]) {
 
     // 检查用户角色
     if (!user.role || !roles.includes(user.role)) {
-      throw new AuthError(
-        `需要 ${roles.join(' 或 ')} 角色才能访问此资源`,
-        403,
-        'FORBIDDEN'
-      );
+      throw new AuthError(`需要 ${roles.join(' 或 ')} 角色才能访问此资源`, 403, 'FORBIDDEN');
     }
   };
 }
@@ -97,7 +87,7 @@ export function requireOwnerOrAdmin(
   getResourceOwnerId: (request: FastifyRequest) => string | Promise<string>
 ) {
   return async (request: FastifyRequest, _reply: FastifyReply) => {
-    const user = request.user as JwtPayload | undefined;
+    const user = request.user as JwtPayload;
 
     if (!user) {
       throw new AuthError('未授权访问', 401, 'UNAUTHORIZED');
@@ -120,11 +110,8 @@ export function requireOwnerOrAdmin(
  * 验证邮箱已确认中间件
  * 确保用户邮箱已验证才能访问某些功能
  */
-export async function requireEmailVerified(
-  request: FastifyRequest,
-  _reply: FastifyReply
-) {
-  const user = request.user as JwtPayload | undefined;
+export function requireEmailVerified(request: FastifyRequest, _reply: FastifyReply) {
+  const user = request.user as JwtPayload;
 
   if (!user) {
     throw new AuthError('未授权访问', 401, 'UNAUTHORIZED');
@@ -144,18 +131,28 @@ export function createRateLimitCheck(
 ) {
   return async (request: FastifyRequest, _reply: FastifyReply) => {
     const ip = request.ip;
-    const user = request.user as JwtPayload | undefined;
+    const user = request.user as JwtPayload;
 
     const isBlocked = await checkFunction(ip, user?.userId);
 
     if (isBlocked) {
-      throw new AuthError(
-        '请求过于频繁，请稍后再试',
-        429,
-        'RATE_LIMIT_EXCEEDED'
-      );
+      throw new AuthError('请求过于频繁，请稍后再试', 429, 'RATE_LIMIT_EXCEEDED');
     }
   };
+}
+
+/**
+ * 审计日志输入类型
+ */
+interface AuditLogInput {
+  userId: string | null;
+  action: string;
+  requestMethod: string;
+  requestPath: string;
+  responseStatus: number;
+  ipAddress: string;
+  userAgent: string | undefined;
+  success: boolean;
 }
 
 /**
@@ -164,14 +161,14 @@ export function createRateLimitCheck(
  */
 export function createAuditHook(
   fastify: FastifyInstance,
-  auditService: { createLog: Function }
+  auditService: { createLog: (input: AuditLogInput) => Promise<unknown> }
 ) {
   fastify.addHook('onResponse', async (request, reply) => {
-    const user = request.user as JwtPayload | undefined;
+    const user = request.user as JwtPayload;
 
     // 只记录需要审计的请求
     const auditPaths = ['/auth', '/users', '/admin'];
-    const shouldAudit = auditPaths.some(path => request.url.startsWith(path));
+    const shouldAudit = auditPaths.some((path) => request.url.startsWith(path));
 
     if (!shouldAudit) return;
 

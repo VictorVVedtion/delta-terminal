@@ -17,10 +17,10 @@ export class TokenService {
   /**
    * 生成访问令牌
    */
-  async generateAccessToken(
+  generateAccessToken(
     jwt: JWTDecorator,
     payload: Omit<JwtPayload, 'type' | 'iat' | 'exp'>
-  ): Promise<string> {
+  ): string {
     return jwt.sign(
       {
         ...payload,
@@ -35,10 +35,10 @@ export class TokenService {
   /**
    * 生成刷新令牌
    */
-  async generateRefreshToken(
+  generateRefreshToken(
     jwt: JWTDecorator,
     payload: Omit<JwtPayload, 'type' | 'iat' | 'exp'>
-  ): Promise<string> {
+  ): string {
     const jti = uuidv4(); // 用于标识和撤销 token
 
     return jwt.sign(
@@ -56,18 +56,16 @@ export class TokenService {
   /**
    * 生成 Token 对
    */
-  async generateTokenPair(
+  generateTokenPair(
     jwt: JWTDecorator,
     userId: string,
     walletAddress: string,
     role: UserRole = 'user'
-  ): Promise<TokenPair> {
+  ): TokenPair {
     const payload = { userId, walletAddress, role };
 
-    const [accessToken, refreshToken] = await Promise.all([
-      this.generateAccessToken(jwt, payload),
-      this.generateRefreshToken(jwt, payload),
-    ]);
+    const accessToken = this.generateAccessToken(jwt, payload);
+    const refreshToken = this.generateRefreshToken(jwt, payload);
 
     return {
       accessToken,

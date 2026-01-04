@@ -2,22 +2,16 @@
  * 认证路由 - 钱包认证
  */
 
+/* eslint-disable @typescript-eslint/no-misused-promises */
 import { FastifyInstance } from 'fastify';
 import { Pool } from 'pg';
 import { Redis } from 'ioredis';
-import {
-  getNonceSchema,
-  walletLoginSchema,
-  refreshTokenSchema,
-} from '../schemas/auth.schema.js';
+import { getNonceSchema, walletLoginSchema, refreshTokenSchema } from '../schemas/auth.schema.js';
 import { validateBody } from '../middleware/validate.js';
 import { authenticate } from '../middleware/auth.js';
 import { AuthService } from '../services/auth.service.js';
 
-export async function authRoutes(
-  fastify: FastifyInstance,
-  options: { db: Pool; redis: Redis }
-) {
+export function authRoutes(fastify: FastifyInstance, options: { db: Pool; redis: Redis }) {
   const authService = new AuthService(options.db, options.redis);
 
   /**

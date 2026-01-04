@@ -3,6 +3,7 @@
  */
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
+/* eslint-disable @typescript-eslint/no-unsafe-argument */
 import Fastify, { FastifyInstance, FastifyError } from 'fastify';
 import cors from '@fastify/cors';
 import helmet from '@fastify/helmet';
@@ -209,8 +210,8 @@ export async function buildApp(): Promise<FastifyInstance> {
     }
   };
 
-  process.on('SIGTERM', () => closeGracefully('SIGTERM'));
-  process.on('SIGINT', () => closeGracefully('SIGINT'));
+  process.on('SIGTERM', () => void closeGracefully('SIGTERM'));
+  process.on('SIGINT', () => void closeGracefully('SIGINT'));
 
   return app;
 }

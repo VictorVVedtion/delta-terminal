@@ -7,7 +7,12 @@
 import { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { PerpetualExchange } from '@prisma/client';
-import { PerpetualService, type CreatePositionInput, type UpdatePositionInput, type UpdateAccountInput } from '../services/perpetual.service.js';
+import {
+  PerpetualService,
+  type CreatePositionInput,
+  type UpdatePositionInput,
+  type UpdateAccountInput,
+} from '../services/perpetual.service.js';
 import type { AuthenticatedRequest } from '../types/strategy.js';
 
 // =============================================================================
@@ -111,7 +116,13 @@ export async function perpetualRoutes(fastify: FastifyInstance, service: Perpetu
     const { exchange } = request.params as { exchange: string };
 
     // 验证交易所
-    const validExchanges: PerpetualExchange[] = ['hyperliquid', 'binance', 'okx', 'bybit', 'bitget'];
+    const validExchanges: PerpetualExchange[] = [
+      'hyperliquid',
+      'binance',
+      'okx',
+      'bybit',
+      'bitget',
+    ];
     if (!validExchanges.includes(exchange as PerpetualExchange)) {
       return reply.code(400).send({ success: false, error: 'Invalid exchange' });
     }
@@ -136,7 +147,9 @@ export async function perpetualRoutes(fastify: FastifyInstance, service: Perpetu
     // 检查是否已存在
     const existing = await service.getAccountByExchange(user.id, exchangeType);
     if (existing) {
-      return reply.code(409).send({ success: false, error: 'Account already exists for this exchange' });
+      return reply
+        .code(409)
+        .send({ success: false, error: 'Account already exists for this exchange' });
     }
 
     const account = await service.createAccount({
@@ -159,7 +172,7 @@ export async function perpetualRoutes(fastify: FastifyInstance, service: Perpetu
     try {
       const account = await service.updateAccount(id, data);
       return { success: true, data: account };
-    } catch (error) {
+    } catch {
       return reply.code(404).send({ success: false, error: 'Account not found' });
     }
   });
@@ -174,7 +187,7 @@ export async function perpetualRoutes(fastify: FastifyInstance, service: Perpetu
     try {
       await service.deleteAccount(id);
       return { success: true };
-    } catch (error) {
+    } catch {
       return reply.code(404).send({ success: false, error: 'Account not found' });
     }
   });
@@ -229,7 +242,7 @@ export async function perpetualRoutes(fastify: FastifyInstance, service: Perpetu
     try {
       const position = await service.updatePosition(id, data);
       return { success: true, data: position };
-    } catch (error) {
+    } catch {
       return reply.code(404).send({ success: false, error: 'Position not found' });
     }
   });
@@ -248,7 +261,7 @@ export async function perpetualRoutes(fastify: FastifyInstance, service: Perpetu
         stopLossPrice: data.stopLossPrice,
       });
       return { success: true, data: position };
-    } catch (error) {
+    } catch {
       return reply.code(404).send({ success: false, error: 'Position not found' });
     }
   });
@@ -263,7 +276,7 @@ export async function perpetualRoutes(fastify: FastifyInstance, service: Perpetu
     try {
       await service.closePosition(id);
       return { success: true };
-    } catch (error) {
+    } catch {
       return reply.code(404).send({ success: false, error: 'Position not found' });
     }
   });
@@ -283,7 +296,7 @@ export async function perpetualRoutes(fastify: FastifyInstance, service: Perpetu
     try {
       const position = await service.updatePositionMarkPrice(id, markPrice);
       return { success: true, data: position };
-    } catch (error) {
+    } catch {
       return reply.code(404).send({ success: false, error: 'Position not found' });
     }
   });

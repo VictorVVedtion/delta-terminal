@@ -1,6 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { StrategyService } from '../services/strategy.service';
-import { StrategyRepository } from '../repositories/strategy.repository';
 
 describe('StrategyService', () => {
   let service: StrategyService;

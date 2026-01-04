@@ -189,11 +189,11 @@ export class AuditService {
     const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
 
     // 获取总数
-    const countResult = await this.db.query(
+    const countResult = await this.db.query<{ count: string }>(
       `SELECT COUNT(*) FROM audit_logs ${whereClause}`,
       params
     );
-    const total = parseInt(countResult.rows[0].count, 10);
+    const total = parseInt(countResult.rows[0]?.count ?? '0', 10);
 
     // 获取日志
     const limit = options.limit || 50;
@@ -208,7 +208,7 @@ export class AuditService {
     );
 
     return {
-      logs: result.rows.map(this.mapRowToAuditLog),
+      logs: result.rows.map((row) => this.mapRowToAuditLog(row as Record<string, unknown>)),
       total,
     };
   }
