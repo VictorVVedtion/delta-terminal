@@ -5,6 +5,14 @@ import { config } from '../config/index.js';
 import { authenticateJWT } from '../middleware/auth.js';
 import type { AuthenticatedRequest, JWTPayload } from '../types/index.js';
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function createRouteOptions(tags: string[], description?: string): any {
+  return {
+    preHandler: authenticateJWT,
+    schema: { tags, security: [{ bearerAuth: [] }], ...(description && { description }) },
+  };
+}
+
 /**
  * 创建 HTTP 代理实例
  */
@@ -23,12 +31,14 @@ proxy.on('error', (err, req, res) => {
   const response = res as ServerResponse;
   if ('headersSent' in response && !response.headersSent) {
     response.writeHead(502, { 'Content-Type': 'application/json' });
-    response.end(JSON.stringify({
-      statusCode: 502,
-      error: 'Bad Gateway',
-      message: '上游服务不可用',
-      timestamp: new Date().toISOString(),
-    }));
+    response.end(
+      JSON.stringify({
+        statusCode: 502,
+        error: 'Bad Gateway',
+        message: '上游服务不可用',
+        timestamp: new Date().toISOString(),
+      })
+    );
   }
 });
 
@@ -71,10 +81,13 @@ async function proxyRequest(
     // 设置代理目标
     const proxyTarget = `${target}${targetPath}`;
 
-    request.log.info({
-      from: request.url,
-      to: proxyTarget,
-    }, '代理请求');
+    request.log.info(
+      {
+        from: request.url,
+        to: proxyTarget,
+      },
+      '代理请求'
+    );
 
     // 注入用户上下文
     if (options.injectUser) {
@@ -135,12 +148,7 @@ export async function proxyRoutes(app: FastifyInstance): Promise<void> {
    * 不需要 JWT 认证(登录注册接口)
    */
   app.all('/api/auth/*', async (request, reply) => {
-    await proxyRequest(
-      request,
-      reply,
-      config.services.auth.url,
-      '/api/auth'
-    );
+    await proxyRequest(request, reply, config.services.auth.url, '/api/auth');
   });
 
   /**
@@ -148,179 +156,70 @@ export async function proxyRoutes(app: FastifyInstance): Promise<void> {
    * 路径: /api/users/*
    * 需要 JWT 认证
    */
-  app.all(
-    '/api/users/*',
-    {
-      preHandler: authenticateJWT,
-      schema: {
-        tags: ['User'],
-        security: [{ bearerAuth: [] }],
-      },
-    },
-    async (request, reply) => {
-      await proxyRequest(
-        request,
-        reply,
-        config.services.user.url,
-        '/api/users',
-        { injectUser: true }
-      );
-    }
-  );
+  app.all('/api/users/*', createRouteOptions(['User']), async (request, reply) => {
+    await proxyRequest(request, reply, config.services.user.url, '/api/users', {
+      injectUser: true,
+    });
+  });
 
   /**
    * 策略服务代理
    * 路径: /api/strategies/*
    * 需要 JWT 认证
    */
-  app.all(
-    '/api/strategies/*',
-    {
-      preHandler: authenticateJWT,
-      schema: {
-        tags: ['Strategy'],
-        security: [{ bearerAuth: [] }],
-      },
-    },
-    async (request, reply) => {
-      await proxyRequest(
-        request,
-        reply,
-        config.services.strategy.url,
-        '/api/strategies',
-        { injectUser: true }
-      );
-    }
-  );
+  app.all('/api/strategies/*', createRouteOptions(['Strategy']), async (request, reply) => {
+    await proxyRequest(request, reply, config.services.strategy.url, '/api/strategies', {
+      injectUser: true,
+    });
+  });
 
   /**
    * 交易引擎代理
    * 路径: /api/trading/*
    * 需要 JWT 认证
    */
-  app.all(
-    '/api/trading/*',
-    {
-      preHandler: authenticateJWT,
-      schema: {
-        tags: ['Trading'],
-        security: [{ bearerAuth: [] }],
-      },
-    },
-    async (request, reply) => {
-      await proxyRequest(
-        request,
-        reply,
-        config.services.trading.url,
-        '/api/trading',
-        { injectUser: true }
-      );
-    }
-  );
+  app.all('/api/trading/*', createRouteOptions(['Trading']), async (request, reply) => {
+    await proxyRequest(request, reply, config.services.trading.url, '/api/trading', {
+      injectUser: true,
+    });
+  });
 
   /**
    * 数据管道代理
    * 路径: /api/data/*
    * 需要 JWT 认证
    */
-  app.all(
-    '/api/data/*',
-    {
-      preHandler: authenticateJWT,
-      schema: {
-        tags: ['Data'],
-        security: [{ bearerAuth: [] }],
-      },
-    },
-    async (request, reply) => {
-      await proxyRequest(
-        request,
-        reply,
-        config.services.data.url,
-        '/api/data',
-        { injectUser: true }
-      );
-    }
-  );
+  app.all('/api/data/*', createRouteOptions(['Data']), async (request, reply) => {
+    await proxyRequest(request, reply, config.services.data.url, '/api/data', {
+      injectUser: true,
+    });
+  });
 
-  /**
-   * Spirit 服务代理
-   * 路径: /api/spirit/*
-   * 需要 JWT 认证
-   * 提供 AI 驱动的交易信号分析和事件流
-   */
   app.all(
     '/api/spirit/*',
-    {
-      preHandler: authenticateJWT,
-      schema: {
-        tags: ['Spirit'],
-        security: [{ bearerAuth: [] }],
-        description: 'Spirit AI 服务 - 实时信号分析与事件推送',
-      },
-    },
+    createRouteOptions(['Spirit'], 'Spirit AI 服务'),
     async (request, reply) => {
-      await proxyRequest(
-        request,
-        reply,
-        config.services.spirit.url,
-        '/api/spirit',
-        { injectUser: true }
-      );
+      await proxyRequest(request, reply, config.services.spirit.url, '/api/spirit', {
+        injectUser: true,
+      });
     }
   );
 
-  /**
-   * 健康评分服务代理 (S74)
-   * 路径: /api/health-scores/*
-   * 需要 JWT 认证
-   * 提供策略健康评分计算和查询
-   */
   app.all(
     '/api/health-scores/*',
-    {
-      preHandler: authenticateJWT,
-      schema: {
-        tags: ['HealthScore'],
-        security: [{ bearerAuth: [] }],
-        description: '策略健康评分服务 - 五维度健康评分计算',
-      },
-    },
+    createRouteOptions(['HealthScore'], '策略健康评分服务'),
     async (request, reply) => {
-      await proxyRequest(
-        request,
-        reply,
-        config.services.strategy.url,
-        '/api',
-        { injectUser: true }
-      );
+      await proxyRequest(request, reply, config.services.strategy.url, '/api', {
+        injectUser: true,
+      });
     }
   );
 
-  /**
-   * 健康评分服务代理 (根路径)
-   * 路径: /api/health-scores
-   * 用于批量查询
-   */
-  app.all(
-    '/api/health-scores',
-    {
-      preHandler: authenticateJWT,
-      schema: {
-        tags: ['HealthScore'],
-        security: [{ bearerAuth: [] }],
-      },
-    },
-    async (request, reply) => {
-      await proxyRequest(
-        request,
-        reply,
-        config.services.strategy.url,
-        '/api',
-        { injectUser: true }
-      );
-    }
-  );
+  app.all('/api/health-scores', createRouteOptions(['HealthScore']), async (request, reply) => {
+    await proxyRequest(request, reply, config.services.strategy.url, '/api', {
+      injectUser: true,
+    });
+  });
 
   app.log.info('代理路由已注册');
 }

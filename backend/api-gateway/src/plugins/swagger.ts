@@ -1,32 +1,22 @@
 import { FastifyInstance } from 'fastify';
 import fastifySwagger from '@fastify/swagger';
 import fastifySwaggerUI from '@fastify/swagger-ui';
+import { registerPlugin } from '../utils/register.js';
 
-/**
- * 注册 Swagger 文档插件
- */
 export async function registerSwagger(app: FastifyInstance): Promise<void> {
-  // 注册 Swagger 规范生成器
-  await app.register(fastifySwagger, {
+  const register = registerPlugin(app);
+
+  await register(fastifySwagger, {
     openapi: {
       info: {
         title: 'Delta Terminal API Gateway',
         description: 'Delta Terminal AI 交易终端 API 网关文档',
         version: '1.0.0',
-        contact: {
-          name: 'Delta Terminal Team',
-          email: 'support@delta-terminal.com',
-        },
+        contact: { name: 'Delta Terminal Team', email: 'support@delta-terminal.com' },
       },
       servers: [
-        {
-          url: 'http://localhost:3000',
-          description: '本地开发环境',
-        },
-        {
-          url: 'https://api.delta-terminal.com',
-          description: '生产环境',
-        },
+        { url: 'http://localhost:4000', description: '本地开发环境' },
+        { url: 'https://api.delta-terminal.com', description: '生产环境' },
       ],
       tags: [
         { name: 'Health', description: '健康检查相关接口' },
@@ -46,16 +36,11 @@ export async function registerSwagger(app: FastifyInstance): Promise<void> {
           },
         },
       },
-      security: [
-        {
-          bearerAuth: [],
-        },
-      ],
+      security: [{ bearerAuth: [] }],
     },
   });
 
-  // 注册 Swagger UI
-  await app.register(fastifySwaggerUI, {
+  await register(fastifySwaggerUI, {
     routePrefix: '/docs',
     uiConfig: {
       docExpansion: 'list',
@@ -67,16 +52,16 @@ export async function registerSwagger(app: FastifyInstance): Promise<void> {
       tryItOutEnabled: true,
     },
     uiHooks: {
-      onRequest: function (request, reply, next) {
+      onRequest: function (_req: unknown, _rep: unknown, next: () => void) {
         next();
       },
-      preHandler: function (request, reply, next) {
+      preHandler: function (_req: unknown, _rep: unknown, next: () => void) {
         next();
       },
     },
     staticCSP: true,
-    transformStaticCSP: (header) => header,
+    transformStaticCSP: (header: string) => header,
   });
 
-  app.log.info('Swagger 文档已注册: http://localhost:3000/docs');
+  app.log.info('Swagger 文档已注册: http://localhost:4000/docs');
 }

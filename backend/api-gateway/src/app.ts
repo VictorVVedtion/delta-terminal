@@ -8,6 +8,7 @@ import { registerJWT } from './middleware/auth.js';
 import { loggerMiddleware } from './middleware/logger.js';
 import { registerSwagger } from './plugins/swagger.js';
 import { registerRoutes } from './routes/index.js';
+import { registerPlugin } from './utils/register.js';
 
 /**
  * 创建 Fastify 应用实例
@@ -34,8 +35,9 @@ export async function buildApp(): Promise<FastifyInstance> {
     trustProxy: true,
   });
 
-  // 注册安全头插件
-  await app.register(helmet, {
+  const register = registerPlugin(app);
+
+  await register(helmet, {
     contentSecurityPolicy: {
       directives: {
         defaultSrc: ["'self'"],
@@ -46,8 +48,7 @@ export async function buildApp(): Promise<FastifyInstance> {
     },
   });
 
-  // 注册压缩插件
-  await app.register(compress, {
+  await register(compress, {
     global: true,
     threshold: 1024, // 仅压缩大于 1KB 的响应
   });
@@ -62,15 +63,18 @@ export async function buildApp(): Promise<FastifyInstance> {
 
   // 全局错误处理
   app.setErrorHandler((error, request, reply) => {
-    request.log.error({
-      error: {
-        name: error.name,
-        message: error.message,
-        stack: error.stack,
+    request.log.error(
+      {
+        error: {
+          name: error.name,
+          message: error.message,
+          stack: error.stack,
+        },
+        method: request.method,
+        url: request.url,
       },
-      method: request.method,
-      url: request.url,
-    }, '请求处理错误');
+      '请求处理错误'
+    );
 
     // 处理验证错误
     if (error.validation) {
@@ -107,9 +111,7 @@ export async function buildApp(): Promise<FastifyInstance> {
     return reply.code(error.statusCode || 500).send({
       statusCode: error.statusCode || 500,
       error: error.name || 'Internal Server Error',
-      message: config.env === 'production'
-        ? '服务器内部错误'
-        : error.message,
+      message: config.env === 'production' ? '服务器内部错误' : error.message,
       timestamp: new Date().toISOString(),
     });
   });
@@ -137,7 +139,7 @@ export async function buildApp(): Promise<FastifyInstance> {
     instance.log.info('开始优雅关闭...');
 
     // 执行所有关闭监听器
-    await Promise.all(closeListeners.map(listener => listener()));
+    await Promise.all(closeListeners.map((listener) => listener()));
 
     instance.log.info('优雅关闭完成');
   });

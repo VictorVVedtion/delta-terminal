@@ -1,12 +1,10 @@
 import { FastifyInstance } from 'fastify';
 import fastifyCors from '@fastify/cors';
 import { config } from '../config/index.js';
+import { registerPlugin } from '../utils/register.js';
 
-/**
- * 注册 CORS 插件
- */
 export async function registerCors(app: FastifyInstance): Promise<void> {
-  await app.register(fastifyCors, {
+  await registerPlugin(app)(fastifyCors, {
     origin: config.cors.origin,
     credentials: config.cors.credentials,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],

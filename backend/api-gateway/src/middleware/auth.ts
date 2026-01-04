@@ -2,12 +2,10 @@ import { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
 import fastifyJwt from '@fastify/jwt';
 import { config } from '../config/index.js';
 import { JWTPayload, AuthenticatedRequest } from '../types/index.js';
+import { registerPlugin } from '../utils/register.js';
 
-/**
- * 注册 JWT 插件
- */
 export async function registerJWT(app: FastifyInstance): Promise<void> {
-  await app.register(fastifyJwt, {
+  await registerPlugin(app)(fastifyJwt, {
     secret: config.jwt.secret,
     sign: {
       expiresIn: config.jwt.expiresIn,
@@ -21,10 +19,7 @@ export async function registerJWT(app: FastifyInstance): Promise<void> {
  * JWT 认证装饰器
  * 验证请求中的 JWT token 并提取用户信息
  */
-export async function authenticateJWT(
-  request: FastifyRequest,
-  reply: FastifyReply
-): Promise<void> {
+export async function authenticateJWT(request: FastifyRequest, reply: FastifyReply): Promise<void> {
   try {
     // 从 Authorization header 中提取 token
     const authHeader = request.headers.authorization;
@@ -49,22 +44,27 @@ export async function authenticateJWT(
 
     const token = authHeader.substring(7);
 
-    // 验证 token
-    const decoded = await request.server.jwt.verify<JWTPayload>(token);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const decoded = (await (request.server as any).jwt.verify(token)) as JWTPayload;
 
     // 将用户信息附加到请求对象
     (request as AuthenticatedRequest).user = decoded;
 
-    request.log.info({
-      userId: decoded.userId,
-      email: decoded.email,
-    }, 'JWT 认证成功');
-
+    request.log.info(
+      {
+        userId: decoded.userId,
+        email: decoded.email,
+      },
+      'JWT 认证成功'
+    );
   } catch (error) {
     if (error instanceof Error) {
-      request.log.warn({
-        error: error.message,
-      }, 'JWT 认证失败');
+      request.log.warn(
+        {
+          error: error.message,
+        },
+        'JWT 认证失败'
+      );
 
       if (error.message.includes('expired')) {
         return reply.code(401).send({
