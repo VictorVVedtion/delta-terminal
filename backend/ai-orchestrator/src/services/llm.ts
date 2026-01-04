@@ -20,7 +20,10 @@ import { getModel, calculateCost } from './config.js'
 class ThinkingStepExtractor {
   private stepPatterns = [
     { pattern: /^(首先|让我|先|OK|好的|理解|分析问题|看看|思考|了解)/i, title: '理解问题' },
-    { pattern: /(数据|指标|价格|行情|趋势|市场|技术分析|基本面|K线|均线|MACD|RSI)/i, title: '分析数据' },
+    {
+      pattern: /(数据|指标|价格|行情|趋势|市场|技术分析|基本面|K线|均线|MACD|RSI)/i,
+      title: '分析数据',
+    },
     { pattern: /(策略|方案|建议|推荐|参数|配置|设置|逻辑|规则)/i, title: '设计方案' },
     { pattern: /(风险|止损|止盈|仓位|资金管理|回撤|波动|安全)/i, title: '评估风险' },
     { pattern: /(因此|所以|总结|综上|最终|结论|建议|综合)/i, title: '生成结论' },
@@ -42,7 +45,9 @@ class ThinkingStepExtractor {
       const completedStep: ThinkingStep = {
         step: this.currentStep,
         title: this.currentTitle || this.getDefaultTitle(this.currentStep),
-        content: this.getStepSummary(this.currentContent.slice(0, this.currentContent.length - reasoningChunk.length)),
+        content: this.getStepSummary(
+          this.currentContent.slice(0, this.currentContent.length - reasoningChunk.length)
+        ),
         status: 'completed',
         duration: Date.now() - this.stepStartTime,
       }
@@ -104,7 +109,8 @@ class ThinkingStepExtractor {
   }
 
   private detectNewStep(chunk: string): { title: string } | null {
-    const hasNewParagraph = chunk.includes('\n\n') || (chunk.includes('\n') && this.currentContent.length > 150)
+    const hasNewParagraph =
+      chunk.includes('\n\n') || (chunk.includes('\n') && this.currentContent.length > 150)
 
     if (!hasNewParagraph && this.currentContent.length < 200) {
       return null
@@ -177,7 +183,7 @@ export class LLMProxyService {
     const response = await fetch(`${this.apiUrl}/chat/completions`, {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${this.apiKey}`,
+        Authorization: `Bearer ${this.apiKey}`,
         'Content-Type': 'application/json',
         'HTTP-Referer': 'https://delta-terminal.app',
         'X-Title': 'Delta Terminal',
@@ -192,11 +198,13 @@ export class LLMProxyService {
     })
 
     if (!response.ok) {
-      const errorData = await response.json().catch(() => ({})) as { error?: { message?: string } }
+      const errorData = (await response.json().catch(() => ({}))) as {
+        error?: { message?: string }
+      }
       throw new Error(errorData.error?.message || `API Error: ${response.status}`)
     }
 
-    const data = await response.json() as {
+    const data = (await response.json()) as {
       id?: string
       choices?: Array<{ message?: { content?: string }; finish_reason?: string }>
       usage?: { prompt_tokens?: number; completion_tokens?: number; total_tokens?: number }
@@ -208,15 +216,16 @@ export class LLMProxyService {
       inputTokens: usage.prompt_tokens || 0,
       outputTokens: usage.completion_tokens || 0,
       totalTokens: usage.total_tokens || 0,
-      totalCost: modelInfo ? calculateCost(modelInfo, usage.prompt_tokens || 0, usage.completion_tokens || 0) : 0,
+      totalCost: modelInfo
+        ? calculateCost(modelInfo, usage.prompt_tokens || 0, usage.completion_tokens || 0)
+        : 0,
       model,
       timestamp: Date.now(),
     }
 
     const rawFinishReason = data.choices?.[0]?.finish_reason
     const finishReason: 'stop' | 'length' | 'error' =
-      rawFinishReason === 'length' ? 'length' :
-      rawFinishReason === 'error' ? 'error' : 'stop'
+      rawFinishReason === 'length' ? 'length' : rawFinishReason === 'error' ? 'error' : 'stop'
 
     return {
       id: (data.id as string) || `chat_${Date.now()}`,
@@ -256,7 +265,7 @@ export class LLMProxyService {
     const response = await fetch(`${this.apiUrl}/chat/completions`, {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${this.apiKey}`,
+        Authorization: `Bearer ${this.apiKey}`,
         'Content-Type': 'application/json',
         'HTTP-Referer': 'https://delta-terminal.app',
         'X-Title': 'Delta Terminal',
@@ -271,7 +280,9 @@ export class LLMProxyService {
     })
 
     if (!response.ok) {
-      const errorData = await response.json().catch(() => ({})) as { error?: { message?: string } }
+      const errorData = (await response.json().catch(() => ({}))) as {
+        error?: { message?: string }
+      }
       yield {
         type: 'error',
         data: { error: errorData.error?.message || 'AI 服务暂时不可用' },
@@ -400,7 +411,6 @@ export class LLMProxyService {
 
       yield { type: 'usage', data: { usage: usageStats } }
       yield { type: 'done', data: {} }
-
     } finally {
       reader.releaseLock()
     }
@@ -414,14 +424,14 @@ export class LLMProxyService {
     try {
       const response = await fetch(`${this.apiUrl}/models`, {
         method: 'GET',
-        headers: { 'Authorization': `Bearer ${this.apiKey}` },
+        headers: { Authorization: `Bearer ${this.apiKey}` },
       })
 
       if (!response.ok) {
         return { healthy: false, latency: Date.now() - start }
       }
 
-      const data = await response.json() as { data?: Array<unknown> }
+      const data = (await response.json()) as { data?: Array<unknown> }
       return {
         healthy: true,
         latency: Date.now() - start,
@@ -433,5 +443,135 @@ export class LLMProxyService {
   }
 }
 
+// =============================================================================
+// Fallback 机制
+// =============================================================================
+
+export interface FallbackConfig {
+  primaryModel: string
+  fallbackModels: string[]
+  maxRetries?: number
+  retryDelayMs?: number
+}
+
+export interface FallbackResult<T> {
+  result: T
+  usedModel: string
+  fallbackUsed: boolean
+  attempts: number
+  errors: Array<{ model: string; error: string }>
+}
+
+export class LLMProxyWithFallback {
+  private proxy: LLMProxyService
+
+  constructor() {
+    this.proxy = new LLMProxyService()
+  }
+
+  async chatWithFallback(
+    request: ChatRequest,
+    fallbackConfig: FallbackConfig
+  ): Promise<FallbackResult<ChatResponse>> {
+    const { primaryModel, fallbackModels, maxRetries = 1, retryDelayMs = 500 } = fallbackConfig
+    const allModels = [primaryModel, ...fallbackModels]
+    const errors: Array<{ model: string; error: string }> = []
+    let attempts = 0
+
+    for (const model of allModels) {
+      for (let retry = 0; retry <= maxRetries; retry++) {
+        attempts++
+        try {
+          const result = await this.proxy.chat({ ...request, model })
+          return {
+            result,
+            usedModel: model,
+            fallbackUsed: model !== primaryModel,
+            attempts,
+            errors,
+          }
+        } catch (err) {
+          const errorMsg = err instanceof Error ? err.message : String(err)
+          errors.push({ model, error: errorMsg })
+
+          if (retry < maxRetries) {
+            await this.delay(retryDelayMs * (retry + 1))
+          }
+        }
+      }
+    }
+
+    throw new Error(
+      `All models failed. Tried: ${allModels.join(', ')}. Errors: ${errors.map((e) => `${e.model}: ${e.error}`).join('; ')}`
+    )
+  }
+
+  async *chatStreamWithFallback(
+    request: ChatRequest,
+    fallbackConfig: FallbackConfig
+  ): AsyncGenerator<StreamChunk | { type: 'fallback'; data: { from: string; to: string } }> {
+    const { primaryModel, fallbackModels, maxRetries = 1, retryDelayMs = 500 } = fallbackConfig
+    const allModels = [primaryModel, ...fallbackModels]
+    const errors: Array<{ model: string; error: string }> = []
+
+    for (let i = 0; i < allModels.length; i++) {
+      const model = allModels[i]
+
+      for (let retry = 0; retry <= maxRetries; retry++) {
+        try {
+          let hasError = false
+          const chunks: StreamChunk[] = []
+
+          for await (const chunk of this.proxy.chatStream({ ...request, model })) {
+            if (chunk.type === 'error') {
+              hasError = true
+              errors.push({ model, error: chunk.data?.error || 'Unknown stream error' })
+              break
+            }
+            chunks.push(chunk)
+          }
+
+          if (!hasError) {
+            if (i > 0) {
+              yield { type: 'fallback', data: { from: primaryModel, to: model } }
+            }
+            for (const chunk of chunks) {
+              yield chunk
+            }
+            return
+          }
+
+          if (retry < maxRetries) {
+            await this.delay(retryDelayMs * (retry + 1))
+          }
+        } catch (err) {
+          const errorMsg = err instanceof Error ? err.message : String(err)
+          errors.push({ model, error: errorMsg })
+
+          if (retry < maxRetries) {
+            await this.delay(retryDelayMs * (retry + 1))
+          }
+        }
+      }
+    }
+
+    yield {
+      type: 'error',
+      data: {
+        error: `All models failed: ${errors.map((e) => `${e.model}: ${e.error}`).join('; ')}`,
+      },
+    }
+  }
+
+  async healthCheck(): Promise<{ healthy: boolean; latency: number; models?: number }> {
+    return this.proxy.healthCheck()
+  }
+
+  private delay(ms: number): Promise<void> {
+    return new Promise((resolve) => setTimeout(resolve, ms))
+  }
+}
+
 // 单例导出
 export const llmProxy = new LLMProxyService()
+export const llmProxyWithFallback = new LLMProxyWithFallback()

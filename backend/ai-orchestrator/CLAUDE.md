@@ -201,14 +201,45 @@ data: {"usage": {"input_tokens": 100, "output_tokens": 200}}
 
 ---
 
+## 模型 Fallback 机制
+
+已实现自动 fallback 功能，当主模型调用失败时自动切换到备选模型：
+
+```typescript
+// src/services/llm.ts
+interface FallbackConfig {
+  primaryModel: string // 主模型
+  fallbackModels: string[] // 备选模型列表
+  maxRetries: number // 每个模型最大重试次数
+  retryDelayMs: number // 重试延迟
+}
+
+// 使用方式
+const result = await llmProxyWithFallback.chatWithFallback(request, {
+  primaryModel: 'claude-3-5-sonnet',
+  fallbackModels: ['gpt-4-turbo', 'claude-3-haiku'],
+  maxRetries: 1,
+  retryDelayMs: 500,
+})
+```
+
+**特性**:
+
+- 自动尝试备选模型直到成功
+- 支持流式和非流式调用
+- 返回实际使用的模型信息
+- 流式模式发送 `fallback` 事件通知切换
+
+---
+
 ## 待完善
 
 - [ ] 多模型负载均衡
 - [ ] 配额计费系统
 - [ ] 技能市场
 - [ ] 上下文窗口优化
-- [ ] 模型 fallback 机制
+- [x] ~~模型 fallback 机制~~ ✅ 已完成
 
 ---
 
-**最后更新**: 2025-12-31
+**最后更新**: 2025-01-03

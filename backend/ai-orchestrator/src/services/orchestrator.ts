@@ -14,7 +14,7 @@ import type {
 } from '../types/index.js'
 import { quotaService } from './quota.js'
 import { modelRouter } from './router.js'
-import { llmProxy } from './llm.js'
+import { llmProxyWithFallback, type FallbackConfig } from './llm.js'
 import { getModel, TASK_TYPES } from './config.js'
 
 // =============================================================================
@@ -27,7 +27,7 @@ export interface OrchestrateRequest {
   conversationId?: string
   messages: Array<{ role: 'system' | 'user' | 'assistant'; content: string }>
   taskType?: AITaskType
-  model?: string  // 用户指定的模型（可选）
+  model?: string // 用户指定的模型（可选）
   maxTokens?: number
   temperature?: number
   streaming?: boolean
@@ -42,9 +42,12 @@ export interface OrchestrateResult {
   response?: ChatResponse
   error?: string
   modelUsed: string
+  fallbackUsed?: boolean
+  attempts?: number
   routingDecision: {
     requestedModel?: string
     selectedModel: string
+    fallbackModels: string[]
     reason: string
   }
 }
@@ -71,6 +74,7 @@ export class OrchestratorService {
           routingDecision: {
             requestedModel: request.model,
             selectedModel: '',
+            fallbackModels: [],
             reason: accessCheck.reason || '权限检查失败',
           },
         }
@@ -80,7 +84,7 @@ export class OrchestratorService {
       const routing = this.routeModel(request, accessCheck.userStatus!)
       console.log(`[Orchestrator] Model routing: ${routing.selectedModel} (${routing.reason})`)
 
-      // 3. 调用 LLM
+      // 3. 调用 LLM (with fallback)
       const chatRequest: ChatRequest = {
         messages: request.messages,
         model: routing.selectedModel,
@@ -90,7 +94,24 @@ export class OrchestratorService {
         streaming: false,
       }
 
-      const response = await llmProxy.chat(chatRequest)
+      const fallbackConfig: FallbackConfig = {
+        primaryModel: routing.selectedModel,
+        fallbackModels: routing.fallbackModels,
+        maxRetries: 1,
+        retryDelayMs: 500,
+      }
+
+      const fallbackResult = await llmProxyWithFallback.chatWithFallback(
+        chatRequest,
+        fallbackConfig
+      )
+      const response = fallbackResult.result
+
+      if (fallbackResult.fallbackUsed) {
+        console.log(
+          `[Orchestrator] Fallback used: ${routing.selectedModel} -> ${fallbackResult.usedModel}`
+        )
+      }
 
       // 4. 记录使用量
       await quotaService.recordUsage(request.userId, response.usage)
@@ -99,10 +120,11 @@ export class OrchestratorService {
       return {
         success: true,
         response,
-        modelUsed: routing.selectedModel,
+        modelUsed: fallbackResult.usedModel,
+        fallbackUsed: fallbackResult.fallbackUsed,
+        attempts: fallbackResult.attempts,
         routingDecision: routing,
       }
-
     } catch (error) {
       console.error('[Orchestrator] Error:', error)
       return {
@@ -112,6 +134,7 @@ export class OrchestratorService {
         routingDecision: {
           requestedModel: request.model,
           selectedModel: '',
+          fallbackModels: [],
           reason: '服务异常',
         },
       }
@@ -137,7 +160,7 @@ export class OrchestratorService {
       const routing = this.routeModel(request, accessCheck.userStatus!)
       console.log(`[Orchestrator] Stream model routing: ${routing.selectedModel}`)
 
-      // 3. 调用 LLM 流式接口
+      // 3. 调用 LLM 流式接口 (with fallback)
       const chatRequest: ChatRequest = {
         messages: request.messages,
         model: routing.selectedModel,
@@ -147,10 +170,23 @@ export class OrchestratorService {
         streaming: true,
       }
 
+      const fallbackConfig: FallbackConfig = {
+        primaryModel: routing.selectedModel,
+        fallbackModels: routing.fallbackModels,
+        maxRetries: 1,
+        retryDelayMs: 500,
+      }
+
       let lastUsage: UsageStats | undefined
 
-      for await (const chunk of llmProxy.chatStream(chatRequest)) {
-        // 捕获使用统计
+      for await (const chunk of llmProxyWithFallback.chatStreamWithFallback(
+        chatRequest,
+        fallbackConfig
+      )) {
+        if (chunk.type === 'fallback') {
+          console.log(`[Orchestrator] Stream fallback: ${chunk.data.from} -> ${chunk.data.to}`)
+          continue
+        }
         if (chunk.type === 'usage' && chunk.data.usage) {
           lastUsage = chunk.data.usage
         }
@@ -161,7 +197,6 @@ export class OrchestratorService {
       if (lastUsage) {
         await quotaService.recordUsage(request.userId, lastUsage)
       }
-
     } catch (error) {
       console.error('[Orchestrator] Stream error:', error)
       yield {
@@ -185,7 +220,7 @@ export class OrchestratorService {
     orchestrator: boolean
     llm: { healthy: boolean; latency: number; models?: number }
   }> {
-    const llmHealth = await llmProxy.healthCheck()
+    const llmHealth = await llmProxyWithFallback.healthCheck()
     return {
       orchestrator: true,
       llm: llmHealth,
@@ -234,22 +269,24 @@ export class OrchestratorService {
   private routeModel(
     request: OrchestrateRequest,
     userStatus: UserStatus
-  ): { requestedModel?: string; selectedModel: string; reason: string } {
+  ): { requestedModel?: string; selectedModel: string; fallbackModels: string[]; reason: string } {
     const taskType = request.taskType || 'chat'
 
-    // 如果用户指定了模型且有权限，使用指定模型
+    const fallbackModels = modelRouter.getAlternativeModels(taskType)
+
     if (request.model) {
       const model = getModel(request.model)
       if (model) {
-        // 验证模型是否适合任务
         const validation = modelRouter.validateModelForTask(request.model, taskType)
         if (validation.valid) {
           return {
             requestedModel: request.model,
             selectedModel: request.model,
-            reason: validation.warnings.length > 0
-              ? `用户指定 (警告: ${validation.warnings.join(', ')})`
-              : '用户指定模型',
+            fallbackModels,
+            reason:
+              validation.warnings.length > 0
+                ? `用户指定 (警告: ${validation.warnings.join(', ')})`
+                : '用户指定模型',
           }
         }
       }
@@ -274,6 +311,7 @@ export class OrchestratorService {
     return {
       requestedModel: request.model,
       selectedModel,
+      fallbackModels,
       reason,
     }
   }
