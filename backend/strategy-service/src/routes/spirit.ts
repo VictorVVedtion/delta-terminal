@@ -34,6 +34,9 @@ export const spiritRoutes: FastifyPluginAsync = async (fastify) => {
     }
   });
 
+  // Import emitter from app instance (will be set in app.ts)
+  let emitter: any = null;
+
   sub.on('message', (channel, message) => {
     if (channel === 'spirit:events') {
       try {
@@ -63,6 +66,11 @@ export const spiritRoutes: FastifyPluginAsync = async (fastify) => {
             client.send(payload);
           }
         });
+
+        // Broadcast to SSE clients via emitter
+        if (emitter) {
+          emitter.broadcastEvent(event);
+        }
 
         // Log high priority events
         if (event.priority === 'p0' || event.priority === 'p1') {
@@ -103,7 +111,196 @@ export const spiritRoutes: FastifyPluginAsync = async (fastify) => {
     };
   });
 
+  // GET /spirit/stream - SSE 端点
+  fastify.get('/spirit/stream', async (request, reply) => {
+    // 设置 SSE headers
+    reply.raw.writeHead(200, {
+      'Content-Type': 'text/event-stream',
+      'Cache-Control': 'no-cache',
+      'Connection': 'keep-alive',
+      'X-Accel-Buffering': 'no' // 禁用 nginx 缓冲
+    });
+
+    // 获取 emitter 实例
+    const appEmitter = (fastify as any).spiritEmitter;
+    if (!appEmitter) {
+      fastify.log.error('Spirit emitter not initialized');
+      reply.raw.end();
+      return;
+    }
+
+    // 注册连接
+    const connectionId = appEmitter.registerConnection(reply);
+
+    // 发送初始连接消息
+    reply.raw.write(`event: connected\n`);
+    reply.raw.write(`data: ${JSON.stringify({ connectionId, timestamp: Date.now() })}\n\n`);
+
+    // 更新 emitter 引用 (如果还未设置)
+    if (!emitter) {
+      emitter = appEmitter;
+    }
+
+    // 监听客户端断开连接
+    request.raw.on('close', () => {
+      appEmitter.removeConnection(connectionId);
+      fastify.log.debug({ connectionId }, 'SSE client disconnected');
+    });
+
+    request.raw.on('error', (err) => {
+      fastify.log.error({ err, connectionId }, 'SSE connection error');
+      appEmitter.removeConnection(connectionId);
+    });
+  });
+
+  // GET /spirit/connections - 获取连接统计
+  fastify.get('/spirit/connections', async () => {
+    const appEmitter = (fastify as any).spiritEmitter;
+    if (!appEmitter) {
+      return { total: 0, connections: [] };
+    }
+    return appEmitter.getConnectionStats();
+  });
+
   // WebSocket endpoint 已迁移至 Supabase Realtime
   // 前端直接连接 Supabase Realtime 订阅 spirit_events 表的 INSERT 事件
   // 保留此注释以供参考
+
+  // --- 对话功能 API ---
+
+  /**
+   * POST /spirit/message - 发送消息到 SPIRIT 引擎
+   * 支持多轮对话和上下文记忆
+   */
+  fastify.post<{
+    Body: {
+      userId: string;
+      sessionId?: string;
+      content: string;
+      metadata?: Record<string, any>;
+    };
+  }>('/spirit/message', async (request, reply) => {
+    const { userId, sessionId, content, metadata } = request.body;
+
+    if (!userId || !content) {
+      return reply.code(400).send({
+        success: false,
+        error: 'userId and content are required',
+      });
+    }
+
+    try {
+      // 获取 DecisionEngine 实例
+      const daemon = (fastify as any).spiritDaemon;
+      if (!daemon) {
+        return reply.code(500).send({
+          success: false,
+          error: 'Spirit daemon not initialized',
+        });
+      }
+
+      const engine = daemon.getEngine();
+
+      // 处理消息
+      const response = await engine.handleMessage({
+        userId,
+        sessionId,
+        content,
+        metadata,
+      });
+
+      return reply.send({
+        success: true,
+        data: response,
+      });
+    } catch (err) {
+      fastify.log.error({ err, userId, sessionId }, 'Failed to handle message');
+      return reply.code(500).send({
+        success: false,
+        error: (err as Error).message,
+      });
+    }
+  });
+
+  /**
+   * GET /spirit/session/:sessionId - 获取会话统计
+   */
+  fastify.get<{
+    Params: { sessionId: string };
+  }>('/spirit/session/:sessionId', async (request, reply) => {
+    const { sessionId } = request.params;
+
+    try {
+      const daemon = (fastify as any).spiritDaemon;
+      if (!daemon) {
+        return reply.code(500).send({
+          success: false,
+          error: 'Spirit daemon not initialized',
+        });
+      }
+
+      const engine = daemon.getEngine();
+      const stats = await engine.getSessionStats(sessionId);
+
+      return reply.send({
+        success: true,
+        data: stats,
+      });
+    } catch (err) {
+      fastify.log.error({ err, sessionId }, 'Failed to get session stats');
+      return reply.code(500).send({
+        success: false,
+        error: (err as Error).message,
+      });
+    }
+  });
+
+  /**
+   * POST /spirit/session/:sessionId/resume - 恢复会话
+   */
+  fastify.post<{
+    Params: { sessionId: string };
+    Body: { userId: string };
+  }>('/spirit/session/:sessionId/resume', async (request, reply) => {
+    const { sessionId } = request.params;
+    const { userId } = request.body;
+
+    if (!userId) {
+      return reply.code(400).send({
+        success: false,
+        error: 'userId is required',
+      });
+    }
+
+    try {
+      const daemon = (fastify as any).spiritDaemon;
+      if (!daemon) {
+        return reply.code(500).send({
+          success: false,
+          error: 'Spirit daemon not initialized',
+        });
+      }
+
+      const engine = daemon.getEngine();
+      const resumeData = await engine.resumeDialogue(userId, sessionId);
+
+      if (!resumeData) {
+        return reply.code(404).send({
+          success: false,
+          error: 'Session not found or cannot be resumed',
+        });
+      }
+
+      return reply.send({
+        success: true,
+        data: resumeData,
+      });
+    } catch (err) {
+      fastify.log.error({ err, sessionId, userId }, 'Failed to resume session');
+      return reply.code(500).send({
+        success: false,
+        error: (err as Error).message,
+      });
+    }
+  });
 };

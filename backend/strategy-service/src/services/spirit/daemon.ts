@@ -17,7 +17,7 @@ export class SpiritDaemon {
     this.logger = logger;
     this.queue = new SpiritQueue(logger);
     this.emitter = new SpiritEmitter(logger);
-    this.engine = new DecisionEngine();
+    this.engine = new DecisionEngine(logger); // 传递 logger 以启用上下文和对话管理
     this.llm = new LLMAnalyzer();
   }
 
@@ -174,6 +174,14 @@ export class SpiritDaemon {
     this.logger.info('Stopping Spirit Daemon...');
     await this.queue.close();
     await this.emitter.close();
+    await this.engine.close(); // 关闭上下文和对话管理器
     this.isRunning = false;
+  }
+
+  /**
+   * 获取 DecisionEngine 实例（用于外部调用对话功能）
+   */
+  public getEngine(): DecisionEngine {
+    return this.engine;
   }
 }

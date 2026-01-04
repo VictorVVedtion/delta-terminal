@@ -1,13 +1,15 @@
 'use client'
 
 import React from 'react'
-import { Activity, Radio, AlertTriangle } from 'lucide-react'
-import { useSpiritStore } from '@/store/spiritStore'
+import { Activity, Radio, AlertTriangle, Wifi, WifiOff } from 'lucide-react'
+import { useSpiritStore, selectConnectionStatus, selectReconnectAttempts } from '@/store/spiritStore'
 import { cn } from '@/lib/utils'
 
 export function SpiritStatusBar() {
   const { currentState, lastEvent, lastHeartbeat } = useSpiritStore()
-  
+  const connectionStatus = useSpiritStore(selectConnectionStatus)
+  const reconnectAttempts = useSpiritStore(selectReconnectAttempts)
+
   // Calculate latency (mock for now, or based on timestamp diff)
   const latency = lastEvent ? Date.now() - lastEvent.timestamp : 0
   const isAlive = Date.now() - lastHeartbeat < 15000
@@ -25,8 +27,13 @@ export function SpiritStatusBar() {
   }
 
   const getStatusText = () => {
+    // 优先显示连接状态
+    if (connectionStatus === 'connecting') return 'Connecting...'
+    if (connectionStatus === 'reconnecting') return `Reconnecting (${reconnectAttempts})`
+    if (connectionStatus === 'disconnected') return 'OFFLINE'
+
     if (!isAlive) return 'OFFLINE'
-    
+
     switch (currentState) {
       case 'dormant': return 'Spirit Sleeping'
       case 'monitoring': return 'Monitoring Market'
@@ -35,6 +42,16 @@ export function SpiritStatusBar() {
       case 'alerting': return 'RISK DETECTED'
       case 'error': return 'System Error'
       default: return 'Initializing...'
+    }
+  }
+
+  const getConnectionIcon = () => {
+    if (connectionStatus === 'connected') {
+      return <Wifi className="h-3 w-3 text-green-400" />
+    } else if (connectionStatus === 'connecting' || connectionStatus === 'reconnecting') {
+      return <Wifi className="h-3 w-3 text-yellow-400 animate-pulse" />
+    } else {
+      return <WifiOff className="h-3 w-3 text-red-400" />
     }
   }
 
@@ -65,6 +82,12 @@ export function SpiritStatusBar() {
         <span className="truncate max-w-[200px]">
           {lastEvent ? lastEvent.title : 'No recent activity'}
         </span>
+      </div>
+
+      {/* Connection Status */}
+      <div className="hidden sm:flex items-center gap-1.5 text-muted-foreground border-l border-white/10 pl-4">
+        {getConnectionIcon()}
+        <span className="capitalize">{connectionStatus}</span>
       </div>
 
       {/* Latency (Visible only on desktop) */}

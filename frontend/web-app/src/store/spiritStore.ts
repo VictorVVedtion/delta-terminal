@@ -44,6 +44,11 @@ interface SpiritPreferences {
 }
 
 /**
+ * 连接状态枚举
+ */
+export type ConnectionStatus = 'connecting' | 'connected' | 'disconnected' | 'reconnecting'
+
+/**
  * 运行时状态 (非持久化)
  */
 interface SpiritRuntimeState {
@@ -52,6 +57,10 @@ interface SpiritRuntimeState {
   history: SpiritEvent[]
   lastHeartbeat: number
   isConnected: boolean
+  // SSE 连接状态
+  connectionStatus: ConnectionStatus
+  connectionId: string | null
+  reconnectAttempts: number
 }
 
 /**
@@ -64,6 +73,12 @@ interface SpiritStore extends SpiritRuntimeState, SpiritPreferences {
   checkHeartbeat: () => void
   setConnected: (connected: boolean) => void
   clearHistory: () => void
+
+  // SSE 连接状态操作
+  setConnectionStatus: (status: ConnectionStatus) => void
+  setConnectionId: (id: string | null) => void
+  incrementReconnectAttempts: () => void
+  resetReconnectAttempts: () => void
 
   // 偏好设置操作
   toggleNotification: (priority: 'p0' | 'p1' | 'p2') => void
@@ -94,6 +109,9 @@ const DEFAULT_RUNTIME_STATE: SpiritRuntimeState = {
   history: [],
   lastHeartbeat: 0,
   isConnected: false,
+  connectionStatus: 'disconnected',
+  connectionId: null,
+  reconnectAttempts: 0,
 }
 
 // ============================================
@@ -165,6 +183,21 @@ export const useSpiritStore = create<SpiritStore>()(
 
       clearHistory: () => set({ history: [], lastEvent: null }),
 
+      // ========== SSE 连接状态操作 ==========
+
+      setConnectionStatus: (status: ConnectionStatus) =>
+        set({
+          connectionStatus: status,
+          isConnected: status === 'connected'
+        }),
+
+      setConnectionId: (id: string | null) => set({ connectionId: id }),
+
+      incrementReconnectAttempts: () =>
+        set((state) => ({ reconnectAttempts: state.reconnectAttempts + 1 })),
+
+      resetReconnectAttempts: () => set({ reconnectAttempts: 0 }),
+
       // ========== 偏好设置操作 ==========
 
       toggleNotification: (priority: 'p0' | 'p1' | 'p2') =>
@@ -218,6 +251,21 @@ export const selectLastEvent = (state: SpiritStore) => state.lastEvent
  * 获取连接状态
  */
 export const selectIsConnected = (state: SpiritStore) => state.isConnected
+
+/**
+ * 获取连接状态 (详细)
+ */
+export const selectConnectionStatus = (state: SpiritStore) => state.connectionStatus
+
+/**
+ * 获取连接 ID
+ */
+export const selectConnectionId = (state: SpiritStore) => state.connectionId
+
+/**
+ * 获取重连次数
+ */
+export const selectReconnectAttempts = (state: SpiritStore) => state.reconnectAttempts
 
 /**
  * 获取通知偏好设置
