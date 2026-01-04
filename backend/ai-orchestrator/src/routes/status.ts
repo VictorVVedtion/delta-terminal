@@ -1,13 +1,17 @@
 /**
- * Status API 路由
- *
- * 用户 AI 状态、配置、健康检查
+ * Status API 路由 - 用户 AI 状态、配置、健康检查
  */
 
-import type { FastifyInstance, FastifyRequest } from 'fastify'
+import type { FastifyInstance } from 'fastify'
 import { orchestrator } from '../services/orchestrator.js'
-import { AI_MODELS, TASK_TYPES, getModelsByTier, getModelsByCapability } from '../services/config.js'
+import {
+  AI_MODELS,
+  TASK_TYPES,
+  getModelsByTier,
+  getModelsByCapability,
+} from '../services/config.js'
 import { skillRegistry } from '../skills/registry.js'
+import { getUserId } from '../services/auth.js'
 
 // =============================================================================
 // 路由注册
@@ -62,16 +66,16 @@ export async function statusRoutes(fastify: FastifyInstance) {
     return reply.send({
       success: true,
       data: {
-        skills: skills.map(s => ({
+        skills: skills.map((s) => ({
           id: s.id,
           name: s.name,
           category: s.category,
           description: s.description,
         })),
         byCategory: {
-          intelligence: skillRegistry.listByCategory('intelligence').map(s => s.id),
-          action: skillRegistry.listByCategory('action').map(s => s.id),
-          query: skillRegistry.listByCategory('query').map(s => s.id),
+          intelligence: skillRegistry.listByCategory('intelligence').map((s) => s.id),
+          action: skillRegistry.listByCategory('action').map((s) => s.id),
+          query: skillRegistry.listByCategory('query').map((s) => s.id),
         },
       },
     })
@@ -126,13 +130,4 @@ export async function statusRoutes(fastify: FastifyInstance) {
       },
     })
   })
-}
-
-// =============================================================================
-// 辅助函数
-// =============================================================================
-
-function getUserId(request: FastifyRequest): string {
-  // TODO: 从 JWT 中解析
-  return 'dev_user_001'
 }

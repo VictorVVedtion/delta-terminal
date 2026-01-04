@@ -1,27 +1,13 @@
 /**
  * Chat API 路由
- *
  * 处理 AI 对话请求，包括流式和非流式
- * 支持 A2UI 模式：返回结构化 InsightData
  */
 
-import type { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify'
-import jwt from 'jsonwebtoken'
+import type { FastifyInstance } from 'fastify'
 import { orchestrator, type OrchestrateRequest } from '../services/orchestrator.js'
 import { nlpClient } from '../services/nlp-client.js'
 import { ChatRequestSchema } from '../types/index.js'
-
-// JWT 密钥（应与 auth-service 一致）
-const JWT_SECRET = process.env.JWT_SECRET || 'dev-jwt-secret-change-this-in-production-minimum-32-chars'
-
-interface JwtPayload {
-  userId: string
-  walletAddress: string
-  role: string
-  type: 'access' | 'refresh'
-  iat: number
-  exp: number
-}
+import { getUserId } from '../services/auth.js'
 
 // =============================================================================
 // 请求类型
@@ -128,7 +114,7 @@ export async function chatRoutes(fastify: FastifyInstance) {
     reply.raw.writeHead(200, {
       'Content-Type': 'text/event-stream',
       'Cache-Control': 'no-cache',
-      'Connection': 'keep-alive',
+      Connection: 'keep-alive',
       'Access-Control-Allow-Origin': '*',
     })
 
@@ -196,41 +182,4 @@ export async function chatRoutes(fastify: FastifyInstance) {
       },
     })
   })
-}
-
-// =============================================================================
-// 辅助函数
-// =============================================================================
-
-/**
- * 从请求中提取用户 ID
- * 从 JWT token 中解析真实用户身份
- */
-function getUserId(request: FastifyRequest): string {
-  const authHeader = request.headers.authorization
-
-  if (!authHeader || !authHeader.startsWith('Bearer ')) {
-    // 未提供 token，使用匿名用户（开发阶段兼容）
-    request.log.warn('No JWT token provided, using anonymous user')
-    return 'anonymous_user'
-  }
-
-  const token = authHeader.replace('Bearer ', '')
-
-  try {
-    const payload = jwt.verify(token, JWT_SECRET) as JwtPayload
-
-    // 验证 token 类型必须是 access token
-    if (payload.type !== 'access') {
-      request.log.warn('Invalid token type, expected access token')
-      return 'anonymous_user'
-    }
-
-    request.log.info({ userId: payload.userId, walletAddress: payload.walletAddress }, 'User authenticated')
-    return payload.userId
-  } catch (error) {
-    // Token 验证失败（过期、签名无效等）
-    request.log.warn({ error }, 'JWT verification failed')
-    return 'anonymous_user'
-  }
 }

@@ -235,11 +235,30 @@ const result = await llmProxyWithFallback.chatWithFallback(request, {
 ## 待完善
 
 - [ ] 多模型负载均衡
-- [ ] 配额计费系统
+- [ ] 配额计费系统（持久化到 Supabase）
 - [ ] 技能市场
 - [ ] 上下文窗口优化
 - [x] ~~模型 fallback 机制~~ ✅ 已完成
+- [x] ~~JWT 解析完善~~ ✅ 已完成
+
+### JWT 认证模块
+
+统一的 JWT 认证服务 (`src/services/auth.ts`)：
+
+```typescript
+import { getUserId, extractUserContext, authPreHandler } from '../services/auth.js'
+
+// 获取用户 ID
+const userId = getUserId(request)
+
+// 获取完整用户上下文
+const context = extractUserContext(request)
+// { userId, walletAddress, role, authenticated }
+
+// 作为 preHandler 使用（可选强制认证）
+fastify.get('/protected', { preHandler: authPreHandler(true) }, handler)
+```
 
 ---
 
-**最后更新**: 2025-01-03
+**最后更新**: 2026-01-03
