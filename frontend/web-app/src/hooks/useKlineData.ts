@@ -162,7 +162,7 @@ export function useKlineData(
 
     const high24h = Math.max(...last24hCandles.map((c) => c.high))
     const low24h = Math.min(...last24hCandles.map((c) => c.low))
-    const volume24h = last24hCandles.reduce((sum, c) => sum + c.volume, 0)
+    const volume24h = last24hCandles.reduce((sum, c) => sum + c.volume * c.close, 0)
 
     return { change24h, high24h, low24h, volume24h }
   }, [candles])
