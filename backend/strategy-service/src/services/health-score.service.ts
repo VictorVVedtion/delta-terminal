@@ -10,6 +10,7 @@
  */
 
 import { PrismaClient, Prisma, HealthLevel, TrendDirection, RiskLevel } from '@prisma/client'
+import { toJsonValue } from '@delta/utils'
 import type { Decimal } from '@prisma/client/runtime/library'
 
 const prisma = new PrismaClient()
@@ -483,7 +484,7 @@ export async function saveHealthScore(strategyId: string, result: HealthScoreRes
       stability: dimensions.stability.score,
       executionQuality: dimensions.executionQuality.score,
       marketAdaptability: dimensions.marketAdaptability.score,
-      dimensionDetails: dimensions as unknown as Prisma.InputJsonValue,
+      dimensionDetails: toJsonValue(dimensions),
       nextUpdateAt: new Date(Date.now() + 60 * 60 * 1000), // 1小时后更新
     },
     update: {
@@ -496,7 +497,7 @@ export async function saveHealthScore(strategyId: string, result: HealthScoreRes
       stability: dimensions.stability.score,
       executionQuality: dimensions.executionQuality.score,
       marketAdaptability: dimensions.marketAdaptability.score,
-      dimensionDetails: dimensions as unknown as Prisma.InputJsonValue,
+      dimensionDetails: toJsonValue(dimensions),
       calculatedAt: new Date(),
       nextUpdateAt: new Date(Date.now() + 60 * 60 * 1000),
     },

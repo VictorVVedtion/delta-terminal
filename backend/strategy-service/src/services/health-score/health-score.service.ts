@@ -1,4 +1,5 @@
 import { PrismaClient, Prisma } from '@prisma/client';
+import { toJsonValue } from '@delta/utils';
 import type { StrategyHealthScore, DimensionScore } from './types.js';
 import { DIMENSION_WEIGHTS } from './types.js';
 import { ProfitabilityCalculator } from './dimensions/profitability.js';
@@ -178,7 +179,7 @@ export class HealthScoreService {
         stability: result.dimensions.stability.score,
         executionQuality: result.dimensions.executionQuality.score,
         marketAdaptability: result.dimensions.marketAdaptability.score,
-        dimensionDetails: result.dimensions as unknown as Prisma.InputJsonValue,
+        dimensionDetails: toJsonValue(result.dimensions),
         nextUpdateAt: new Date(Date.now() + 60 * 60 * 1000),
       },
       update: {
@@ -191,7 +192,7 @@ export class HealthScoreService {
         stability: result.dimensions.stability.score,
         executionQuality: result.dimensions.executionQuality.score,
         marketAdaptability: result.dimensions.marketAdaptability.score,
-        dimensionDetails: result.dimensions as unknown as Prisma.InputJsonValue,
+        dimensionDetails: toJsonValue(result.dimensions),
         calculatedAt: new Date(),
         nextUpdateAt: new Date(Date.now() + 60 * 60 * 1000),
       },

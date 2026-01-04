@@ -26,6 +26,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
+import { EvidenceViewer } from '@/components/insight/EvidenceViewer'
 import { InsightEmptyState } from '@/components/insight/InsightEmptyState'
 import { getSmartDefaultValue } from '@/lib/param-defaults'
 import { safeNumber, formatSafePercent } from '@/lib/safe-number'
@@ -59,13 +60,7 @@ export function InsightCard({
   // ========== 数据完整性检查 ==========
   // 检查 insight 是否为 null 或 undefined
   if (!insight) {
-    return (
-      <InsightEmptyState
-        reason="null-insight"
-        compact={compact}
-        onRetry={onExpand}
-      />
-    )
+    return <InsightEmptyState reason="null-insight" compact={compact} onRetry={onExpand} />
   }
 
   // 检查是否缺少关键字段
@@ -84,15 +79,11 @@ export function InsightCard({
   // 检查 params 是否为空（某些 insight 类型需要参数）
   const hasParams = insight.params && insight.params.length > 0
   // paper_trading 类型需要参数，但允许空参数的 query/close 操作
-  const requiresParams = ['strategy_create', 'strategy_modify', 'batch_adjust'].includes(insight.type)
+  const requiresParams = ['strategy_create', 'strategy_modify', 'batch_adjust'].includes(
+    insight.type
+  )
   if (!hasParams && requiresParams) {
-    return (
-      <InsightEmptyState
-        reason="no-params"
-        compact={compact}
-        onRetry={onExpand}
-      />
-    )
+    return <InsightEmptyState reason="no-params" compact={compact} onRetry={onExpand} />
   }
 
   // Get display info based on insight type
@@ -229,6 +220,9 @@ export function InsightCard({
           </div>
         )}
 
+        {/* Evidence Visualization */}
+        {insight.evidence && !compact && <EvidenceViewer evidence={insight.evidence} compact />}
+
         {/* Explanation */}
         <p className="text-sm text-muted-foreground">
           {compact ? insight.explanation.slice(0, 60) + '...' : shortExplanation}
@@ -327,7 +321,11 @@ function ConfidenceBadge({ confidence }: { confidence: number | undefined }) {
   const safeConfidence = safeNumber(confidence, 0)
   const percent = Math.round(safeConfidence * 100)
   const color =
-    safeConfidence >= 0.8 ? 'text-green-500' : safeConfidence >= 0.6 ? 'text-yellow-500' : 'text-red-500'
+    safeConfidence >= 0.8
+      ? 'text-green-500'
+      : safeConfidence >= 0.6
+        ? 'text-yellow-500'
+        : 'text-red-500'
 
   return (
     <div className={cn('flex items-center gap-1 text-xs', color)}>

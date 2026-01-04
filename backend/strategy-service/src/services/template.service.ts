@@ -1,4 +1,5 @@
 import { PrismaClient, Prisma, StrategyTemplate } from '@prisma/client';
+import { toJsonValue } from '@delta/utils';
 import type { CreateTemplateRequest, ListTemplatesQuery } from '../types/strategy.js';
 
 export class TemplateService {
@@ -12,10 +13,10 @@ export class TemplateService {
         category: data.category,
         type: data.type,
         riskLevel: data.riskLevel,
-        config: data.config as unknown as Prisma.InputJsonValue,
-        indicators: data.indicators as unknown as Prisma.InputJsonValue,
-        conditions: data.conditions as unknown as Prisma.InputJsonValue,
-        actions: data.actions as unknown as Prisma.InputJsonValue,
+        config: toJsonValue(data.config),
+        indicators: toJsonValue(data.indicators),
+        conditions: toJsonValue(data.conditions),
+        actions: toJsonValue(data.actions),
         author: userId,
         isPublic: data.isPublic ?? true,
         tags: data.tags || [],
