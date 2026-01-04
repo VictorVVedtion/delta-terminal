@@ -34,12 +34,12 @@
 - [x] 心跳超时处理 ✅ (2026-01-03)
 - [x] 并发连接限制 ✅ (2026-01-03)
 - [x] 对接真实 LLM API ✅ (2026-01-03)
+- [x] 多轮对话上下文管理 ✅ (2026-01-04)
 - [ ] 断线重连机制 (客户端实现) (P2)
-- [ ] 多轮对话上下文管理 (P2)
 
-#### frontend/web-app 🚧 待增强
+#### frontend/web-app ✅ 核心功能已完成
 
-- [ ] TradingView K线图表集成 (P1)
+- [x] TradingView K线图表集成 ✅ (2026-01-04)
 - [ ] 深色/浅色主题切换 (P2)
 - [ ] 国际化 i18n (P3)
 - [ ] 单元测试覆盖 (P2)
@@ -56,29 +56,29 @@
 
 ## 二、执行优先级排序
 
-### 阶段 1：前端体验增强 (P1)
+### 阶段 1：前端体验增强 (P1) ✅ 已完成
 
-1. **TradingView K线图表集成**
-   - 替换当前模拟图表
-   - 实时 WebSocket 数据源
-   - 多时间周期支持
+1. **TradingView K线图表集成** ✅ (2026-01-04)
+   - ✅ 创建 /api/market/klines API route (OKX 数据源)
+   - ✅ 创建 useKlineData Hook (实时价格更新)
+   - ✅ 集成 TradingViewChart 组件到交易页面
+   - ✅ 支持 6 个时间周期 (1m, 5m, 15m, 1h, 4h, 1d)
 
 ### 阶段 2：后端功能完善 (P2)
 
-2. **spirit-service 多轮对话上下文**
-   - 对话历史存储
-   - 上下文压缩策略
-   - 会话管理 API
+2. **多轮对话上下文管理** ✅ (2026-01-04)
+   - ✅ ConversationService 三层存储架构
+   - ✅ 自动上下文压缩
+   - ✅ 会话管理 API
 
-3. **ai-orchestrator 上下文窗口优化**
-   - Token 计数
-   - 智能截断
-   - 摘要压缩
-
-4. **前端主题切换**
+3. **前端主题切换**
    - 深色/浅色模式
    - 系统主题跟随
    - 主题持久化
+
+4. **WebSocket 连接优化**
+   - 实时 K 线推送
+   - 断线重连机制
 
 ### 阶段 3：高级功能 (P3)
 
@@ -115,12 +115,12 @@
 ## 四、最近提交记录
 
 ```
+3749014 feat(trading): integrate TradingView chart with real-time OKX data
+10ad250 feat(ai-orchestrator): add multi-turn conversation context management
 664abc1 fix: resolve Fastify plugin type conflicts in backend services
 d798824 feat(spirit): enhance SPIRIT real-time engine with SSE stability and context memory
 6c4f9f1 feat(ai-orchestrator): add Supabase quota persistence
 0319811 feat(ai-orchestrator): centralize JWT authentication
-ade2811 docs(spirit-service): mark LLM integration as complete
-3cc21af feat(ai-orchestrator): implement model fallback mechanism
 ```
 
 ---
@@ -139,11 +139,12 @@ ade2811 docs(spirit-service): mark LLM integration as complete
 
 根据优先级和业务价值，建议按以下顺序继续：
 
-1. **TradingView 集成** - 提升交易体验的核心功能
-2. **多轮对话上下文** - 增强 AI 对话能力
-3. **主题切换** - 用户体验优化
-4. **单元测试** - 代码质量保障
+1. ~~**TradingView 集成**~~ ✅ 已完成 (2026-01-04)
+2. ~~**多轮对话上下文**~~ ✅ 已完成 (2026-01-04)
+3. **主题切换** - 用户体验优化 (P2)
+4. **单元测试** - 代码质量保障 (P2)
+5. **WebSocket 连接优化** - 实时数据增强 (P2)
 
 ---
 
-**计划更新者**: AI Assistant **最后更新**: 2026-01-04
+**计划更新者**: AI Assistant **最后更新**: 2026-01-04T18:30:00
