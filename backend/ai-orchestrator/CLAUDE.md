@@ -235,11 +235,11 @@ const result = await llmProxyWithFallback.chatWithFallback(request, {
 ## 待完善
 
 - [ ] 多模型负载均衡
-- [ ] 配额计费系统（持久化到 Supabase）
 - [ ] 技能市场
 - [ ] 上下文窗口优化
 - [x] ~~模型 fallback 机制~~ ✅ 已完成
 - [x] ~~JWT 解析完善~~ ✅ 已完成
+- [x] ~~配额持久化到 Supabase~~ ✅ 已完成
 
 ### JWT 认证模块
 
@@ -248,16 +248,29 @@ const result = await llmProxyWithFallback.chatWithFallback(request, {
 ```typescript
 import { getUserId, extractUserContext, authPreHandler } from '../services/auth.js'
 
-// 获取用户 ID
 const userId = getUserId(request)
-
-// 获取完整用户上下文
 const context = extractUserContext(request)
-// { userId, walletAddress, role, authenticated }
-
-// 作为 preHandler 使用（可选强制认证）
 fastify.get('/protected', { preHandler: authPreHandler(true) }, handler)
 ```
+
+### 配额持久化
+
+混合存储架构 (`src/services/quota.ts`)：
+
+| 层级 | 存储     | 用途       |
+| ---- | -------- | ---------- |
+| L1   | 本地 Map | 进程内缓存 |
+| L2   | Redis    | 跨进程缓存 |
+| L3   | Supabase | 持久化存储 |
+
+环境变量：
+
+```bash
+SUPABASE_URL=https://xxx.supabase.co
+SUPABASE_SERVICE_ROLE_KEY=eyJ...
+```
+
+数据库表：`user_ai_usage`, `ai_usage_history`
 
 ---
 

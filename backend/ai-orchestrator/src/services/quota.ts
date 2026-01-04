@@ -1,4 +1,5 @@
 import Redis from 'ioredis'
+import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import type { UserStatus, SubscriptionPlan, UsageStats } from '../types/index.js'
 
 interface PlanConfig {
@@ -40,13 +41,17 @@ interface UserUsageRecord {
 
 const REDIS_KEY_PREFIX = 'ai:quota:'
 const CACHE_TTL = 86400 * 32
+const SYNC_DEBOUNCE_MS = 5000
 
 export class QuotaService {
   private redis: Redis | null = null
+  private supabase: SupabaseClient | null = null
   private localCache = new Map<string, UserUsageRecord>()
+  private pendingSyncs = new Map<string, NodeJS.Timeout>()
 
   constructor() {
     this.initRedis()
+    this.initSupabase()
   }
 
   private initRedis(): void {
@@ -63,12 +68,24 @@ export class QuotaService {
         this.redis.on('connect', () => {
           console.log('[QuotaService] Redis connected')
         })
-      } catch (err) {
+      } catch {
         console.warn('[QuotaService] Redis unavailable, using local cache')
         this.redis = null
       }
     } else {
       console.warn('[QuotaService] REDIS_URL not set, using local cache')
+    }
+  }
+
+  private initSupabase(): void {
+    const supabaseUrl = process.env.SUPABASE_URL
+    const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY
+
+    if (supabaseUrl && supabaseKey) {
+      this.supabase = createClient(supabaseUrl, supabaseKey)
+      console.log('[QuotaService] Supabase connected for persistence')
+    } else {
+      console.warn('[QuotaService] Supabase not configured, persistence disabled')
     }
   }
 
@@ -146,6 +163,8 @@ export class QuotaService {
 
     await this.saveRecord(userId, record)
 
+    this.recordUsageHistory(userId, usage)
+
     console.log(`[QuotaService] User ${userId} usage recorded:`, {
       cost: usage.totalCost.toFixed(6),
       monthlyUsed: record.monthlyUsed.toFixed(4),
@@ -183,6 +202,14 @@ export class QuotaService {
     const cached = this.localCache.get(userId)
     if (cached) return cached
 
+    if (this.supabase) {
+      const record = await this.loadFromSupabase(userId)
+      if (record) {
+        await this.cacheRecord(userId, record)
+        return record
+      }
+    }
+
     const newRecord: UserUsageRecord = {
       userId,
       plan: 'enterprise',
@@ -196,7 +223,37 @@ export class QuotaService {
     return newRecord
   }
 
+  private async loadFromSupabase(userId: string): Promise<UserUsageRecord | null> {
+    if (!this.supabase) return null
+
+    try {
+      const { data, error } = await this.supabase
+        .from('user_ai_usage')
+        .select('*')
+        .eq('user_id', userId)
+        .single()
+
+      if (error || !data) return null
+
+      return {
+        userId: data.user_id,
+        plan: data.plan as SubscriptionPlan,
+        monthlyUsed: parseFloat(data.monthly_used),
+        dailyCalls: data.daily_calls,
+        lastResetDate: data.last_reset_date,
+        totalCost: parseFloat(data.total_cost),
+      }
+    } catch {
+      return null
+    }
+  }
+
   private async saveRecord(userId: string, record: UserUsageRecord): Promise<void> {
+    await this.cacheRecord(userId, record)
+    this.scheduleSyncToSupabase(userId, record)
+  }
+
+  private async cacheRecord(userId: string, record: UserUsageRecord): Promise<void> {
     this.localCache.set(userId, record)
 
     if (this.redis) {
@@ -207,6 +264,55 @@ export class QuotaService {
         console.error('[QuotaService] Redis set error:', err)
       }
     }
+  }
+
+  private scheduleSyncToSupabase(userId: string, record: UserUsageRecord): void {
+    if (!this.supabase) return
+
+    const existing = this.pendingSyncs.get(userId)
+    if (existing) clearTimeout(existing)
+
+    const timeout = setTimeout(() => {
+      this.syncToSupabase(userId, record)
+      this.pendingSyncs.delete(userId)
+    }, SYNC_DEBOUNCE_MS)
+
+    this.pendingSyncs.set(userId, timeout)
+  }
+
+  private async syncToSupabase(userId: string, record: UserUsageRecord): Promise<void> {
+    if (!this.supabase) return
+
+    try {
+      await this.supabase.from('user_ai_usage').upsert(
+        {
+          user_id: userId,
+          plan: record.plan,
+          monthly_used: record.monthlyUsed,
+          daily_calls: record.dailyCalls,
+          last_reset_date: record.lastResetDate,
+          total_cost: record.totalCost,
+        },
+        { onConflict: 'user_id' }
+      )
+    } catch (err) {
+      console.error('[QuotaService] Supabase sync error:', err)
+    }
+  }
+
+  private async recordUsageHistory(userId: string, usage: UsageStats): Promise<void> {
+    if (!this.supabase) return
+
+    try {
+      await this.supabase.from('ai_usage_history').insert({
+        user_id: userId,
+        model_id: 'unknown',
+        input_tokens: usage.inputTokens,
+        output_tokens: usage.outputTokens,
+        total_cost: usage.totalCost,
+        request_type: 'chat',
+      })
+    } catch {}
   }
 
   private checkCanUseAI(record: UserUsageRecord, planConfig: PlanConfig): boolean {
