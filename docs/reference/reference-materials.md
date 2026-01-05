@@ -8,33 +8,35 @@
 
 ## 🎨 原型图与设计资产
 
-### 主原型文件 (已验证存在)
+### 主原型文件 (项目内 - 推荐使用)
 
-| 文件                  | 路径                                                         | 说明                           |
-| --------------------- | ------------------------------------------------------------ | ------------------------------ |
-| **交互原型 v2**       | `/Users/victor/Desktop/A2UI/delta-terminal-v2-complete.html` | 完整 HTML 原型，包含 71 个场景 |
-| **RiverBit 设计系统** | `/Users/victor/Desktop/A2UI/riverbit-design-system.html`     | CSS 变量、组件样式定义         |
-| **A2UI 设计简报**     | `/Users/victor/Desktop/A2UI-Design-Brief.docx`               | 设计团队交接文档               |
+| 文件                  | 路径                                                                | 说明                                         |
+| --------------------- | ------------------------------------------------------------------- | -------------------------------------------- |
+| **交互原型 v3** ⭐    | `docs/reference/original-specs/delta-terminal-v3-complete.html`     | 最新版本，586 KB，基于 OpenCode 产品细节优化 |
+| **完整 PRD v4**       | `docs/reference/original-specs/Delta-Terminal-2.0-PRD-v4-Full.docx` | 完整产品需求文档                             |
+| **完整规格 v1**       | `docs/reference/original-specs/delta-terminal-complete-spec-v1.md`  | 299 KB，Markdown 格式规格                    |
+| **RiverBit 设计系统** | `docs/reference/original-specs/riverbit-design-system.html`         | CSS 变量、组件样式定义                       |
 
-### 概念图 (7 张 AI 生成)
+### Desktop 备份文件
 
-位置: `/Users/victor/Desktop/A2UI/Gemini_Generated_Image_*.jpeg`
-
-### 备份文件
-
-| 文件       | 路径                                                        |
-| ---------- | ----------------------------------------------------------- |
-| 原型备份 1 | `/Users/victor/Downloads/delta-terminal-v2-backup.html`     |
-| 原型备份 2 | `/Users/victor/Downloads/delta-terminal-2.0-prototype.html` |
+| 文件          | 路径                                                         | 说明         |
+| ------------- | ------------------------------------------------------------ | ------------ |
+| 原型 v2       | `/Users/victor/Desktop/A2UI/delta-terminal-v2-complete.html` | 旧版本备份   |
+| 设计系统      | `/Users/victor/Desktop/A2UI/riverbit-design-system.html`     | 备份         |
+| A2UI 设计简报 | `/Users/victor/Desktop/A2UI-Design-Brief.docx`               | 设计团队交接 |
+| 概念图        | `/Users/victor/Desktop/A2UI/Gemini_Generated_Image_*.jpeg`   | 7 张 AI 生成 |
 
 ### 快速打开原型
 
 ```bash
-# 打开主原型
-open "/Users/victor/Desktop/A2UI/delta-terminal-v2-complete.html"
+# 打开最新原型 v3 (推荐)
+open "docs/reference/original-specs/delta-terminal-v3-complete.html"
 
 # 打开设计系统
-open "/Users/victor/Desktop/A2UI/riverbit-design-system.html"
+open "docs/reference/original-specs/riverbit-design-system.html"
+
+# 打开完整 PRD
+open "docs/reference/original-specs/Delta-Terminal-2.0-PRD-v4-Full.docx"
 ```
 
 ---
