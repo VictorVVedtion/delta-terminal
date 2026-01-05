@@ -4,25 +4,21 @@
  * EPIC-010 扩展：永续合约平台追踪服务
  */
 
-import {
-  getPerpAdapter,
-  hasPerpAdapter,
-  getRegisteredPerpPlatforms,
-} from './platform-adapter.js'
+// Import adapters
+import './hyperliquid-adapter.js'
+
+import { getPerpAdapter, getRegisteredPerpPlatforms, hasPerpAdapter } from './platform-adapter.js'
 import type {
-  PerpPlatform,
-  PerpPosition,
-  PerpTrade,
-  LiquidationEvent,
   FundingRate,
-  TopTrader,
+  LiquidationEvent,
   PerpAccountSummary,
   PerpAlert,
   PerpAlertType,
+  PerpPlatform,
+  PerpPosition,
+  PerpTrade,
+  TopTrader,
 } from './types.js'
-
-// Import adapters
-import './hyperliquid-adapter.js'
 
 // =============================================================================
 // Cache
@@ -37,10 +33,12 @@ interface CacheEntry<T> {
 class SimpleCache {
   private cache = new Map<string, CacheEntry<unknown>>()
 
+  // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters
   set<T>(key: string, data: T, ttl: number): void {
     this.cache.set(key, { data, timestamp: Date.now(), ttl })
   }
 
+  // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters
   get<T>(key: string): T | undefined {
     const entry = this.cache.get(key) as CacheEntry<T> | undefined
     if (!entry) return undefined
@@ -88,9 +86,9 @@ export class PerpTrackingService {
   private trackingConfigs = new Map<string, PerpTrackingConfig>()
   private alertCallbacks = new Set<(alert: PerpAlert) => void>()
 
-  private readonly POSITIONS_TTL = 30 * 1000      // 30 seconds
-  private readonly TRADES_TTL = 60 * 1000         // 1 minute
-  private readonly FUNDING_TTL = 5 * 60 * 1000    // 5 minutes
+  private readonly POSITIONS_TTL = 30 * 1000 // 30 seconds
+  private readonly TRADES_TTL = 60 * 1000 // 1 minute
+  private readonly FUNDING_TTL = 5 * 60 * 1000 // 5 minutes
 
   constructor() {
     setInterval(() => this.cache.cleanup(), 60 * 1000)
@@ -129,13 +127,11 @@ export class PerpTrackingService {
   async getAllPositions(address: string): Promise<PerpPosition[]> {
     const platforms = getRegisteredPerpPlatforms()
 
-    const results = await Promise.allSettled(
-      platforms.map(p => this.getPositions(p, address))
-    )
+    const results = await Promise.allSettled(platforms.map((p) => this.getPositions(p, address)))
 
     return results
       .filter((r): r is PromiseFulfilledResult<PerpPosition[]> => r.status === 'fulfilled')
-      .flatMap(r => r.value)
+      .flatMap((r) => r.value)
   }
 
   // ---------------------------------------------------------------------------
@@ -224,7 +220,11 @@ export class PerpTrackingService {
 
   startTracking(config: PerpTrackingConfig): void {
     const key = config.address
-    this.trackingConfigs.set(key, { ...config, isActive: true, createdAt: new Date().toISOString() })
+    this.trackingConfigs.set(key, {
+      ...config,
+      isActive: true,
+      createdAt: new Date().toISOString(),
+    })
     console.log(`[PerpTrackingService] Started tracking ${config.address}`)
   }
 
@@ -237,7 +237,7 @@ export class PerpTrackingService {
   }
 
   getActiveTrackings(): PerpTrackingConfig[] {
-    return Array.from(this.trackingConfigs.values()).filter(c => c.isActive)
+    return Array.from(this.trackingConfigs.values()).filter((c) => c.isActive)
   }
 
   // ---------------------------------------------------------------------------
@@ -286,15 +286,18 @@ export class PerpTrackingService {
     }
 
     const netExposure =
-      longNotional > shortNotional * 1.1 ? 'long' :
-      shortNotional > longNotional * 1.1 ? 'short' : 'neutral'
+      longNotional > shortNotional * 1.1
+        ? 'long'
+        : shortNotional > longNotional * 1.1
+          ? 'short'
+          : 'neutral'
 
     return {
       positions,
       totalNotional: longNotional + shortNotional,
       netExposure,
       totalUnrealizedPnl: totalPnl,
-      platforms: [...new Set(positions.map(p => p.platform))],
+      platforms: [...new Set(positions.map((p) => p.platform))],
     }
   }
 

@@ -3,15 +3,16 @@
  */
 
 import type { FastifyInstance } from 'fastify'
-import { orchestrator } from '../services/orchestrator.js'
+
+import { getUserId } from '../services/auth.js'
 import {
   AI_MODELS,
-  TASK_TYPES,
-  getModelsByTier,
   getModelsByCapability,
+  getModelsByTier,
+  TASK_TYPES,
 } from '../services/config.js'
+import { orchestrator } from '../services/orchestrator.js'
 import { skillRegistry } from '../skills/registry.js'
-import { getUserId } from '../services/auth.js'
 
 // =============================================================================
 // 路由注册

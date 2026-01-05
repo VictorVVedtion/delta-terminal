@@ -4,7 +4,13 @@
  * 管理模型配置、任务类型、预设等
  */
 
-import type { AIModel, TaskTypeConfig, AITaskType, ModelTier, ModelCapability } from '../types/index.js'
+import type {
+  AIModel,
+  AITaskType,
+  ModelCapability,
+  ModelTier,
+  TaskTypeConfig,
+} from '../types/index.js'
 
 // =============================================================================
 // 模型配置 (与前端 types/ai.ts 保持同步)
@@ -193,11 +199,11 @@ export function getModel(modelId: string): AIModel | undefined {
 }
 
 export function getModelsByTier(tier: ModelTier): AIModel[] {
-  return Object.values(AI_MODELS).filter(m => m.tier === tier)
+  return Object.values(AI_MODELS).filter((m) => m.tier === tier)
 }
 
 export function getModelsByCapability(capability: ModelCapability): AIModel[] {
-  return Object.values(AI_MODELS).filter(m => m.capabilities.includes(capability))
+  return Object.values(AI_MODELS).filter((m) => m.capabilities.includes(capability))
 }
 
 export function getTaskConfig(taskType: AITaskType): TaskTypeConfig {

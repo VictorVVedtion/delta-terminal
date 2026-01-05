@@ -4,10 +4,13 @@
  * EPIC-010: 鲸鱼追踪核心服务
  */
 
-import { getAdapter, hasAdapter, getRegisteredChains } from './chain-adapter.js'
+// Import adapters
+import './solana-adapter.js'
+
+import { getAdapter, getRegisteredChains, hasAdapter } from './chain-adapter.js'
 import type {
-  ChainType,
   CacheConfig,
+  ChainType,
   GetTopHoldersRequest,
   GetTopHoldersResponse,
   GetWalletActivitiesRequest,
@@ -22,9 +25,6 @@ import type {
 } from './types.js'
 import { TOKEN_CHAIN_MAP } from './types.js'
 
-// Import adapters
-import './solana-adapter.js'
-
 // =============================================================================
 // Cache
 // =============================================================================
@@ -38,10 +38,12 @@ interface CacheEntry<T> {
 class SimpleCache {
   private cache = new Map<string, CacheEntry<unknown>>()
 
+  // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters
   set<T>(key: string, data: T, ttl: number): void {
     this.cache.set(key, { data, timestamp: Date.now(), ttl })
   }
 
+  // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters
   get<T>(key: string): T | undefined {
     const entry = this.cache.get(key) as CacheEntry<T> | undefined
     if (!entry) return undefined
@@ -98,7 +100,8 @@ export class WhaleTrackingService {
     if (address) {
       if (address.startsWith('0x') && address.length === 42) return 'ethereum'
       if (address.length >= 32 && address.length <= 44 && !address.startsWith('0x')) return 'solana'
-      if (address.startsWith('bc1') || address.startsWith('1') || address.startsWith('3')) return 'bitcoin'
+      if (address.startsWith('bc1') || address.startsWith('1') || address.startsWith('3'))
+        return 'bitcoin'
     }
 
     return 'solana'
@@ -155,7 +158,9 @@ export class WhaleTrackingService {
   }
 
   // Wallet Activities
-  async getWalletActivities(request: GetWalletActivitiesRequest): Promise<GetWalletActivitiesResponse> {
+  async getWalletActivities(
+    request: GetWalletActivitiesRequest
+  ): Promise<GetWalletActivitiesResponse> {
     const { chain, address, limit = 20 } = request
     const cacheKey = `activities:${chain}:${address}:${limit}`
 
@@ -194,16 +199,21 @@ export class WhaleTrackingService {
     const key = `${config.chain}:${config.walletAddress}`
     this.stopTracking(config.chain, config.walletAddress)
 
-    this.trackingConfigs.set(key, { ...config, isActive: true, createdAt: new Date().toISOString() })
+    this.trackingConfigs.set(key, {
+      ...config,
+      isActive: true,
+      createdAt: new Date().toISOString(),
+    })
 
     const adapter = getAdapter(config.chain)
-    const unsubscribe = adapter.subscribeToWallet(
-      config.walletAddress,
-      (activity) => this.handleActivity(config, activity)
+    const unsubscribe = adapter.subscribeToWallet(config.walletAddress, (activity) =>
+      this.handleActivity(config, activity)
     )
 
     this.activeSubscriptions.set(key, unsubscribe)
-    console.log(`[WhaleTrackingService] Started tracking ${adapter.formatAddress(config.walletAddress)}`)
+    console.log(
+      `[WhaleTrackingService] Started tracking ${adapter.formatAddress(config.walletAddress)}`
+    )
   }
 
   stopTracking(chain: ChainType, walletAddress: string): void {
@@ -218,7 +228,7 @@ export class WhaleTrackingService {
   }
 
   getActiveTrackings(): TrackingConfig[] {
-    return Array.from(this.trackingConfigs.values()).filter(c => c.isActive)
+    return Array.from(this.trackingConfigs.values()).filter((c) => c.isActive)
   }
 
   // Alert Management
@@ -241,7 +251,11 @@ export class WhaleTrackingService {
       }
 
       for (const cb of this.alertCallbacks) {
-        try { cb(alert) } catch (e) { console.error(e) }
+        try {
+          cb(alert)
+        } catch (e) {
+          console.error(e)
+        }
       }
     }
   }
@@ -252,17 +266,23 @@ export class WhaleTrackingService {
     for (const type of config.enabledAlerts) {
       if (type === 'any_activity') {
         triggered.push('any_activity')
-      } else if (type === 'large_transfer_out' &&
+      } else if (
+        type === 'large_transfer_out' &&
         activity.from === config.walletAddress &&
-        activity.usdValue >= config.largeTransferThreshold) {
+        activity.usdValue >= config.largeTransferThreshold
+      ) {
         triggered.push('large_transfer_out')
-      } else if (type === 'transfer_to_exchange' &&
+      } else if (
+        type === 'transfer_to_exchange' &&
         activity.from === config.walletAddress &&
-        activity.isExchangeRelated) {
+        activity.isExchangeRelated
+      ) {
         triggered.push('transfer_to_exchange')
-      } else if (type === 'transfer_from_exchange' &&
+      } else if (
+        type === 'transfer_from_exchange' &&
         activity.to === config.walletAddress &&
-        activity.isExchangeRelated) {
+        activity.isExchangeRelated
+      ) {
         triggered.push('transfer_from_exchange')
       }
     }

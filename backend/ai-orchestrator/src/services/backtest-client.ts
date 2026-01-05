@@ -63,8 +63,8 @@ export interface BacktestResult {
   config: BacktestConfig
   metrics: BacktestMetrics
   trades: BacktestTrade[]
-  equityCurve: Array<{ timestamp: string; equity: number }>
-  drawdownCurve: Array<{ timestamp: string; drawdown: number }>
+  equityCurve: { timestamp: string; equity: number }[]
+  drawdownCurve: { timestamp: string; drawdown: number }[]
   status: 'pending' | 'running' | 'completed' | 'failed'
   progress?: number
   error?: string
@@ -137,14 +137,14 @@ export class BacktestClientService {
       })
 
       if (!response.ok) {
-        const error = await response.json().catch(() => ({})) as { message?: string }
+        const error = (await response.json().catch(() => ({}))) as { message?: string }
         return {
           success: false,
           error: error.message || `Failed to run backtest: ${response.status}`,
         }
       }
 
-      const data = await response.json() as { backtestId: string }
+      const data = (await response.json()) as { backtestId: string }
       return {
         success: true,
         backtestId: data.backtestId,
@@ -181,7 +181,7 @@ export class BacktestClientService {
         }
       }
 
-      const data = await response.json() as BacktestResult
+      const data = (await response.json()) as BacktestResult
       return {
         success: true,
         result: data,
@@ -218,7 +218,7 @@ export class BacktestClientService {
         }
       }
 
-      const data = await response.json() as { status: string; progress: number }
+      const data = (await response.json()) as { status: string; progress: number }
       return {
         success: true,
         status: data.status,
@@ -273,7 +273,7 @@ export class BacktestClientService {
         }
       }
 
-      const data = await response.json() as { backtests: BacktestResult[] }
+      const data = (await response.json()) as { backtests: BacktestResult[] }
       return {
         success: true,
         backtests: data.backtests || [],
@@ -305,7 +305,7 @@ export class BacktestClientService {
       })
 
       if (!response.ok) {
-        const error = await response.json().catch(() => ({})) as { message?: string }
+        const error = (await response.json().catch(() => ({}))) as { message?: string }
         return {
           success: false,
           error: error.message || `Failed to cancel backtest: ${response.status}`,
@@ -355,7 +355,7 @@ export class BacktestClientService {
         }
       }
 
-      const data = await response.json() as {
+      const data = (await response.json()) as {
         summary: string
         keyMetrics: Record<string, { value: number; interpretation: string }>
         strengths: string[]
@@ -398,7 +398,7 @@ export class BacktestClientService {
         }
       }
 
-      const data = await response.json() as BacktestSuggestion
+      const data = (await response.json()) as BacktestSuggestion
       return {
         success: true,
         suggestion: data,

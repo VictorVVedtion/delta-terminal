@@ -8,13 +8,13 @@
 
 import { BasePerpAdapter, registerPerpAdapter } from './platform-adapter.js'
 import type {
+  FundingRate,
+  LiquidationEvent,
+  PerpAccountSummary,
   PerpPlatform,
   PerpPosition,
   PerpTrade,
-  LiquidationEvent,
-  FundingRate,
   TopTrader,
-  PerpAccountSummary,
 } from './types.js'
 import { PLATFORM_INFO } from './types.js'
 
@@ -30,10 +30,10 @@ interface HyperliquidClearinghouseState {
     totalMarginUsed: string
     withdrawable: string
   }
-  assetPositions: Array<{
+  assetPositions: {
     position: {
       coin: string
-      szi: string           // Size (signed, negative = short)
+      szi: string // Size (signed, negative = short)
       leverage: {
         type: string
         value: number
@@ -46,14 +46,14 @@ interface HyperliquidClearinghouseState {
       marginUsed: string
       maxLeverage: number
     }
-  }>
+  }[]
 }
 
 interface HyperliquidFill {
   coin: string
   px: string
   sz: string
-  side: 'A' | 'B'          // A = buy, B = sell
+  side: 'A' | 'B' // A = buy, B = sell
   time: number
   startPosition: string
   dir: string
@@ -67,11 +67,11 @@ interface HyperliquidFill {
 }
 
 interface HyperliquidMeta {
-  universe: Array<{
+  universe: {
     name: string
     szDecimals: number
     maxLeverage: number
-  }>
+  }[]
 }
 
 interface HyperliquidFundingHistory {
@@ -124,8 +124,8 @@ export class HyperliquidAdapter extends BasePerpAdapter {
       })
 
       return data.assetPositions
-        .filter(ap => parseFloat(ap.position.szi) !== 0)
-        .map(ap => this.parsePosition(address, ap.position))
+        .filter((ap) => parseFloat(ap.position.szi) !== 0)
+        .map((ap) => this.parsePosition(address, ap.position))
     } catch (error) {
       console.error('[HyperliquidAdapter] getPositions error:', error)
       return []
@@ -201,7 +201,7 @@ export class HyperliquidAdapter extends BasePerpAdapter {
         user: address,
       })
 
-      return data.slice(0, limit).map(fill => this.parseTrade(address, fill))
+      return data.slice(0, limit).map((fill) => this.parseTrade(address, fill))
     } catch (error) {
       console.error('[HyperliquidAdapter] getTrades error:', error)
       return []
@@ -216,7 +216,7 @@ export class HyperliquidAdapter extends BasePerpAdapter {
       tradeId: fill.tid.toString(),
       symbol: fill.coin,
       side: fill.side === 'A' ? 'buy' : 'sell',
-      type: fill.liquidation ? 'liquidation' : (fill.crossed ? 'market' : 'limit'),
+      type: fill.liquidation ? 'liquidation' : fill.crossed ? 'market' : 'limit',
       size: parseFloat(fill.sz),
       price: parseFloat(fill.px),
       fee: parseFloat(fill.fee),
@@ -234,12 +234,12 @@ export class HyperliquidAdapter extends BasePerpAdapter {
       const trades = await this.getTrades(address, 500)
 
       return trades
-        .filter(t => t.type === 'liquidation')
-        .map(t => ({
+        .filter((t) => t.type === 'liquidation')
+        .map((t) => ({
           platform: 'hyperliquid' as PerpPlatform,
           address,
           symbol: t.symbol,
-          side: t.side === 'sell' ? 'long' : 'short' as 'long' | 'short',
+          side: t.side === 'sell' ? 'long' : ('short' as 'long' | 'short'),
           size: t.size,
           price: t.price,
           lossAmount: Math.abs(t.realizedPnl || 0),
@@ -311,12 +311,12 @@ export class HyperliquidAdapter extends BasePerpAdapter {
 
       if (!response.ok) return []
 
-      const data = await response.json() as Array<{
+      const data = (await response.json()) as {
         user: string
         pnl: string
         volume: string
         nTrades: number
-      }>
+      }[]
 
       return data.slice(0, limit).map((entry, index) => ({
         platform: 'hyperliquid' as PerpPlatform,
@@ -336,12 +336,11 @@ export class HyperliquidAdapter extends BasePerpAdapter {
   // WebSocket Subscription (Optional)
   // ---------------------------------------------------------------------------
 
-  subscribePositions(
-    address: string,
-    callback: (position: PerpPosition) => void
-  ): () => void {
+  subscribePositions(address: string, _callback: (position: PerpPosition) => void): () => void {
     // Hyperliquid WebSocket: wss://api.hyperliquid.xyz/ws
-    console.log(`[HyperliquidAdapter] Would subscribe to positions for ${this.formatAddress(address)}`)
+    console.log(
+      `[HyperliquidAdapter] Would subscribe to positions for ${this.formatAddress(address)}`
+    )
 
     // TODO: Implement WebSocket subscription
     // const ws = new WebSocket('wss://api.hyperliquid.xyz/ws')

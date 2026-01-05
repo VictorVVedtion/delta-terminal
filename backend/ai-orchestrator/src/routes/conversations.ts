@@ -1,6 +1,7 @@
 import type { FastifyInstance } from 'fastify'
+
+import { authPreHandler, getUserId } from '../services/auth.js'
 import { conversationService } from '../services/conversation.js'
-import { getUserId, authPreHandler } from '../services/auth.js'
 
 interface CreateConversationBody {
   title?: string

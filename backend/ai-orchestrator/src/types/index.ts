@@ -10,9 +10,25 @@ import { z } from 'zod'
 // 模型相关类型
 // =============================================================================
 
-export type ModelProvider = 'anthropic' | 'openai' | 'google' | 'deepseek' | 'xai' | 'moonshotai' | 'qwen' | 'zhipu'
+export type ModelProvider =
+  | 'anthropic'
+  | 'openai'
+  | 'google'
+  | 'deepseek'
+  | 'xai'
+  | 'moonshotai'
+  | 'qwen'
+  | 'zhipu'
 export type ModelTier = 'tier1' | 'tier2' | 'tier3'
-export type ModelCapability = 'reasoning' | 'coding' | 'agent' | 'multimodal' | 'realtime' | 'chinese' | 'fast' | 'cheap'
+export type ModelCapability =
+  | 'reasoning'
+  | 'coding'
+  | 'agent'
+  | 'multimodal'
+  | 'realtime'
+  | 'chinese'
+  | 'fast'
+  | 'cheap'
 
 export interface AIModel {
   id: string
@@ -21,7 +37,7 @@ export interface AIModel {
   tier: ModelTier
   capabilities: ModelCapability[]
   contextLength: number
-  inputPrice: number  // $/M tokens
+  inputPrice: number // $/M tokens
   outputPrice: number // $/M tokens
   supportsStreaming: boolean
   supportsThinking: boolean
@@ -103,10 +119,12 @@ export interface UserStatus {
 // =============================================================================
 
 export const ChatRequestSchema = z.object({
-  messages: z.array(z.object({
-    role: z.enum(['system', 'user', 'assistant']),
-    content: z.string(),
-  })),
+  messages: z.array(
+    z.object({
+      role: z.enum(['system', 'user', 'assistant']),
+      content: z.string(),
+    })
+  ),
   model: z.string().optional(),
   taskType: z.enum(['scan', 'analysis', 'execution', 'chat', 'reasoning', 'agent']).optional(),
   maxTokens: z.number().optional(),
@@ -143,7 +161,12 @@ export interface ThinkingStep {
 // A2UI InsightData (规格文档 Section 20)
 // =============================================================================
 
-export type InsightType = 'strategy_create' | 'strategy_modify' | 'batch_adjust' | 'risk_alert' | 'analysis_result'
+export type InsightType =
+  | 'strategy_create'
+  | 'strategy_modify'
+  | 'batch_adjust'
+  | 'risk_alert'
+  | 'analysis_result'
 
 export interface InsightData {
   id: string
@@ -162,7 +185,14 @@ export interface InsightData {
   actions: InsightAction[]
 }
 
-export type ParamType = 'slider' | 'number' | 'select' | 'toggle' | 'button_group' | 'logic_builder' | 'heatmap_slider'
+export type ParamType =
+  | 'slider'
+  | 'number'
+  | 'select'
+  | 'toggle'
+  | 'button_group'
+  | 'logic_builder'
+  | 'heatmap_slider'
 
 export interface InsightParam {
   id: string
@@ -172,7 +202,7 @@ export interface InsightParam {
   type: ParamType
   value: unknown
   oldValue?: unknown
-  level: 1 | 2  // 1 = 主要参数, 2 = 高级参数
+  level: 1 | 2 // 1 = 主要参数, 2 = 高级参数
   constraints?: ParamConstraints
   options?: ParamOption[]
 }
@@ -195,7 +225,7 @@ export interface InsightAction {
   id: string
   label: string
   type: 'primary' | 'secondary' | 'danger'
-  action: string  // Action ID to call
+  action: string // Action ID to call
 }
 
 export interface ChartData {
@@ -207,7 +237,7 @@ export interface ChartData {
 export interface ComparisonData {
   before: Record<string, unknown>
   after: Record<string, unknown>
-  changes: Array<{ key: string; oldValue: unknown; newValue: unknown; change: number }>
+  changes: { key: string; oldValue: unknown; newValue: unknown; change: number }[]
 }
 
 export interface ImpactMetric {

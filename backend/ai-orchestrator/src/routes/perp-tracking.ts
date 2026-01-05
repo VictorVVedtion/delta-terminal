@@ -4,11 +4,12 @@
  * EPIC-010 扩展：永续合约追踪 REST API
  */
 
-import type { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify'
+import type { FastifyInstance } from 'fastify'
+
 import {
   getPerpTrackingService,
-  type PerpPlatform,
   type PerpAlertType,
+  type PerpPlatform,
 } from '../services/perp-tracking/index.js'
 
 // Request types
@@ -59,8 +60,10 @@ export async function perpTrackingRoutes(fastify: FastifyInstance): Promise<void
   // Positions (single platform)
   fastify.get<{ Querystring: AddressQuery }>('/positions', async (request, reply) => {
     const { platform, address } = request.query
-    if (!platform || !address) return reply.status(400).send({ error: 'platform and address required' })
-    if (!service.isPlatformSupported(platform)) return reply.status(400).send({ error: `Platform ${platform} not supported` })
+    if (!platform || !address)
+      return reply.status(400).send({ error: 'platform and address required' })
+    if (!service.isPlatformSupported(platform))
+      return reply.status(400).send({ error: `Platform ${platform} not supported` })
 
     try {
       const positions = await service.getPositions(platform, address)
@@ -78,7 +81,12 @@ export async function perpTrackingRoutes(fastify: FastifyInstance): Promise<void
 
     try {
       const positions = await service.getAllPositions(address)
-      return { address, positions, platforms: service.getSupportedPlatforms(), updatedAt: new Date().toISOString() }
+      return {
+        address,
+        positions,
+        platforms: service.getSupportedPlatforms(),
+        updatedAt: new Date().toISOString(),
+      }
     } catch (e) {
       fastify.log.error(e)
       return reply.status(500).send({ error: 'Failed to get positions' })
@@ -88,8 +96,10 @@ export async function perpTrackingRoutes(fastify: FastifyInstance): Promise<void
   // Account summary
   fastify.get<{ Querystring: AddressQuery }>('/summary', async (request, reply) => {
     const { platform, address } = request.query
-    if (!platform || !address) return reply.status(400).send({ error: 'platform and address required' })
-    if (!service.isPlatformSupported(platform)) return reply.status(400).send({ error: `Platform ${platform} not supported` })
+    if (!platform || !address)
+      return reply.status(400).send({ error: 'platform and address required' })
+    if (!service.isPlatformSupported(platform))
+      return reply.status(400).send({ error: `Platform ${platform} not supported` })
 
     try {
       const summary = await service.getAccountSummary(platform, address)
@@ -103,11 +113,17 @@ export async function perpTrackingRoutes(fastify: FastifyInstance): Promise<void
   // Trades
   fastify.get<{ Querystring: TradesQuery }>('/trades', async (request, reply) => {
     const { platform, address, limit } = request.query
-    if (!platform || !address) return reply.status(400).send({ error: 'platform and address required' })
-    if (!service.isPlatformSupported(platform)) return reply.status(400).send({ error: `Platform ${platform} not supported` })
+    if (!platform || !address)
+      return reply.status(400).send({ error: 'platform and address required' })
+    if (!service.isPlatformSupported(platform))
+      return reply.status(400).send({ error: `Platform ${platform} not supported` })
 
     try {
-      const trades = await service.getTrades(platform, address, limit ? parseInt(limit, 10) : undefined)
+      const trades = await service.getTrades(
+        platform,
+        address,
+        limit ? parseInt(limit, 10) : undefined
+      )
       return { platform, address, trades, updatedAt: new Date().toISOString() }
     } catch (e) {
       fastify.log.error(e)
@@ -118,8 +134,10 @@ export async function perpTrackingRoutes(fastify: FastifyInstance): Promise<void
   // Liquidations
   fastify.get<{ Querystring: AddressQuery }>('/liquidations', async (request, reply) => {
     const { platform, address } = request.query
-    if (!platform || !address) return reply.status(400).send({ error: 'platform and address required' })
-    if (!service.isPlatformSupported(platform)) return reply.status(400).send({ error: `Platform ${platform} not supported` })
+    if (!platform || !address)
+      return reply.status(400).send({ error: 'platform and address required' })
+    if (!service.isPlatformSupported(platform))
+      return reply.status(400).send({ error: `Platform ${platform} not supported` })
 
     try {
       const liquidations = await service.getLiquidations(platform, address)
@@ -134,7 +152,8 @@ export async function perpTrackingRoutes(fastify: FastifyInstance): Promise<void
   fastify.get<{ Querystring: FundingQuery }>('/funding-rates', async (request, reply) => {
     const { platform, symbols } = request.query
     if (!platform) return reply.status(400).send({ error: 'platform required' })
-    if (!service.isPlatformSupported(platform)) return reply.status(400).send({ error: `Platform ${platform} not supported` })
+    if (!service.isPlatformSupported(platform))
+      return reply.status(400).send({ error: `Platform ${platform} not supported` })
 
     try {
       const symbolList = symbols ? symbols.split(',') : undefined
@@ -150,10 +169,15 @@ export async function perpTrackingRoutes(fastify: FastifyInstance): Promise<void
   fastify.get<{ Querystring: TopTradersQuery }>('/top-traders', async (request, reply) => {
     const { platform, symbol, limit } = request.query
     if (!platform) return reply.status(400).send({ error: 'platform required' })
-    if (!service.isPlatformSupported(platform)) return reply.status(400).send({ error: `Platform ${platform} not supported` })
+    if (!service.isPlatformSupported(platform))
+      return reply.status(400).send({ error: `Platform ${platform} not supported` })
 
     try {
-      const traders = await service.getTopTraders(platform, symbol, limit ? parseInt(limit, 10) : undefined)
+      const traders = await service.getTopTraders(
+        platform,
+        symbol,
+        limit ? parseInt(limit, 10) : undefined
+      )
       return { platform, traders, updatedAt: new Date().toISOString() }
     } catch (e) {
       fastify.log.error(e)

@@ -4,17 +4,18 @@
  */
 
 import type { FastifyInstance } from 'fastify'
-import { orchestrator, type OrchestrateRequest } from '../services/orchestrator.js'
-import { nlpClient } from '../services/nlp-client.js'
-import { ChatRequestSchema } from '../types/index.js'
+
 import { getUserId } from '../services/auth.js'
+import { nlpClient } from '../services/nlp-client.js'
+import { type OrchestrateRequest, orchestrator } from '../services/orchestrator.js'
+import { ChatRequestSchema } from '../types/index.js'
 
 // =============================================================================
 // 请求类型
 // =============================================================================
 
 interface ChatBody {
-  messages: Array<{ role: 'system' | 'user' | 'assistant'; content: string }>
+  messages: { role: 'system' | 'user' | 'assistant'; content: string }[]
   model?: string
   taskType?: 'scan' | 'analysis' | 'execution' | 'chat' | 'reasoning' | 'agent'
   maxTokens?: number

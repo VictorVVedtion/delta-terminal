@@ -7,7 +7,7 @@
 
 // 首先加载环境变量 - 必须在其他导入之前
 import { config } from 'dotenv'
-import { resolve, dirname } from 'path'
+import { dirname, resolve } from 'path'
 import { fileURLToPath } from 'url'
 
 const __filename = fileURLToPath(import.meta.url)
@@ -51,14 +51,17 @@ const NODE_ENV = process.env.NODE_ENV || 'development'
 const fastify = Fastify({
   logger: {
     level: process.env.LOG_LEVEL || 'info',
-    transport: NODE_ENV === 'development' ? {
-      target: 'pino-pretty',
-      options: {
-        colorize: true,
-        translateTime: 'HH:MM:ss Z',
-        ignore: 'pid,hostname',
-      },
-    } : undefined,
+    transport:
+      NODE_ENV === 'development'
+        ? {
+            target: 'pino-pretty',
+            options: {
+              colorize: true,
+              translateTime: 'HH:MM:ss Z',
+              ignore: 'pid,hostname',
+            },
+          }
+        : undefined,
   },
 })
 
@@ -69,16 +72,17 @@ const fastify = Fastify({
 async function registerPlugins() {
   // CORS
   await fastify.register(cors as AnyPlugin, {
-    origin: NODE_ENV === 'development'
-      ? true  // 开发环境允许所有来源
-      : ['https://delta-terminal.app', 'http://localhost:3000'],
+    origin:
+      NODE_ENV === 'development'
+        ? true // 开发环境允许所有来源
+        : ['https://delta-terminal.app', 'http://localhost:3000'],
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
     credentials: true,
   })
 
   // 安全头
   await fastify.register(helmet as AnyPlugin, {
-    contentSecurityPolicy: false,  // 允许 SSE
+    contentSecurityPolicy: false, // 允许 SSE
   })
 
   // 速率限制
@@ -136,7 +140,6 @@ async function start() {
     console.log('║    GET  /api/perp-tracking/aggregated   - 聚合视图         ║')
     console.log('╚════════════════════════════════════════════════════════════╝')
     console.log('')
-
   } catch (err) {
     fastify.log.error(err)
     process.exit(1)
@@ -144,17 +147,15 @@ async function start() {
 }
 
 // 优雅关闭
-process.on('SIGINT', async () => {
+process.on('SIGINT', () => {
   console.log('\n🛑 Shutting down AI Orchestrator...')
-  await fastify.close()
-  process.exit(0)
+  void fastify.close().then(() => process.exit(0))
 })
 
-process.on('SIGTERM', async () => {
+process.on('SIGTERM', () => {
   console.log('\n🛑 Shutting down AI Orchestrator...')
-  await fastify.close()
-  process.exit(0)
+  void fastify.close().then(() => process.exit(0))
 })
 
 // 启动
-start()
+void start()

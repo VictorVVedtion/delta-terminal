@@ -5,13 +5,13 @@
  */
 
 import type {
+  FundingRate,
+  LiquidationEvent,
+  PerpAccountSummary,
   PerpPlatform,
   PerpPosition,
   PerpTrade,
-  LiquidationEvent,
-  FundingRate,
   TopTrader,
-  PerpAccountSummary,
 } from './types.js'
 
 // =============================================================================
@@ -57,10 +57,7 @@ export interface PerpPlatformAdapter {
   /**
    * Subscribe to position updates (if supported)
    */
-  subscribePositions?(
-    address: string,
-    callback: (position: PerpPosition) => void
-  ): () => void
+  subscribePositions?(address: string, callback: (position: PerpPosition) => void): () => void
 
   /**
    * Format address for display

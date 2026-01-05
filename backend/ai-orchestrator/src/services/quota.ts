@@ -1,6 +1,7 @@
-import Redis from 'ioredis'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
-import type { UserStatus, SubscriptionPlan, UsageStats } from '../types/index.js'
+import Redis from 'ioredis'
+
+import type { SubscriptionPlan, UsageStats, UserStatus } from '../types/index.js'
 
 interface PlanConfig {
   monthlyCredits: number
@@ -163,7 +164,7 @@ export class QuotaService {
 
     await this.saveRecord(userId, record)
 
-    this.recordUsageHistory(userId, usage)
+    void this.recordUsageHistory(userId, usage)
 
     console.log(`[QuotaService] User ${userId} usage recorded:`, {
       cost: usage.totalCost.toFixed(6),
@@ -173,8 +174,10 @@ export class QuotaService {
   }
 
   estimateCost(modelId: string, estimatedTokens: number): number {
-    const { AI_MODELS } = require('./config.js')
-    const model = AI_MODELS[modelId]
+    // eslint-disable-next-line @typescript-eslint/no-require-imports, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access
+    const model = require('./config.js').AI_MODELS?.[modelId] as
+      | { inputPrice: number; outputPrice: number }
+      | undefined
     if (!model) return 0
 
     const inputTokens = Math.floor(estimatedTokens * 0.6)
@@ -215,7 +218,7 @@ export class QuotaService {
       plan: 'enterprise',
       monthlyUsed: 0,
       dailyCalls: 0,
-      lastResetDate: new Date().toISOString().split('T')[0]!,
+      lastResetDate: new Date().toISOString().split('T')[0],
       totalCost: 0,
     }
 
@@ -273,7 +276,7 @@ export class QuotaService {
     if (existing) clearTimeout(existing)
 
     const timeout = setTimeout(() => {
-      this.syncToSupabase(userId, record)
+      void this.syncToSupabase(userId, record)
       this.pendingSyncs.delete(userId)
     }, SYNC_DEBOUNCE_MS)
 
@@ -312,7 +315,9 @@ export class QuotaService {
         total_cost: usage.totalCost,
         request_type: 'chat',
       })
-    } catch {}
+    } catch {
+      // Silently ignore history recording failures
+    }
   }
 
   private checkCanUseAI(record: UserUsageRecord, planConfig: PlanConfig): boolean {
@@ -326,6 +331,7 @@ export class QuotaService {
     if (plan === 'enterprise') return ['*']
 
     const planConfig = PLAN_CONFIGS[plan]
+    // eslint-disable-next-line @typescript-eslint/no-require-imports, @typescript-eslint/no-unsafe-assignment
     const { AI_MODELS } = require('./config.js')
 
     return Object.values(AI_MODELS as Record<string, { id: string; tier: string }>)

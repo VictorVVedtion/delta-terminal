@@ -33,7 +33,7 @@ export interface UserContext {
 export function extractUserContext(request: FastifyRequest): UserContext {
   const authHeader = request.headers.authorization
 
-  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+  if (!authHeader?.startsWith('Bearer ')) {
     request.log.debug('No JWT token provided, using anonymous user')
     return { userId: 'anonymous_user', authenticated: false }
   }

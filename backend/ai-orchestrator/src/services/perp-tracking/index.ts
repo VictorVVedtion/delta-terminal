@@ -4,21 +4,18 @@
  * EPIC-010 扩展：永续合约平台追踪
  */
 
+export { HyperliquidAdapter } from './hyperliquid-adapter.js'
 export {
-  PerpTrackingService,
   getPerpTrackingService,
+  PerpTrackingService,
   resetPerpTrackingService,
 } from './perp-tracking.service.js'
-
 export {
-  type PerpPlatformAdapter,
   BasePerpAdapter,
-  registerPerpAdapter,
   getPerpAdapter,
-  hasPerpAdapter,
   getRegisteredPerpPlatforms,
+  hasPerpAdapter,
+  type PerpPlatformAdapter,
+  registerPerpAdapter,
 } from './platform-adapter.js'
-
-export { HyperliquidAdapter } from './hyperliquid-adapter.js'
-
 export * from './types.js'

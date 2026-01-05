@@ -5,17 +5,17 @@
  */
 
 import type {
+  AITaskType,
   ChatRequest,
   ChatResponse,
   StreamChunk,
-  AITaskType,
-  UserStatus,
   UsageStats,
+  UserStatus,
 } from '../types/index.js'
+import { getModel, TASK_TYPES } from './config.js'
+import { type FallbackConfig, llmProxyWithFallback } from './llm.js'
 import { quotaService } from './quota.js'
 import { modelRouter } from './router.js'
-import { llmProxyWithFallback, type FallbackConfig } from './llm.js'
-import { getModel, TASK_TYPES } from './config.js'
 
 // =============================================================================
 // 编排请求/响应类型
@@ -25,7 +25,7 @@ export interface OrchestrateRequest {
   userId: string
   sessionId: string
   conversationId?: string
-  messages: Array<{ role: 'system' | 'user' | 'assistant'; content: string }>
+  messages: { role: 'system' | 'user' | 'assistant'; content: string }[]
   taskType?: AITaskType
   model?: string // 用户指定的模型（可选）
   maxTokens?: number
@@ -61,7 +61,7 @@ export class OrchestratorService {
    * 主入口 - 非流式调用
    */
   async orchestrate(request: OrchestrateRequest): Promise<OrchestrateResult> {
-    const startTime = Date.now()
+    const _startTime = Date.now()
 
     try {
       // 1. 权限检查

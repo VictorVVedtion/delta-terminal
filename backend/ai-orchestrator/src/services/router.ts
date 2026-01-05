@@ -4,8 +4,8 @@
  * 根据任务类型、用户配置、负载等因素选择最佳模型
  */
 
-import type { AITaskType, ModelRoutingConfig, SubscriptionPlan } from '../types/index.js'
-import { AI_MODELS, TASK_TYPES, getModel } from './config.js'
+import type { AITaskType, ModelRoutingConfig } from '../types/index.js'
+import { AI_MODELS, getModel, TASK_TYPES } from './config.js'
 
 // =============================================================================
 // 模型路由服务
@@ -59,7 +59,10 @@ export class ModelRouterService {
   /**
    * 验证模型是否适合任务
    */
-  validateModelForTask(modelId: string, taskType: AITaskType): { valid: boolean; warnings: string[] } {
+  validateModelForTask(
+    modelId: string,
+    taskType: AITaskType
+  ): { valid: boolean; warnings: string[] } {
     const model = getModel(modelId)
     const taskConfig = TASK_TYPES[taskType]
     const warnings: string[] = []
@@ -69,8 +72,8 @@ export class ModelRouterService {
     }
 
     // 检查模型是否在推荐列表中
-    const isRecommended = modelId === taskConfig.recommendedModel ||
-      taskConfig.alternativeModels.includes(modelId)
+    const isRecommended =
+      modelId === taskConfig.recommendedModel || taskConfig.alternativeModels.includes(modelId)
 
     if (!isRecommended) {
       warnings.push(`模型 ${model.name} 不是此任务的推荐模型`)
@@ -109,12 +112,12 @@ export class ModelRouterService {
   private selectCheapModel(config: ModelRoutingConfig): string {
     // 按价格排序，选择最便宜的
     const cheapModels = Object.values(AI_MODELS)
-      .filter(m => m.capabilities.includes('cheap') || m.tier === 'tier2' || m.tier === 'tier3')
-      .sort((a, b) => (a.inputPrice + a.outputPrice) - (b.inputPrice + b.outputPrice))
+      .filter((m) => m.capabilities.includes('cheap') || m.tier === 'tier2' || m.tier === 'tier3')
+      .sort((a, b) => a.inputPrice + a.outputPrice - (b.inputPrice + b.outputPrice))
 
     // 如果优先中文
     if (config.preferChinese) {
-      const chineseCheap = cheapModels.find(m => m.capabilities.includes('chinese'))
+      const chineseCheap = cheapModels.find((m) => m.capabilities.includes('chinese'))
       if (chineseCheap) return chineseCheap.id
     }
 
@@ -122,12 +125,11 @@ export class ModelRouterService {
   }
 
   private selectFastModel(config: ModelRoutingConfig): string {
-    const fastModels = Object.values(AI_MODELS)
-      .filter(m => m.capabilities.includes('fast'))
+    const fastModels = Object.values(AI_MODELS).filter((m) => m.capabilities.includes('fast'))
 
     // 如果优先中文
     if (config.preferChinese) {
-      const chineseFast = fastModels.find(m => m.capabilities.includes('chinese'))
+      const chineseFast = fastModels.find((m) => m.capabilities.includes('chinese'))
       if (chineseFast) return chineseFast.id
     }
 
@@ -135,22 +137,22 @@ export class ModelRouterService {
   }
 
   private selectChineseModel(config: ModelRoutingConfig): string {
-    const chineseModels = Object.values(AI_MODELS)
-      .filter(m => m.capabilities.includes('chinese'))
+    const chineseModels = Object.values(AI_MODELS).filter((m) => m.capabilities.includes('chinese'))
 
     // 根据任务优先级选择
     const taskConfig = TASK_TYPES[config.taskType]
 
     if (taskConfig.priority === 'intelligence') {
       // 选择推理能力强的中文模型
-      const reasoningChinese = chineseModels.find(m => m.capabilities.includes('reasoning'))
+      const reasoningChinese = chineseModels.find((m) => m.capabilities.includes('reasoning'))
       if (reasoningChinese) return reasoningChinese.id
     }
 
     if (taskConfig.priority === 'cost') {
       // 选择便宜的中文模型
-      const cheapChinese = chineseModels
-        .sort((a, b) => (a.inputPrice + a.outputPrice) - (b.inputPrice + b.outputPrice))
+      const cheapChinese = chineseModels.sort(
+        (a, b) => a.inputPrice + a.outputPrice - (b.inputPrice + b.outputPrice)
+      )
       return cheapChinese[0]?.id || 'deepseek/deepseek-chat'
     }
 

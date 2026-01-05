@@ -10,18 +10,19 @@
  */
 
 import { z } from 'zod'
-import type { SkillDefinition, SkillContext, SkillResult, SkillCategory } from '../types/index.js'
+
+import { backtestClient } from '../services/backtest-client.js'
 import { nlpClient } from '../services/nlp-client.js'
 import { strategyClient } from '../services/strategy-client.js'
 import { tradingClient } from '../services/trading-client.js'
-import { backtestClient } from '../services/backtest-client.js'
+import type { SkillCategory, SkillContext, SkillDefinition, SkillResult } from '../types/index.js'
 
 // =============================================================================
 // Skill Registry
 // =============================================================================
 
 class SkillRegistry {
-  private skills: Map<string, SkillDefinition> = new Map()
+  private skills = new Map<string, SkillDefinition>()
 
   /**
    * 注册技能
@@ -85,21 +86,21 @@ class SkillRegistry {
    * 按类别列出技能
    */
   listByCategory(category: SkillCategory): SkillDefinition[] {
-    return this.list().filter(s => s.category === category)
+    return this.list().filter((s) => s.category === category)
   }
 
   /**
    * 生成 Agent 工具定义 (用于 LLM function calling)
    */
-  generateToolDefinitions(): Array<{
+  generateToolDefinitions(): {
     type: 'function'
     function: {
       name: string
       description: string
       parameters: Record<string, unknown>
     }
-  }> {
-    return this.list().map(skill => ({
+  }[] {
+    return this.list().map((skill) => ({
       type: 'function' as const,
       function: {
         name: skill.id,
@@ -112,7 +113,7 @@ class SkillRegistry {
   /**
    * 将 Zod schema 转换为 JSON Schema (简化版)
    */
-  private zodToJsonSchema(schema: z.ZodSchema): Record<string, unknown> {
+  private zodToJsonSchema(_schema: z.ZodSchema): Record<string, unknown> {
     // 简化实现，实际应使用 zod-to-json-schema 库
     return {
       type: 'object',
@@ -139,7 +140,7 @@ skillRegistry.register({
     userInput: z.string().describe('用户的自然语言输入'),
     context: z.record(z.unknown()).optional().describe('额外上下文'),
   }),
-  execute: async (params, context) => {
+  execute: async (params, _context) => {
     const typedParams = params as { userInput: string; context?: Record<string, unknown> }
 
     // 调用 NLP Processor 进行意图识别
@@ -182,7 +183,7 @@ skillRegistry.register({
     symbol: z.string().describe('交易对'),
     timeframe: z.string().optional().describe('时间周期'),
   }),
-  execute: async (params, context) => {
+  execute: async (params, _context) => {
     const typedParams = params as { intent: string; symbol: string; timeframe?: string }
 
     // 基于意图和交易对推荐因子
@@ -267,23 +268,30 @@ skillRegistry.register({
   parameters: z.object({
     name: z.string().describe('策略名称'),
     symbol: z.string().describe('交易对'),
-    factors: z.array(z.object({
-      id: z.string(),
-      params: z.record(z.unknown()).optional(),
-    })).describe('使用的因子'),
+    factors: z
+      .array(
+        z.object({
+          id: z.string(),
+          params: z.record(z.unknown()).optional(),
+        })
+      )
+      .describe('使用的因子'),
     entryConditions: z.array(z.string()).describe('入场条件'),
     exitConditions: z.array(z.string()).optional().describe('出场条件'),
-    riskManagement: z.object({
-      stopLoss: z.number().optional(),
-      takeProfit: z.number().optional(),
-      positionSize: z.number().optional(),
-    }).optional().describe('风险管理配置'),
+    riskManagement: z
+      .object({
+        stopLoss: z.number().optional(),
+        takeProfit: z.number().optional(),
+        positionSize: z.number().optional(),
+      })
+      .optional()
+      .describe('风险管理配置'),
   }),
   execute: async (params, context) => {
     const typedParams = params as {
       name: string
       symbol: string
-      factors: Array<{ id: string; params?: Record<string, unknown> }>
+      factors: { id: string; params?: Record<string, unknown> }[]
       entryConditions: string[]
       exitConditions?: string[]
       riskManagement?: {
@@ -607,7 +615,10 @@ skillRegistry.register({
   description: '分析策略表现并提供优化建议，包括参数调整、风险管理改进等',
   parameters: z.object({
     strategyId: z.string().describe('要优化的策略 ID'),
-    optimizationFocus: z.enum(['params', 'risk', 'entry', 'exit', 'all']).optional().describe('优化重点'),
+    optimizationFocus: z
+      .enum(['params', 'risk', 'entry', 'exit', 'all'])
+      .optional()
+      .describe('优化重点'),
     context: z.record(z.unknown()).optional().describe('额外上下文（如市场数据、表现数据）'),
   }),
   execute: async (params, context) => {
@@ -680,10 +691,13 @@ skillRegistry.register({
   parameters: z.object({
     strategyId: z.string().optional().describe('策略 ID'),
     strategyConfig: z.record(z.unknown()).optional().describe('策略配置'),
-    backtestMode: z.enum(['setup', 'analyze']).optional().describe('模式：setup=配置回测，analyze=分析结果'),
+    backtestMode: z
+      .enum(['setup', 'analyze'])
+      .optional()
+      .describe('模式：setup=配置回测，analyze=分析结果'),
     backtestResults: z.record(z.unknown()).optional().describe('回测结果（analyze 模式需要）'),
   }),
-  execute: async (params, context) => {
+  execute: async (params, _context) => {
     const typedParams = params as {
       strategyId?: string
       strategyConfig?: Record<string, unknown>
@@ -743,7 +757,10 @@ skillRegistry.register({
   parameters: z.object({
     portfolioId: z.string().optional().describe('投资组合 ID'),
     strategyIds: z.array(z.string()).optional().describe('要分析的策略 ID 列表'),
-    analysisType: z.enum(['portfolio', 'strategy', 'market', 'comprehensive']).optional().describe('分析类型'),
+    analysisType: z
+      .enum(['portfolio', 'strategy', 'market', 'comprehensive'])
+      .optional()
+      .describe('分析类型'),
   }),
   execute: async (params, context) => {
     const typedParams = params as {
@@ -796,13 +813,16 @@ skillRegistry.register({
   parameters: z.object({
     symbol: z.string().describe('交易对'),
     timeframe: z.string().optional().describe('时间周期'),
-    sources: z.array(z.enum(['price', 'volume', 'social', 'news'])).optional().describe('数据来源'),
+    sources: z
+      .array(z.enum(['price', 'volume', 'social', 'news']))
+      .optional()
+      .describe('数据来源'),
   }),
-  execute: async (params, context) => {
+  execute: async (params, _context) => {
     const typedParams = params as {
       symbol: string
       timeframe?: string
-      sources?: Array<'price' | 'volume' | 'social' | 'news'>
+      sources?: ('price' | 'volume' | 'social' | 'news')[]
     }
 
     // 获取市场数据
@@ -835,10 +855,10 @@ skillRegistry.register({
  */
 function getFactorRecommendations(
   intent: string,
-  symbol: string,
-  timeframe?: string
-): Array<{ id: string; name: string; confidence: number }> {
-  const recommendations: Array<{ id: string; name: string; confidence: number }> = []
+  _symbol: string,
+  _timeframe?: string
+): { id: string; name: string; confidence: number }[] {
+  const recommendations: { id: string; name: string; confidence: number }[] = []
 
   // 基于意图类型推荐不同因子
   if (intent.includes('momentum') || intent.includes('趋势')) {
@@ -909,8 +929,8 @@ function generateOptimizationSuggestions(strategy: {
     winRate?: number
     sharpeRatio?: number
   }
-}): Array<{ param: string; suggestion: string; reason: string }> {
-  const suggestions: Array<{ param: string; suggestion: string; reason: string }> = []
+}): { param: string; suggestion: string; reason: string }[] {
+  const suggestions: { param: string; suggestion: string; reason: string }[] = []
 
   if (strategy.riskManagement?.stopLoss && strategy.riskManagement.stopLoss > 5) {
     suggestions.push({
@@ -956,8 +976,8 @@ function generateRiskRecommendations(
     maxDrawdown?: number
     totalExposure?: number
   },
-  positions?: Array<{ symbol: string; unrealizedPnLPercent: number }>,
-  analysisType?: string
+  positions?: { symbol: string; unrealizedPnLPercent: number }[],
+  _analysisType?: string
 ): string[] {
   const recommendations: string[] = []
 
@@ -1022,7 +1042,7 @@ function analyzeSentiment(marketData?: {
   sentiment: 'bullish' | 'bearish' | 'neutral'
   fearGreedIndex: number
   trendStrength: number
-  signals: Array<{ indicator: string; value: number; signal: string }>
+  signals: { indicator: string; value: number; signal: string }[]
   summary: string
 } {
   if (!marketData) {
@@ -1053,9 +1073,7 @@ function analyzeSentiment(marketData?: {
     sentiment,
     fearGreedIndex: Math.round(fearGreedIndex),
     trendStrength: Math.min(Math.abs(changePercent) / 10, 1),
-    signals: [
-      { indicator: 'Price Change', value: changePercent, signal: sentiment },
-    ],
+    signals: [{ indicator: 'Price Change', value: changePercent, signal: sentiment }],
     summary: `市场整体呈现${sentiment === 'bullish' ? '看涨' : sentiment === 'bearish' ? '看跌' : '中性'}情绪`,
   }
 }

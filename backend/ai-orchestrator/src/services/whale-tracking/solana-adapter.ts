@@ -5,14 +5,8 @@
  */
 
 import { BaseChainAdapter, registerAdapter } from './chain-adapter.js'
-import type {
-  ActivityType,
-  ChainType,
-  TokenInfo,
-  WalletActivity,
-  WhaleWallet,
-} from './types.js'
-import { KNOWN_EXCHANGES, EXPLORER_URLS } from './types.js'
+import type { ActivityType, ChainType, TokenInfo, WalletActivity, WhaleWallet } from './types.js'
+import { EXPLORER_URLS, KNOWN_EXCHANGES } from './types.js'
 
 // =============================================================================
 // Token Mints
@@ -57,7 +51,7 @@ export class SolanaAdapter extends BaseChainAdapter {
   }
 
   async getTopHolders(token: string, limit = 10): Promise<WhaleWallet[]> {
-    const mint = await this.resolveTokenAddress(token) || token
+    const mint = (await this.resolveTokenAddress(token)) || token
 
     if (!this.solscanApiKey) {
       console.warn('[SolanaAdapter] Solscan API key required')
@@ -72,8 +66,8 @@ export class SolanaAdapter extends BaseChainAdapter {
 
       if (!res.ok) throw new Error(`Solscan error: ${res.status}`)
 
-      const data = await res.json() as {
-        data?: Array<{ address: string; amount: number; decimals: number; rank: number }>
+      const data = (await res.json()) as {
+        data?: { address: string; amount: number; decimals: number; rank: number }[]
       }
 
       if (!data.data) return []
@@ -83,13 +77,15 @@ export class SolanaAdapter extends BaseChainAdapter {
         address: h.address,
         label: this.getExchangeName(h.address),
         rank: h.rank || i + 1,
-        holdings: [{
-          symbol: token.toUpperCase(),
-          mintAddress: mint,
-          amount: h.amount / Math.pow(10, h.decimals),
-          usdValue: 0,
-          percentOfSupply: 0,
-        }],
+        holdings: [
+          {
+            symbol: token.toUpperCase(),
+            mintAddress: mint,
+            amount: h.amount / Math.pow(10, h.decimals),
+            usdValue: 0,
+            percentOfSupply: 0,
+          },
+        ],
         totalUsdValue: 0,
         behaviorScore: this.getExchangeName(h.address) ? 30 : 70,
         tags: this.getExchangeName(h.address) ? ['交易所'] : [],
@@ -111,9 +107,9 @@ export class SolanaAdapter extends BaseChainAdapter {
 
     if (!res.ok) throw new Error(`Helius error: ${res.status}`)
 
-    const data = await res.json() as {
+    const data = (await res.json()) as {
       nativeBalance?: number
-      tokens?: Array<{ mint: string; amount: number; decimals: number }>
+      tokens?: { mint: string; amount: number; decimals: number }[]
     }
 
     const holdings: WhaleWallet['holdings'] = []
@@ -161,17 +157,17 @@ export class SolanaAdapter extends BaseChainAdapter {
 
       if (!res.ok) return []
 
-      const data = await res.json() as Array<{
+      const data = (await res.json()) as {
         signature: string
         timestamp: number
         type: string
-        tokenTransfers?: Array<{
+        tokenTransfers?: {
           fromUserAccount?: string
           toUserAccount?: string
           mint: string
           tokenAmount: number
-        }>
-      }>
+        }[]
+      }[]
 
       const activities: WalletActivity[] = []
 
@@ -215,10 +211,7 @@ export class SolanaAdapter extends BaseChainAdapter {
     return map[t] || 'transfer'
   }
 
-  subscribeToWallet(
-    address: string,
-    callback: (activity: WalletActivity) => void
-  ): () => void {
+  subscribeToWallet(address: string, _callback: (activity: WalletActivity) => void): () => void {
     // WebSocket implementation would go here
     console.log(`[SolanaAdapter] Would subscribe to ${this.formatAddress(address)}`)
     return () => {}
@@ -233,7 +226,7 @@ export class SolanaAdapter extends BaseChainAdapter {
   }
 
   async getTokenInfo(token: string): Promise<TokenInfo> {
-    const mint = await this.resolveTokenAddress(token) || token
+    const mint = (await this.resolveTokenAddress(token)) || token
     return {
       chain: 'solana',
       symbol: token.toUpperCase(),

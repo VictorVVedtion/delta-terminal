@@ -12,8 +12,8 @@
  * - 消息历史分页
  */
 
-import Redis from 'ioredis'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
+import Redis from 'ioredis'
 
 // =============================================================================
 // 类型定义
@@ -349,13 +349,13 @@ export class ConversationService {
   async getMessagesForLLM(
     conversationId: string,
     maxTokens?: number
-  ): Promise<Array<{ role: 'system' | 'user' | 'assistant'; content: string }>> {
+  ): Promise<{ role: 'system' | 'user' | 'assistant'; content: string }[]> {
     const conversation = await this.getConversation(conversationId)
     if (!conversation) {
       return []
     }
 
-    let messages = conversation.messages
+    const messages = conversation.messages
     const limit = maxTokens || DEFAULT_MAX_TOKENS
 
     // 如果超过限制，从最新的消息开始保留
@@ -536,7 +536,7 @@ export class ConversationService {
 
     // 调度新的同步任务
     const timer = setTimeout(() => {
-      this.syncToSupabase(conversationId)
+      void this.syncToSupabase(conversationId)
       this.pendingSyncs.delete(conversationId)
     }, SYNC_DEBOUNCE_MS)
 

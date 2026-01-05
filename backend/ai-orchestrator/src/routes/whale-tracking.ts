@@ -4,12 +4,13 @@
  * EPIC-010: 鲸鱼追踪 REST API
  */
 
-import type { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify'
+import type { FastifyInstance } from 'fastify'
+
 import {
-  getWhaleTrackingService,
   type ChainType,
-  type WhaleAlertType,
+  getWhaleTrackingService,
   type TrackingConfig,
+  type WhaleAlertType,
 } from '../services/whale-tracking/index.js'
 
 // Request types
@@ -82,7 +83,8 @@ export async function whaleTrackingRoutes(fastify: FastifyInstance): Promise<voi
   fastify.get<{ Querystring: TopHoldersQuery }>('/top-holders', async (request, reply) => {
     const { chain, token, limit } = request.query
     if (!chain || !token) return reply.status(400).send({ error: 'chain and token required' })
-    if (!service.isChainSupported(chain)) return reply.status(400).send({ error: `Chain ${chain} not supported` })
+    if (!service.isChainSupported(chain))
+      return reply.status(400).send({ error: `Chain ${chain} not supported` })
 
     try {
       return await service.getTopHolders({
@@ -100,7 +102,8 @@ export async function whaleTrackingRoutes(fastify: FastifyInstance): Promise<voi
   fastify.get<{ Querystring: WalletQuery }>('/wallet', async (request, reply) => {
     const { chain, address } = request.query
     if (!chain || !address) return reply.status(400).send({ error: 'chain and address required' })
-    if (!service.isChainSupported(chain)) return reply.status(400).send({ error: `Chain ${chain} not supported` })
+    if (!service.isChainSupported(chain))
+      return reply.status(400).send({ error: `Chain ${chain} not supported` })
 
     try {
       return await service.getWalletInfo({ chain, address })
@@ -114,7 +117,8 @@ export async function whaleTrackingRoutes(fastify: FastifyInstance): Promise<voi
   fastify.get<{ Querystring: ActivitiesQuery }>('/activities', async (request, reply) => {
     const { chain, address, limit, offset } = request.query
     if (!chain || !address) return reply.status(400).send({ error: 'chain and address required' })
-    if (!service.isChainSupported(chain)) return reply.status(400).send({ error: `Chain ${chain} not supported` })
+    if (!service.isChainSupported(chain))
+      return reply.status(400).send({ error: `Chain ${chain} not supported` })
 
     try {
       return await service.getWalletActivities({
@@ -133,7 +137,8 @@ export async function whaleTrackingRoutes(fastify: FastifyInstance): Promise<voi
   fastify.get<{ Querystring: TokenQuery }>('/token', async (request, reply) => {
     const { chain, token } = request.query
     if (!chain || !token) return reply.status(400).send({ error: 'chain and token required' })
-    if (!service.isChainSupported(chain)) return reply.status(400).send({ error: `Chain ${chain} not supported` })
+    if (!service.isChainSupported(chain))
+      return reply.status(400).send({ error: `Chain ${chain} not supported` })
 
     try {
       return await service.getTokenInfo(chain, token)
@@ -147,9 +152,12 @@ export async function whaleTrackingRoutes(fastify: FastifyInstance): Promise<voi
   fastify.post<{ Body: StartTrackingBody }>('/track', async (request, reply) => {
     const { chain, walletAddress, enabledAlerts, largeTransferThreshold, userId } = request.body
     if (!chain || !walletAddress || !enabledAlerts || !userId) {
-      return reply.status(400).send({ error: 'chain, walletAddress, enabledAlerts, userId required' })
+      return reply
+        .status(400)
+        .send({ error: 'chain, walletAddress, enabledAlerts, userId required' })
     }
-    if (!service.isChainSupported(chain)) return reply.status(400).send({ error: `Chain ${chain} not supported` })
+    if (!service.isChainSupported(chain))
+      return reply.status(400).send({ error: `Chain ${chain} not supported` })
 
     try {
       const config: TrackingConfig = {
@@ -173,7 +181,8 @@ export async function whaleTrackingRoutes(fastify: FastifyInstance): Promise<voi
   // Stop tracking
   fastify.delete<{ Body: StopTrackingBody }>('/track', async (request, reply) => {
     const { chain, walletAddress } = request.body
-    if (!chain || !walletAddress) return reply.status(400).send({ error: 'chain and walletAddress required' })
+    if (!chain || !walletAddress)
+      return reply.status(400).send({ error: 'chain and walletAddress required' })
 
     try {
       service.stopTracking(chain, walletAddress)

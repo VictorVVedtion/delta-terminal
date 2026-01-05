@@ -3,11 +3,12 @@
  */
 
 import type { FastifyInstance } from 'fastify'
+
 import { chatRoutes } from './chat.js'
-import { statusRoutes } from './status.js'
 import { conversationRoutes } from './conversations.js'
-import { whaleTrackingRoutes } from './whale-tracking.js'
 import { perpTrackingRoutes } from './perp-tracking.js'
+import { statusRoutes } from './status.js'
+import { whaleTrackingRoutes } from './whale-tracking.js'
 
 export async function registerRoutes(fastify: FastifyInstance) {
   fastify.register(

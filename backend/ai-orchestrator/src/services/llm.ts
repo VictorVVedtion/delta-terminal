@@ -11,7 +11,7 @@ import type {
   ThinkingStep,
   UsageStats,
 } from '../types/index.js'
-import { getModel, calculateCost } from './config.js'
+import { calculateCost, getModel } from './config.js'
 
 // =============================================================================
 // 思考步骤提取器 (从前端迁移)
@@ -33,7 +33,7 @@ class ThinkingStepExtractor {
   private currentTitle = ''
   private currentContent = ''
   private stepStartTime = Date.now()
-  private emittedSteps: Set<number> = new Set()
+  private emittedSteps = new Set<number>()
   private lastEmitLength = 0
 
   processChunk(reasoningChunk: string): ThinkingStep | null {
@@ -206,7 +206,7 @@ export class LLMProxyService {
 
     const data = (await response.json()) as {
       id?: string
-      choices?: Array<{ message?: { content?: string }; finish_reason?: string }>
+      choices?: { message?: { content?: string }; finish_reason?: string }[]
       usage?: { prompt_tokens?: number; completion_tokens?: number; total_tokens?: number }
     }
     const content = data.choices?.[0]?.message?.content || ''
@@ -228,7 +228,7 @@ export class LLMProxyService {
       rawFinishReason === 'length' ? 'length' : rawFinishReason === 'error' ? 'error' : 'stop'
 
     return {
-      id: (data.id as string) || `chat_${Date.now()}`,
+      id: data.id! || `chat_${Date.now()}`,
       model,
       content,
       usage: usageStats,
@@ -349,7 +349,7 @@ export class LLMProxyService {
             }
 
             // 处理内容
-            const content = delta?.content
+            const content = delta?.content as string | undefined
             if (content) {
               yield { type: 'content', data: { content } }
 
@@ -431,7 +431,7 @@ export class LLMProxyService {
         return { healthy: false, latency: Date.now() - start }
       }
 
-      const data = (await response.json()) as { data?: Array<unknown> }
+      const data = (await response.json()) as { data?: unknown[] }
       return {
         healthy: true,
         latency: Date.now() - start,
@@ -459,7 +459,7 @@ export interface FallbackResult<T> {
   usedModel: string
   fallbackUsed: boolean
   attempts: number
-  errors: Array<{ model: string; error: string }>
+  errors: { model: string; error: string }[]
 }
 
 export class LLMProxyWithFallback {
@@ -475,7 +475,7 @@ export class LLMProxyWithFallback {
   ): Promise<FallbackResult<ChatResponse>> {
     const { primaryModel, fallbackModels, maxRetries = 1, retryDelayMs = 500 } = fallbackConfig
     const allModels = [primaryModel, ...fallbackModels]
-    const errors: Array<{ model: string; error: string }> = []
+    const errors: { model: string; error: string }[] = []
     let attempts = 0
 
     for (const model of allModels) {
@@ -512,7 +512,7 @@ export class LLMProxyWithFallback {
   ): AsyncGenerator<StreamChunk | { type: 'fallback'; data: { from: string; to: string } }> {
     const { primaryModel, fallbackModels, maxRetries = 1, retryDelayMs = 500 } = fallbackConfig
     const allModels = [primaryModel, ...fallbackModels]
-    const errors: Array<{ model: string; error: string }> = []
+    const errors: { model: string; error: string }[] = []
 
     for (let i = 0; i < allModels.length; i++) {
       const model = allModels[i]
