@@ -6,23 +6,22 @@
 
 ## 一、服务端口分配 (官方)
 
-| 服务                                    | 端口 | 技术栈     | 状态    | 描述                      |
-| --------------------------------------- | ---- | ---------- | ------- | ------------------------- |
-| **frontend/web-app**                    | 3000 | Next.js 15 | ✅ 活跃 | 主前端应用                |
-| **backend/auth-service**                | 3001 | Fastify 5  | ✅ 活跃 | 用户认证 (JWT, OAuth)     |
-| **backend/strategy-service**            | 3002 | Fastify 5  | ✅ 活跃 | 策略管理 + Spirit 实时    |
-| **backend/user-service**                | 3003 | Fastify 4  | ⚠️ 闲置 | 用户资料管理              |
-| **backend/api-gateway**                 | 4000 | Fastify 4  | ⚠️ 闲置 | API 网关 (未启用)         |
-| **backend/ai-orchestrator**             | 4010 | Fastify 5  | ✅ 活跃 | AI 服务编排               |
-| **backend/spirit-service**              | 3010 | Fastify 5  | ❌ 废弃 | 功能已在 strategy-service |
-| **ai-engine/nlp-processor**             | 8001 | FastAPI    | ✅ 活跃 | NLP 处理 + Insight 生成   |
-| **ai-engine/signal-analyzer**           | 8002 | FastAPI    | ⚠️ 闲置 | 信号分析                  |
-| **ai-engine/strategy-generator**        | 8003 | FastAPI    | ⚠️ 闲置 | 策略生成                  |
-| **data-pipeline/backtest-engine**       | 8010 | FastAPI    | ✅ 活跃 | 回测引擎                  |
-| **data-pipeline/market-data-collector** | 8011 | FastAPI    | ⚠️ 闲置 | 市场数据采集              |
-| **trading-engine/order-executor**       | 8020 | FastAPI    | ⚠️ 闲置 | 订单执行                  |
-| **trading-engine/exchange-connector**   | 8021 | FastAPI    | ⚠️ 闲置 | 交易所连接器              |
-| **trading-engine/risk-manager**         | 8022 | FastAPI    | ⚠️ 闲置 | 风险管理                  |
+| 服务                                    | 端口 | 技术栈     | 状态    | 描述                    |
+| --------------------------------------- | ---- | ---------- | ------- | ----------------------- |
+| **frontend/web-app**                    | 3000 | Next.js 15 | ✅ 活跃 | 主前端应用              |
+| **backend/auth-service**                | 3001 | Fastify 5  | ✅ 活跃 | 用户认证 (JWT, OAuth)   |
+| **backend/strategy-service**            | 3002 | Fastify 5  | ✅ 活跃 | 策略管理 + Spirit 实时  |
+| **backend/user-service**                | 3003 | Fastify 4  | ⚠️ 闲置 | 用户资料管理            |
+| **backend/api-gateway**                 | 4000 | Fastify 5  | ⚠️ 闲置 | API 网关 (未启用)       |
+| **backend/ai-orchestrator**             | 4010 | Fastify 5  | ✅ 活跃 | AI 服务编排             |
+| **ai-engine/nlp-processor**             | 8001 | FastAPI    | ✅ 活跃 | NLP 处理 + Insight 生成 |
+| **ai-engine/signal-analyzer**           | 8002 | FastAPI    | ⚠️ 闲置 | 信号分析                |
+| **ai-engine/strategy-generator**        | 8003 | FastAPI    | ⚠️ 闲置 | 策略生成                |
+| **data-pipeline/backtest-engine**       | 8010 | FastAPI    | ✅ 活跃 | 回测引擎                |
+| **data-pipeline/market-data-collector** | 8011 | FastAPI    | ⚠️ 闲置 | 市场数据采集            |
+| **trading-engine/order-executor**       | 8020 | FastAPI    | ⚠️ 闲置 | 订单执行                |
+| **trading-engine/exchange-connector**   | 8021 | FastAPI    | ⚠️ 闲置 | 交易所连接器            |
+| **trading-engine/risk-manager**         | 8022 | FastAPI    | ⚠️ 闲置 | 风险管理                |
 
 ---
 
