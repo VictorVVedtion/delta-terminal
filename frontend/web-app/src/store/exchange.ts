@@ -135,10 +135,7 @@ export const PERP_DEX_EXCHANGES: ExchangeInfo[] = [
 ]
 
 // 所有交易所
-export const SUPPORTED_EXCHANGES: ExchangeInfo[] = [
-  ...CEX_EXCHANGES,
-  ...PERP_DEX_EXCHANGES,
-]
+export const SUPPORTED_EXCHANGES: ExchangeInfo[] = [...CEX_EXCHANGES, ...PERP_DEX_EXCHANGES]
 
 // =============================================================================
 // Store
@@ -223,9 +220,7 @@ export const useExchangeStore = create<ExchangeState>()(
                   ? {
                       ...account,
                       ...updates,
-                      apiKey: updates.apiKeyFull
-                        ? maskApiKey(updates.apiKeyFull)
-                        : account.apiKey,
+                      apiKey: updates.apiKeyFull ? maskApiKey(updates.apiKeyFull) : account.apiKey,
                       updatedAt: Date.now(),
                     }
                   : account
@@ -243,7 +238,7 @@ export const useExchangeStore = create<ExchangeState>()(
               accounts: state.accounts.filter((account) => account.id !== id),
               activeAccountId:
                 state.activeAccountId === id
-                  ? state.accounts.find((a) => a.id !== id)?.id ?? null
+                  ? (state.accounts.find((a) => a.id !== id)?.id ?? null)
                   : state.activeAccountId,
             }),
             false,
@@ -296,7 +291,6 @@ export const useExchangeStore = create<ExchangeState>()(
           )
         },
 
-        // 测试连接 (模拟)
         testConnection: async (id) => {
           const { setConnectionStatus, updateBalance } = get()
           const account = get().accounts.find((a) => a.id === id)
@@ -305,49 +299,59 @@ export const useExchangeStore = create<ExchangeState>()(
 
           setConnectionStatus(id, 'connecting')
 
-          // 模拟 API 调用延迟
-          await new Promise((resolve) => setTimeout(resolve, 1500))
+          try {
+            const { connectExchange, getExchangeBalance } = await import('@/lib/api-exchange')
 
-          // 模拟成功/失败 (90% 成功率)
-          const success = Math.random() > 0.1
+            await connectExchange(account.exchange, {
+              api_key: account.apiKeyFull,
+              api_secret: account.apiSecret,
+              passphrase: account.passphrase,
+              testnet: false,
+            })
 
-          if (success) {
-            setConnectionStatus(id, 'connected')
+            const balances = await getExchangeBalance(account.exchange)
+            const usdtBalance = balances.find((b) => b.currency === 'USDT')
 
-            // 模拟获取余额
-            const mockBalance: ExchangeBalance = {
-              total: Math.random() * 50000 + 5000,
-              available: Math.random() * 40000 + 4000,
-              frozen: Math.random() * 1000,
-              currency: 'USDT',
+            if (usdtBalance) {
+              updateBalance(id, {
+                total: usdtBalance.total,
+                available: usdtBalance.free,
+                frozen: usdtBalance.used,
+                currency: 'USDT',
+              })
             }
-            updateBalance(id, mockBalance)
 
+            setConnectionStatus(id, 'connected')
             return true
-          } else {
-            setConnectionStatus(id, 'error', 'API Key 无效或已过期')
+          } catch (error) {
+            const errorMessage = error instanceof Error ? error.message : 'API Key 无效或已过期'
+            setConnectionStatus(id, 'error', errorMessage)
             return false
           }
         },
 
-        // 同步余额 (模拟)
         syncBalance: async (id) => {
-          const { updateBalance } = get()
+          const { updateBalance, setConnectionStatus } = get()
           const account = get().accounts.find((a) => a.id === id)
 
           if (!account || account.status !== 'connected') return
 
-          // 模拟 API 调用
-          await new Promise((resolve) => setTimeout(resolve, 800))
+          try {
+            const { getExchangeBalance } = await import('@/lib/api-exchange')
+            const balances = await getExchangeBalance(account.exchange)
+            const usdtBalance = balances.find((b) => b.currency === 'USDT')
 
-          const mockBalance: ExchangeBalance = {
-            total: (account.balance?.total ?? 10000) * (0.98 + Math.random() * 0.04),
-            available: (account.balance?.available ?? 8000) * (0.98 + Math.random() * 0.04),
-            frozen: account.balance?.frozen ?? 0,
-            currency: 'USDT',
+            if (usdtBalance) {
+              updateBalance(id, {
+                total: usdtBalance.total,
+                available: usdtBalance.free,
+                frozen: usdtBalance.used,
+                currency: 'USDT',
+              })
+            }
+          } catch {
+            setConnectionStatus(id, 'error', '同步余额失败')
           }
-
-          updateBalance(id, mockBalance)
         },
 
         // 同步所有余额
