@@ -11,6 +11,8 @@ import {
   Settings,
   Shield,
   User,
+  Volume2,
+  VolumeX,
 } from 'lucide-react'
 import { useSearchParams } from 'next/navigation'
 import React, { Suspense, useEffect, useState } from 'react'
@@ -33,6 +35,7 @@ import {
   useExchangeStore,
 } from '@/store/exchange'
 import { useOnboardingStore } from '@/store/onboarding'
+import { useSoundStore, type SoundSettings } from '@/store/sound'
 
 // =============================================================================
 // Exchange Settings Section
@@ -191,6 +194,15 @@ function NotificationSettingsSection() {
     pushNotifications: true,
   })
 
+  // 音效设置
+  const soundEnabled = useSoundStore((state) => state.enabled)
+  const soundVolume = useSoundStore((state) => state.volume)
+  const soundSettings = useSoundStore((state) => state.settings)
+  const toggleSoundEnabled = useSoundStore((state) => state.toggleEnabled)
+  const setSoundVolume = useSoundStore((state) => state.setVolume)
+  const toggleSoundSetting = useSoundStore((state) => state.toggleSetting)
+  const playSound = useSoundStore((state) => state.play)
+
   const toggleSetting = (key: keyof typeof settings) => {
     setSettings(prev => ({ ...prev, [key]: !prev[key] }))
   }
@@ -207,12 +219,119 @@ function NotificationSettingsSection() {
     { key: 'emailNotifications' as const, label: '邮件通知', description: '重要事件通过邮件通知' },
   ]
 
+  const soundOptions: { key: keyof SoundSettings; label: string; description: string }[] = [
+    { key: 'completion', label: 'AI 完成音效', description: 'AI 响应完成时播放提示音' },
+    { key: 'error', label: '错误提示音', description: '发生错误时播放警告音' },
+    { key: 'notification', label: '通知提示音', description: '收到新通知时播放提示音' },
+    { key: 'success', label: '成功提示音', description: '操作成功时播放确认音' },
+  ]
+
+  // 测试音效
+  const handleTestSound = (type: keyof SoundSettings) => {
+    playSound(type)
+  }
+
   return (
     <div className="space-y-6">
       <div>
         <h3 className="text-lg font-semibold">通知设置</h3>
         <p className="text-sm text-muted-foreground">管理您的通知偏好</p>
       </div>
+
+      {/* 音效设置 */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base flex items-center gap-2">
+            {soundEnabled ? (
+              <Volume2 className="h-4 w-4" />
+            ) : (
+              <VolumeX className="h-4 w-4 text-muted-foreground" />
+            )}
+            音效反馈
+          </CardTitle>
+          <CardDescription>控制应用音效反馈，增强交互体验</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {/* 全局开关 */}
+          <div className="flex items-center justify-between py-2 border-b">
+            <div>
+              <p className="font-medium text-sm">启用音效</p>
+              <p className="text-xs text-muted-foreground">开启后可听到操作反馈音</p>
+            </div>
+            <button
+              onClick={toggleSoundEnabled}
+              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
+                soundEnabled ? 'bg-primary' : 'bg-muted'
+              }`}
+            >
+              <span
+                className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                  soundEnabled ? 'translate-x-6' : 'translate-x-1'
+                }`}
+              />
+            </button>
+          </div>
+
+          {/* 音量控制 */}
+          <div className={`flex items-center justify-between py-2 ${!soundEnabled ? 'opacity-50' : ''}`}>
+            <div>
+              <p className="font-medium text-sm">音量</p>
+              <p className="text-xs text-muted-foreground">调整音效音量大小</p>
+            </div>
+            <div className="flex items-center gap-3">
+              <input
+                type="range"
+                min="0"
+                max="100"
+                value={soundVolume * 100}
+                onChange={(e) => setSoundVolume(Number(e.target.value) / 100)}
+                disabled={!soundEnabled}
+                className="w-24 h-2 bg-muted rounded-lg appearance-none cursor-pointer accent-primary disabled:cursor-not-allowed"
+              />
+              <span className="text-xs text-muted-foreground w-8">
+                {Math.round(soundVolume * 100)}%
+              </span>
+            </div>
+          </div>
+
+          {/* 各场景音效开关 */}
+          <div className={`space-y-3 pt-2 ${!soundEnabled ? 'opacity-50 pointer-events-none' : ''}`}>
+            <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">场景设置</p>
+            {soundOptions.map(option => (
+              <div key={option.key} className="flex items-center justify-between py-1">
+                <div className="flex-1">
+                  <p className="font-medium text-sm">{option.label}</p>
+                  <p className="text-xs text-muted-foreground">{option.description}</p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-7 px-2 text-xs"
+                    onClick={() => handleTestSound(option.key)}
+                    disabled={!soundEnabled || !soundSettings[option.key]}
+                  >
+                    试听
+                  </Button>
+                  <button
+                    onClick={() => toggleSoundSetting(option.key)}
+                    disabled={!soundEnabled}
+                    className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
+                      soundSettings[option.key] ? 'bg-primary' : 'bg-muted'
+                    } disabled:cursor-not-allowed`}
+                  >
+                    <span
+                      className={`inline-block h-3 w-3 transform rounded-full bg-white transition-transform ${
+                        soundSettings[option.key] ? 'translate-x-5' : 'translate-x-1'
+                      }`}
+                    />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
 
       {/* 通知类型 */}
       <Card>

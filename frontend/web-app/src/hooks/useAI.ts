@@ -23,7 +23,7 @@ import {
 // Types
 // ============================================================================
 
-interface UseAIOptions {
+export interface UseAIOptions {
   /** 任务类型 */
   taskType?: AITaskType
   /** 是否自动使用配置的模型 */

@@ -78,7 +78,7 @@ export class TokenService {
    */
   async verifyAccessToken(jwt: JWTDecorator, token: string): Promise<JwtPayload> {
     try {
-      const payload = jwt.verify<JwtPayload>(token);
+      const payload = jwt.verify(token) as JwtPayload;
 
       if (payload.type !== 'access') {
         throw new AuthError('无效的令牌类型', 401, 'INVALID_TOKEN_TYPE');
@@ -104,7 +104,7 @@ export class TokenService {
    */
   async verifyRefreshToken(jwt: JWTDecorator, token: string): Promise<JwtPayload> {
     try {
-      const payload = jwt.verify<JwtPayload>(token);
+      const payload = jwt.verify(token) as JwtPayload;
 
       if (payload.type !== 'refresh') {
         throw new AuthError('无效的令牌类型', 401, 'INVALID_TOKEN_TYPE');
@@ -169,7 +169,7 @@ export class TokenService {
    */
   decodeToken(jwt: JWTDecorator, token: string): JwtPayload | null {
     try {
-      return jwt.decode<JwtPayload>(token);
+      return jwt.decode(token) as JwtPayload;
     } catch {
       return null;
     }

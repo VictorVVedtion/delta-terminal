@@ -140,23 +140,9 @@ export interface AuthServiceConfig {
   };
 }
 
-// JWT 装饰器接口（用于服务层）
-export interface JWTDecorator {
-  sign: (payload: Record<string, unknown>, options?: { expiresIn?: string }) => string;
-  verify: <T>(token: string) => T;
-  decode: <T>(token: string) => T | null;
-}
-
-// Fastify 扩展类型
-declare module 'fastify' {
-  interface FastifyRequest {
-    user?: JwtPayload;
-    jwtVerify: () => Promise<void>;
-  }
-  interface FastifyInstance {
-    jwt: JWTDecorator;
-  }
-}
+// JWT 装饰器接口（用于服务层）- 使用 any 避免与 @fastify/jwt 类型冲突
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export type JWTDecorator = any;
 
 declare module '@fastify/jwt' {
   interface FastifyJWT {

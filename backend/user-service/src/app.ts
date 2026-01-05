@@ -28,22 +28,26 @@ export async function buildApp() {
   });
 
   // 安全插件
-  await fastify.register(helmet, {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  await fastify.register(helmet as any, {
     contentSecurityPolicy: false,
   });
 
   // CORS
-  await fastify.register(cors, config.cors);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  await fastify.register(cors as any, config.cors);
 
   // Rate Limiting
-  await fastify.register(rateLimit, {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  await fastify.register(rateLimit as any, {
     max: config.rateLimit.max,
     timeWindow: config.rateLimit.timeWindow,
   });
 
   // Swagger 文档
   if (config.swagger.exposeRoute) {
-    await fastify.register(swagger, {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    await fastify.register(swagger as any, {
       openapi: {
         info: {
           title: 'Delta Terminal User Service API',
@@ -65,7 +69,8 @@ export async function buildApp() {
       },
     });
 
-    await fastify.register(swaggerUi, {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    await fastify.register(swaggerUi as any, {
       routePrefix: config.swagger.routePrefix,
       uiConfig: {
         docExpansion: 'list',
