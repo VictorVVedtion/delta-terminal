@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="1920" height="1080" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <style>
+      .bg-primary { fill: #0A0A0F; }
+      .bg-card { fill: #1A1A24; }
+      .border { stroke: #2A2A3A; }
+      .text-white { fill: #FFFFFF; }
+      .text-gray { fill: #A0A0B0; }
+      .blue { stroke: #3B82F6; fill: #3B82F6; }
+      .purple { stroke: #A855F7; fill: #A855F7; }
+      .green { fill: #10B981; }
+      .red { fill: #EF4444; }
+      .font-main { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; }
+    </style>
+  </defs>
+  
+  <!-- 主背景 -->
+  <rect width="1920" height="1080" class="bg-primary"/>
+  
+  <!-- 顶部导航栏 -->
+  <rect y="0" width="1920" height="64" class="bg-primary"/>
+  <line y1="64" x2="1920" y2="64" class="border" stroke-width="1"/>
+  <text x="24" y="42" class="text-white font-main" font-size="16">返回策略列表 | 多因子策略构建器</text>
+  
+  <!-- 顶部按钮 -->
+  <rect x="1560" y="16" width="100" height="32" rx="6" fill="none" stroke="#4A4A5A" stroke-width="1"/>
+  <text x="1585" y="38" class="text-white font-main" font-size="13">保存草稿</text>
+  
+  <rect x="1680" y="16" width="80" height="32" rx="6" class="blue"/>
+  <text x="1703" y="38" class="text-white font-main" font-size="13">回测</text>
+  
+  <rect x="1780" y="16" width="80" height="32" rx="6" class="green"/>
+  <text x="1803" y="38" class="text-white font-main" font-size="13">部署</text>
+  
+  <!-- 左侧面板：因子库 -->
+  <rect x="16" y="80" width="368" height="984" rx="12" class="bg-card"/>
+  
+  <!-- 搜索框 -->
+  <rect x="32" y="96" width="336" height="48" rx="8" class="bg-primary border" stroke-width="1"/>
+  <text x="52" y="124" class="text-gray font-main" font-size="14">搜索因子...</text>
+  
+  <!-- 趋势指标 -->
+  <text x="48" y="172" class="text-white font-main" font-size="15" font-weight="600">趋势指标 (3)</text>
+  <rect x="32" y="184" width="336" height="36" rx="6" class="bg-card border" stroke-width="1"/>
+  <text x="56" y="207" class="text-gray font-main" font-size="13">MA (移动平均线)</text>
+  
+  <rect x="32" y="224" width="336" height="36" rx="6" class="bg-card border" stroke-width="1"/>
+  <text x="56" y="247" class="text-gray font-main" font-size="13">EMA (指数移动平均)</text>
+  
+  <rect x="32" y="264" width="336" height="36" rx="6" class="bg-card border" stroke-width="1"/>
+  <text x="56" y="287" class="text-gray font-main" font-size="13">MACD</text>
+  
+  <!-- 震荡指标 -->
+  <text x="48" y="332" class="text-white font-main" font-size="15" font-weight="600">震荡指标 (3)</text>
+  <rect x="32" y="344" width="336" height="36" rx="6" class="bg-card border" stroke-width="1"/>
+  <text x="56" y="367" class="text-gray font-main" font-size="13">RSI</text>
+  
+  <rect x="32" y="384" width="336" height="36" rx="6" class="bg-card border" stroke-width="1"/>
+  <text x="56" y="407" class="text-gray font-main" font-size="13">KDJ</text>
+  
+  <rect x="32" y="424" width="336" height="36" rx="6" class="bg-card border" stroke-width="1"/>
+  <text x="56" y="447" class="text-gray font-main" font-size="13">Stoch (随机指标)</text>
+  
+  <!-- 成交量 (折叠) -->
+  <text x="48" y="492" class="text-white font-main" font-size="15" font-weight="600">成交量 (2)</text>
+  
+  <!-- 价格 (折叠) -->
+  <text x="48" y="532" class="text-white font-main" font-size="15" font-weight="600">价格 (2)</text>
+  
+  <!-- 中央面板：条件树 -->
+  <rect x="400" y="80" width="944" height="984" rx="12" class="bg-card"/>
+  
+  <!-- 标题栏 -->
+  <text x="420" y="114" class="text-white font-main" font-size="17" font-weight="600">多因子策略 v1</text>
+  
+  <rect x="620" y="92" width="90" height="30" rx="6" fill="none" class="blue" stroke-width="1"/>
+  <text x="635" y="113" fill="#3B82F6" class="font-main" font-size="12">添加条件</text>
+  
+  <rect x="730" y="92" width="90" height="30" rx="6" fill="none" class="blue" stroke-width="1"/>
+  <text x="745" y="113" fill="#3B82F6" class="font-main" font-size="12">添加分组</text>
+  
+  <!-- 根节点 -->
+  <rect x="642" y="160" width="268" height="60" rx="10" class="bg-card blue" stroke-width="2" fill="#1A1A24"/>
+  <text x="726" y="195" class="text-white font-main" font-size="15" font-weight="600">多因子策略 v1</text>
+  
+  <!-- 连接线 -->
+  <line x1="776" y1="220" x2="776" y2="270" stroke="#4A4A5A" stroke-width="2"/>
+  
+  <!-- AND 节点 -->
+  <rect x="642" y="270" width="190" height="70" rx="8" class="bg-card blue" stroke-width="2" fill="#1A1A24"/>
+  <text x="697" y="300" class="text-white font-main" font-size="14" font-weight="600">AND 逻辑组</text>
+  <text x="720" y="325" class="text-gray font-main" font-size="12">编辑</text>
+  
+  <!-- AND 分支线 -->
+  <line x1="737" y1="340" x2="600" y2="400" stroke="#4A4A5A" stroke-width="2"/>
+  <line x1="737" y1="340" x2="874" y2="400" stroke="#4A4A5A" stroke-width="2"/>
+  
+  <!-- 叶子节点: RSI -->
+  <rect x="490" y="400" width="170" height="56" rx="8" class="bg-card border" stroke-width="1" fill="#1A1A24"/>
+  <text x="515" y="433" class="text-white font-main" font-size="13">RSI &lt; 30</text>
+  
+  <!-- 叶子节点: MA -->
+  <rect x="794" y="400" width="170" height="56" rx="8" class="bg-card border" stroke-width="1" fill="#1A1A24"/>
+  <text x="814" y="433" class="text-white font-main" font-size="13">MA20 &gt; MA60</text>
+  
+  <!-- 连接到 OR -->
+  <line x1="776" y1="220" x2="900" y2="270" stroke="#4A4A5A" stroke-width="2"/>
+  
+  <!-- OR 节点 -->
+  <rect x="810" y="270" width="180" height="70" rx="8" class="bg-card purple" stroke-width="2" fill="#1A1A24"/>
+  <text x="862" y="300" class="text-white font-main" font-size="14" font-weight="600">OR 逻辑组</text>
+  <text x="882" y="325" class="text-gray font-main" font-size="12">编辑</text>
+  
+  <!-- OR 分支线 -->
+  <line x1="900" y1="340" x2="900" y2="400" stroke="#4A4A5A" stroke-width="2"/>
+  
+  <!-- 叶子节点: Volume (带警告) -->
+  <rect x="790" y="400" width="220" height="56" rx="8" class="bg-card" stroke="#EF4444" stroke-width="2" fill="#1A1A24"/>
+  <text x="825" y="433" class="text-white font-main" font-size="13">Volume &gt; 2x 平均</text>
+  <text x="795" y="433" class="red font-main" font-size="16">⚠</text>
+  
+  <!-- 冲突警告弹窗 -->
+  <rect x="1050" y="390" width="260" height="80" rx="8" fill="#2A1A1A" stroke="#EF4444" stroke-width="2"/>
+  <text x="1070" y="413" class="red font-main" font-size="13" font-weight="600">逻辑冲突警告</text>
+  <text x="1070" y="433" class="text-white font-main" font-size="11">RSI &lt; 30 与 RSI &gt; 70</text>
+  <text x="1070" y="448" class="text-white font-main" font-size="11">存在逻辑冲突</text>
+  
+  <!-- 右侧面板：权重配置 -->
+  <rect x="1360" y="80" width="544" height="984" rx="12" class="bg-card"/>
+  
+  <!-- 权重配置标题 -->
+  <text x="1380" y="112" class="text-white font-main" font-size="16" font-weight="600">因子权重配置</text>
+  <line x1="1380" y1="124" x2="1884" y2="124" class="border" stroke-width="1"/>
+  
+  <!-- RSI 权重 -->
+  <text x="1380" y="156" class="text-white font-main" font-size="13">RSI</text>
+  <rect x="1380" y="168" width="380" height="4" rx="2" fill="#2A2A3A"/>
+  <rect x="1380" y="168" width="133" height="4" rx="2" class="blue"/>
+  <circle cx="1513" cy="170" r="7" fill="#FFFFFF" stroke="#3B82F6" stroke-width="2"/>
+  <text x="1780" y="174" class="text-white font-main" font-size="14" font-weight="600">35%</text>
+  
+  <!-- MA 权重 -->
+  <text x="1380" y="210" class="text-white font-main" font-size="13">MA20/MA60</text>
+  <rect x="1380" y="222" width="380" height="4" rx="2" fill="#2A2A3A"/>
+  <rect x="1380" y="222" width="95" height="4" rx="2" class="blue"/>
+  <circle cx="1475" cy="224" r="7" fill="#FFFFFF" stroke="#3B82F6" stroke-width="2"/>
+  <text x="1780" y="228" class="text-white font-main" font-size="14" font-weight="600">25%</text>
+  
+  <!-- Volume 权重 -->
+  <text x="1380" y="264" class="text-white font-main" font-size="13">Volume</text>
+  <rect x="1380" y="276" width="380" height="4" rx="2" fill="#2A2A3A"/>
+  <rect x="1380" y="276" width="152" height="4" rx="2" class="blue"/>
+  <circle cx="1532" cy="278" r="7" fill="#FFFFFF" stroke="#3B82F6" stroke-width="2"/>
+  <text x="1780" y="282" class="text-white font-main" font-size="14" font-weight="600">40%</text>
+  
+  <!-- 总权重 -->
+  <line x1="1380" y1="310" x2="1884" y2="310" class="border" stroke-width="1"/>
+  <text x="1380" y="335" class="green font-main" font-size="14" font-weight="600">总权重: 100%</text>
+  
+  <!-- 因子贡献图 -->
+  <text x="1380" y="380" class="text-white font-main" font-size="16" font-weight="600">因子贡献分布</text>
+  <line x1="1380" y1="392" x2="1884" y2="392" class="border" stroke-width="1"/>
+  
+  <!-- 饼图 -->
+  <circle cx="1630" cy="500" r="90" fill="none" stroke="#2A2A3A" stroke-width="1"/>
+  <path d="M 1630 500 L 1720 500 A 90 90 0 0 1 1674.5 581.4 Z" fill="#3B82F6" opacity="0.85"/>
+  <path d="M 1630 500 L 1674.5 581.4 A 90 90 0 0 1 1576.4 561.8 Z" fill="#A855F7" opacity="0.85"/>
+  <path d="M 1630 500 L 1576.4 561.8 A 90 90 0 0 1 1720 500 Z" fill="#10B981" opacity="0.85"/>
+  
+  <!-- 图例 -->
+  <circle cx="1490" cy="620" r="5" class="blue"/>
+  <text x="1505" y="625" class="text-white font-main" font-size="12">RSI (35%)</text>
+  
+  <circle cx="1620" cy="620" r="5" class="purple"/>
+  <text x="1635" y="625" class="text-white font-main" font-size="12">MA (25%)</text>
+  
+  <circle cx="1490" cy="645" r="5" class="green"/>
+  <text x="1505" y="650" class="text-white font-main" font-size="12">Volume (40%)</text>
+  
+  <!-- 策略预览 -->
+  <text x="1380" y="700" class="text-white font-main" font-size="16" font-weight="600">策略逻辑预览</text>
+  <line x1="1380" y1="712" x2="1884" y2="712" class="border" stroke-width="1"/>
+  
+  <text x="1380" y="740" class="text-white font-main" font-size="13" font-weight="600">买入条件:</text>
+  <text x="1380" y="765" class="text-gray font-main" font-size="11">当以下条件满足时触发买入信号:</text>
+  
+  <text x="1380" y="790" class="text-white font-main" font-size="12">(RSI &lt; 30 AND MA20 &gt; MA60)</text>
+  <text x="1480" y="810" fill="#A855F7" class="font-main" font-size="12" font-weight="600">OR</text>
+  <text x="1380" y="830" class="text-white font-main" font-size="12">Volume &gt; 2x 平均成交量</text>
+  
+  <line x1="1380" y1="850" x2="1884" y2="850" class="border" stroke-width="1"/>
+  
+  <text x="1380" y="878" class="text-white font-main" font-size="13" font-weight="600">综合评分:</text>
+  <text x="1380" y="900" class="text-gray font-main" font-size="11">RSI: 35% × 条件满足度</text>
+  <text x="1380" y="918" class="text-gray font-main" font-size="11">MA: 25% × 条件满足度</text>
+  <text x="1380" y="936" class="text-gray font-main" font-size="11">Volume: 40% × 条件满足度</text>
+  
+  <text x="1380" y="965" class="green font-main" font-size="12" font-weight="600">当综合评分 &gt; 70 时执行买入</text>
+</svg>
