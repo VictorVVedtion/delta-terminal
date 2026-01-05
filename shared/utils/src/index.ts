@@ -7,3 +7,4 @@ export * from './validation';
 export * from './formatting';
 export * from './date';
 export * from './errors';
+export * from './prisma-utils';

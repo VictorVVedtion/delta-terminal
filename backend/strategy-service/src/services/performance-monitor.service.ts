@@ -9,6 +9,7 @@
  */
 
 import { PrismaClient, Prisma } from '@prisma/client'
+import { toJsonValue } from '@delta/utils'
 import type { Decimal } from '@prisma/client/runtime/library'
 
 const prisma = new PrismaClient()
@@ -600,8 +601,8 @@ export async function createPerformanceAlert(
       alertType: decayResult.type,
       severity: decayResult.severity,
       status: 'pending',
-      metrics: decayResult as unknown as Prisma.InputJsonValue,
-      diagnosis: diagnosis as unknown as Prisma.InputJsonValue,
+      metrics: toJsonValue(decayResult),
+      diagnosis: toJsonValue(diagnosis),
     },
   })
 

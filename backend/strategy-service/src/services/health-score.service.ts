@@ -9,7 +9,7 @@
  * - 市场适应性 (10%): 运行时长, 调整频率, 市场覆盖
  */
 
-import { PrismaClient, Prisma, HealthLevel, TrendDirection, RiskLevel } from '@prisma/client'
+import { PrismaClient, HealthLevel, TrendDirection, RiskLevel } from '@prisma/client'
 import { toJsonValue } from '@delta/utils'
 import type { Decimal } from '@prisma/client/runtime/library'
 

@@ -1,6 +1,7 @@
 // 策略数据仓库层
 
 import { PrismaClient, Prisma, Strategy, StrategyStatus } from '@prisma/client';
+import { toJsonValue } from '@delta/utils';
 // StrategyType imported from Prisma but used via types/strategy.ts
 import type { CreateStrategyRequest, UpdateStrategyRequest, ListStrategiesQuery } from '../types/strategy.js';
 
@@ -19,10 +20,10 @@ export class StrategyRepository {
         riskLevel: data.riskLevel,
         initialCapital: data.initialCapital,
         currentCapital: data.initialCapital,
-        config: data.config as unknown as Prisma.InputJsonValue,
-        indicators: data.indicators as unknown as Prisma.InputJsonValue,
-        conditions: data.conditions as unknown as Prisma.InputJsonValue,
-        actions: data.actions as unknown as Prisma.InputJsonValue,
+        config: toJsonValue(data.config),
+        indicators: toJsonValue(data.indicators),
+        conditions: toJsonValue(data.conditions),
+        actions: toJsonValue(data.actions),
         templateId: data.templateId,
         autoStart: data.autoStart,
         maxOrders: data.maxOrders,
@@ -85,10 +86,10 @@ export class StrategyRepository {
       data: {
         name: data.name,
         description: data.description,
-        config: data.config as unknown as Prisma.InputJsonValue,
-        indicators: data.indicators as unknown as Prisma.InputJsonValue,
-        conditions: data.conditions as unknown as Prisma.InputJsonValue,
-        actions: data.actions as unknown as Prisma.InputJsonValue,
+        config: toJsonValue(data.config),
+        indicators: toJsonValue(data.indicators),
+        conditions: toJsonValue(data.conditions),
+        actions: toJsonValue(data.actions),
       },
     });
   }
