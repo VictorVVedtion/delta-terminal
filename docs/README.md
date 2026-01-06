@@ -6,18 +6,79 @@
 
 ## 快速导航
 
-| 目录                                 | 说明               | 适合人群       |
-| ------------------------------------ | ------------------ | -------------- |
-| [guides/](./guides/)                 | 入门指南与操作手册 | 新成员、运维   |
-| [architecture/](./architecture/)     | 系统架构设计       | 架构师、开发者 |
-| [design/](./design/)                 | UI/UX 设计规范     | 设计师、前端   |
-| [prd/](./prd/)                       | 产品需求文档       | 产品、开发     |
-| [epics/](./epics/)                   | 史诗与大型功能     | 产品、项目经理 |
-| [stories/](./stories/)               | 用户故事           | 开发者         |
-| [implementation/](./implementation/) | 实现细节与技术方案 | 开发者         |
-| [reference/](./reference/)           | 参考资料           | 所有人         |
-| [qa/](./qa/)                         | 质量保证与测试     | QA、开发       |
-| [reports/](./reports/)               | 项目报告           | 管理层         |
+| 目录                             | 说明                       | 适合人群       |
+| -------------------------------- | -------------------------- | -------------- |
+| [\_output/](./_output/)          | 📋 综合需求文档 (自动生成) | 产品、开发     |
+| [02-prd/](./02-prd/)             | 📝 模块化 PRD              | 产品、开发     |
+| [architecture/](./architecture/) | 🏗️ 系统架构设计            | 架构师、开发者 |
+| [design/](./design/)             | 🎨 UI/UX 设计规范          | 设计师、前端   |
+| [guides/](./guides/)             | 📚 入门指南与操作手册      | 新成员、运维   |
+| [prototypes/](./prototypes/)     | 🖼️ 高保真原型图            | 设计师、产品   |
+| [stories/](./stories/)           | 📖 用户故事                | 开发者         |
+
+---
+
+## 📋 需求文档 (\_output/)
+
+自动生成的综合需求文档：
+
+| 文档                                                                         | 说明          |
+| ---------------------------------------------------------------------------- | ------------- |
+| [00-repo-index.md](./_output/00-repo-index.md)                               | 仓库索引      |
+| [01-raw-requirements-pool.md](./_output/01-raw-requirements-pool.md)         | 原始需求池    |
+| [02-master-prd-v2.md](./_output/02-master-prd-v2.md)                         | 主 PRD (最新) |
+| [04-prioritized-requirements.md](./_output/04-prioritized-requirements.md)   | 需求优先级    |
+| [05-p0-breakdown/](./_output/05-p0-breakdown/)                               | P0 需求拆解   |
+| [06-completed-features.md](./_output/06-completed-features.md)               | 已完成功能    |
+| [07-prd-implementation-matrix.md](./_output/07-prd-implementation-matrix.md) | PRD 实现矩阵  |
+
+---
+
+## 📝 模块化 PRD (02-prd/)
+
+按功能模块拆分的 PRD：
+
+| 文档                                                                  | 说明                |
+| --------------------------------------------------------------------- | ------------------- |
+| [ai-chat-prd.md](./02-prd/ai-chat-prd.md)                             | AI 对话系统 PRD     |
+| [spirit-emotion-system-prd.md](./02-prd/spirit-emotion-system-prd.md) | Spirit 情感系统 PRD |
+| [backtest-engine-prd.md](./02-prd/backtest-engine-prd.md)             | 回测引擎 PRD        |
+| [paper-trading-prd.md](./02-prd/paper-trading-prd.md)                 | 模拟交易 PRD        |
+| [risk-management-prd.md](./02-prd/risk-management-prd.md)             | 风险管理 PRD        |
+| [strategy-management-prd.md](./02-prd/strategy-management-prd.md)     | 策略管理 PRD        |
+
+---
+
+## 🏗️ 架构 (architecture/)
+
+系统架构与技术设计：
+
+| 文档                                                      | 说明               |
+| --------------------------------------------------------- | ------------------ |
+| [README.md](./architecture/README.md)                     | 架构概述           |
+| [overview.md](./architecture/overview.md)                 | 系统全景           |
+| [tech-stack.md](./architecture/tech-stack.md)             | 技术栈说明         |
+| [data-flow.md](./architecture/data-flow.md)               | 数据流设计         |
+| [a2ui-system.md](./architecture/a2ui-system.md)           | A2UI 系统架构      |
+| [source-tree.md](./architecture/source-tree.md)           | 源码结构           |
+| [coding-standards.md](./architecture/coding-standards.md) | 编码规范           |
+| [security.md](./architecture/security.md)                 | 安全架构           |
+| [errorbound.md](./architecture/errorbound.md)             | ErrorBoundary 实现 |
+| [reasoning-chain.md](./architecture/reasoning-chain.md)   | 推理链实现         |
+
+---
+
+## 🎨 设计 (design/)
+
+UI/UX 设计规范与交互设计：
+
+| 文档                                                                | 说明                  |
+| ------------------------------------------------------------------- | --------------------- |
+| [UI设计规范.md](./design/UI设计规范.md)                             | UI 设计规范           |
+| [a2ui-designer-guide.md](./design/a2ui-designer-guide.md)           | A2UI 设计师指南       |
+| [spirit-profile-schema.md](./design/spirit-profile-schema.md)       | Spirit Profile Schema |
+| [onboarding-flow.md](./design/onboarding-flow.md)                   | 新手引导流程          |
+| [websocket-unified-design.md](./design/websocket-unified-design.md) | WebSocket 统一设计    |
 
 ---
 
@@ -28,91 +89,72 @@
 | 文档                                                  | 说明             |
 | ----------------------------------------------------- | ---------------- |
 | [quickstart.md](./guides/quickstart.md)               | 快速开始指南     |
-| [deployment.md](./guides/deployment.md)               | 部署指南         |
+| [local-dev-guide.md](./guides/local-dev-guide.md)     | 本地开发指南     |
 | [frontend-setup.md](./guides/frontend-setup.md)       | 前端环境搭建     |
+| [deployment.md](./guides/deployment.md)               | 部署指南         |
 | [spirit-deployment.md](./guides/spirit-deployment.md) | SPIRIT 引擎部署  |
 | [paper-trading.md](./guides/paper-trading.md)         | 模拟交易使用指南 |
+| [code-navigation.md](./guides/code-navigation.md)     | 代码导航指南     |
 
 ---
 
-## 🏗️ 架构 (architecture/)
+## 🖼️ 原型图 (prototypes/)
 
-系统架构与技术设计：
+MVP 功能高保真原型图：
 
-| 文档                                                      | 说明          |
-| --------------------------------------------------------- | ------------- |
-| [README.md](./architecture/README.md)                     | 架构概述      |
-| [overview.md](./architecture/overview.md)                 | 系统全景      |
-| [tech-stack.md](./architecture/tech-stack.md)             | 技术栈说明    |
-| [data-flow.md](./architecture/data-flow.md)               | 数据流设计    |
-| [a2ui-system.md](./architecture/a2ui-system.md)           | A2UI 系统架构 |
-| [source-tree.md](./architecture/source-tree.md)           | 源码结构      |
-| [coding-standards.md](./architecture/coding-standards.md) | 编码规范      |
-| [security.md](./architecture/security.md)                 | 安全架构      |
-
----
-
-## 🎨 设计 (design/)
-
-UI/UX 设计规范与交互设计：
-
-| 文档                                                                | 说明               |
-| ------------------------------------------------------------------- | ------------------ |
-| [UI设计规范.md](./design/UI设计规范.md)                             | UI 设计规范        |
-| [a2ui-designer-guide.md](./design/a2ui-designer-guide.md)           | A2UI 设计师指南    |
-| [onboarding-flow.md](./design/onboarding-flow.md)                   | 新手引导流程       |
-| [websocket-unified-design.md](./design/websocket-unified-design.md) | WebSocket 统一设计 |
+| 文件                       | 说明            |
+| -------------------------- | --------------- |
+| f1-ai-chat-strategy.png    | AI 对话策略界面 |
+| f2-paper-trading.png       | 模拟交易界面    |
+| f3-backtest-results.png    | 回测结果界面    |
+| f4-risk-control.png        | 风险控制界面    |
+| f5-dashboard.png           | 仪表盘界面      |
+| f6-exchange-connection.png | 交易所连接界面  |
+| f7-spirit-system.png       | Spirit 系统界面 |
+| f9-multi-factor.png        | 多因子策略界面  |
 
 ---
 
-## 📋 产品 (prd/ & 02-prd/)
+## 📖 用户故事 (stories/)
 
-产品需求文档：
+活跃的用户故事和 Epic：
 
-| 文档                                                                  | 说明                |
-| --------------------------------------------------------------------- | ------------------- |
-| [overview.md](./prd/overview.md)                                      | PRD 概述            |
-| [features.md](./prd/features.md)                                      | 功能需求            |
-| [user-journeys.md](./prd/user-journeys.md)                            | 用户旅程            |
-| [a2ui-requirements.md](./prd/a2ui-requirements.md)                    | A2UI 需求           |
-| [prd-complete.md](./prd/prd-complete.md)                              | 完整 PRD            |
-| [spirit-emotion-system-prd.md](./02-prd/spirit-emotion-system-prd.md) | Spirit 情感系统 PRD |
-
----
-
-## 🔧 实现 (implementation/)
-
-技术实现细节：
-
-| 文档                                                      | 说明               |
-| --------------------------------------------------------- | ------------------ |
-| [errorbound.md](./implementation/errorbound.md)           | ErrorBoundary 实现 |
-| [reasoning-chain.md](./implementation/reasoning-chain.md) | 推理链实现         |
-| [security-fixes.md](./implementation/security-fixes.md)   | 安全修复记录       |
-
----
-
-## 📖 参考 (reference/)
-
-参考资料与项目信息：
-
-| 文档                                                         | 说明             |
-| ------------------------------------------------------------ | ---------------- |
-| [project-structure.md](./reference/project-structure.md)     | 项目结构说明     |
-| [reference-materials.md](./reference/reference-materials.md) | 参考资料汇总     |
-| [setup-complete.md](./reference/setup-complete.md)           | 环境搭建完成清单 |
+| 文档                                                                               | 说明               |
+| ---------------------------------------------------------------------------------- | ------------------ |
+| [epic-1-foundation.md](./stories/epic-1-foundation.md)                             | Epic 1: 基础设施   |
+| [epic-2-exchange.md](./stories/epic-2-exchange.md)                                 | Epic 2: 交易所集成 |
+| [epic-3-ai-chat.md](./stories/epic-3-ai-chat.md)                                   | Epic 3: AI 对话    |
+| [epic-4-a2ui-system.md](./stories/epic-4-a2ui-system.md)                           | Epic 4: A2UI 系统  |
+| [S07-multi-factor-strategy.story.md](./stories/S07-multi-factor-strategy.story.md) | 多因子策略 Story   |
+| [S58-mobile-approval.story.md](./stories/S58-mobile-approval.story.md)             | 移动审批 Story     |
 
 ---
 
 ## 📁 其他目录
 
-| 目录                   | 说明                    |
-| ---------------------- | ----------------------- |
-| [epics/](./epics/)     | 史诗文档 (大型功能规划) |
-| [stories/](./stories/) | 用户故事 (开发任务)     |
-| [qa/](./qa/)           | 质量保证文档            |
-| [reports/](./reports/) | 项目报告                |
-| [mapping/](./mapping/) | PRD 到史诗映射          |
+| 目录                                   | 说明                |
+| -------------------------------------- | ------------------- |
+| [00-discovery/](./00-discovery/)       | 发现阶段文档        |
+| [01-requirements/](./01-requirements/) | 需求清单            |
+| [analysis/](./analysis/)               | 分析文档            |
+| [qa/](./qa/)                           | 质量保证文档        |
+| [reference/](./reference/)             | 参考资料            |
+| [strategy/](./strategy/)               | 策略文档            |
+| [\_archive/](./_archive/)              | 归档文档 (历史版本) |
+
+---
+
+## 🗄️ 归档说明
+
+`_archive/` 目录包含已归档的历史文档：
+
+- `prd-legacy/` - 旧版 PRD 文档
+- `epics-legacy/` - 旧版 Epic 文档
+- `stories-completed/` - 已完成的用户故事
+- `reports-2025/` - 2025年报告
+- `misc/` - 其他归档文件
+
+> 这些文档仅供参考，不再维护。如需查阅历史版本，请访问归档目录。
 
 ---
 
@@ -131,4 +173,4 @@ UI/UX 设计规范与交互设计：
 
 ---
 
-**最后更新**: 2025-12-31
+**最后更新**: 2026-01-05
