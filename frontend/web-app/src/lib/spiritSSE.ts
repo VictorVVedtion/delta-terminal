@@ -8,9 +8,14 @@
  * - 事件订阅和回调
  */
 
-import { SpiritEvent } from '../types/spirit'
+import type { SpiritEvent, SpiritEmotionState, SpiritEmotionVisual } from '../types/spirit'
 
 export type ConnectionStatus = 'connecting' | 'connected' | 'disconnected' | 'reconnecting'
+
+export interface EmotionChangeEvent {
+  emotion: SpiritEmotionState
+  visual: SpiritEmotionVisual
+}
 
 export interface HeartbeatMessage {
   timestamp: number
@@ -24,6 +29,7 @@ export interface ConnectedMessage {
 
 type SpiritEventCallback = (event: SpiritEvent) => void
 type StatusChangeCallback = (status: ConnectionStatus) => void
+type EmotionChangeCallback = (event: EmotionChangeEvent) => void
 
 interface SSEClientConfig {
   url: string
@@ -36,6 +42,7 @@ class SpiritSSEClient {
   private eventSource: EventSource | null = null
   private callbacks: Set<SpiritEventCallback> = new Set()
   private statusCallbacks: Set<StatusChangeCallback> = new Set()
+  private emotionCallbacks: Set<EmotionChangeCallback> = new Set()
 
   private config: Required<SSEClientConfig>
   private status: ConnectionStatus = 'disconnected'
@@ -51,7 +58,7 @@ class SpiritSSEClient {
       url: config.url,
       heartbeatTimeout: config.heartbeatTimeout ?? 45000, // 45s (后端 30s 心跳 + 15s 容错)
       maxReconnectAttempts: config.maxReconnectAttempts ?? 5,
-      reconnectDelays: config.reconnectDelays ?? [1000, 2000, 4000, 8000, 16000] // 指数退避
+      reconnectDelays: config.reconnectDelays ?? [1000, 2000, 4000, 8000, 16000], // 指数退避
     }
   }
 
@@ -75,17 +82,18 @@ class SpiritSSEClient {
     }
   }
 
-  /**
-   * 订阅连接状态变化
-   */
   onStatusChange(callback: StatusChangeCallback): () => void {
     this.statusCallbacks.add(callback)
-
-    // 立即调用一次当前状态
     callback(this.status)
-
     return () => {
       this.statusCallbacks.delete(callback)
+    }
+  }
+
+  onEmotionChange(callback: EmotionChangeCallback): () => void {
+    this.emotionCallbacks.add(callback)
+    return () => {
+      this.emotionCallbacks.delete(callback)
     }
   }
 
@@ -123,26 +131,38 @@ class SpiritSSEClient {
         this.lastHeartbeat = Date.now()
         console.debug('[Spirit SSE] 收到心跳', {
           connectionId: data.connectionId,
-          timestamp: data.timestamp
+          timestamp: data.timestamp,
         })
       })
 
-      // 监听 Spirit 事件
       this.eventSource.addEventListener('spirit_event', (e) => {
         try {
           const event = JSON.parse(e.data) as SpiritEvent
           this.notifyCallbacks(event)
+
+          if ((event.type as string) === 'emotion_change' && event.metadata) {
+            const emotionData = event.metadata as unknown as { data: EmotionChangeEvent }
+            if (emotionData.data) {
+              this.notifyEmotionCallbacks(emotionData.data)
+            }
+          }
         } catch (err) {
           console.error('[Spirit SSE] 解析事件失败', err)
         }
       })
 
-      // 监听错误
+      this.eventSource.addEventListener('emotion_change', (e) => {
+        try {
+          const data = JSON.parse(e.data) as EmotionChangeEvent
+          this.notifyEmotionCallbacks(data)
+        } catch (err) {
+          console.error('[Spirit SSE] 解析情感事件失败', err)
+        }
+      })
       this.eventSource.onerror = (err) => {
         console.error('[Spirit SSE] 连接错误', err)
         this.handleDisconnect()
       }
-
     } catch (err) {
       console.error('[Spirit SSE] 创建连接失败', err)
       this.handleDisconnect()
@@ -192,9 +212,10 @@ class SpiritSSEClient {
   private scheduleReconnect() {
     this.stopReconnectTimer()
 
-    const delay = this.config.reconnectDelays[
-      Math.min(this.reconnectAttempt, this.config.reconnectDelays.length - 1)
-    ]
+    const delay =
+      this.config.reconnectDelays[
+        Math.min(this.reconnectAttempt, this.config.reconnectDelays.length - 1)
+      ]
 
     this.reconnectAttempt++
     this.updateStatus('reconnecting')
@@ -252,7 +273,7 @@ class SpiritSSEClient {
     }
 
     this.status = status
-    this.statusCallbacks.forEach(cb => {
+    this.statusCallbacks.forEach((cb) => {
       try {
         cb(status)
       } catch (err) {
@@ -261,11 +282,8 @@ class SpiritSSEClient {
     })
   }
 
-  /**
-   * 通知所有回调
-   */
   private notifyCallbacks(event: SpiritEvent) {
-    this.callbacks.forEach(cb => {
+    this.callbacks.forEach((cb) => {
       try {
         cb(event)
       } catch (err) {
@@ -274,9 +292,16 @@ class SpiritSSEClient {
     })
   }
 
-  /**
-   * 获取当前状态
-   */
+  private notifyEmotionCallbacks(event: EmotionChangeEvent) {
+    this.emotionCallbacks.forEach((cb) => {
+      try {
+        cb(event)
+      } catch (err) {
+        console.error('[Spirit SSE] 情感回调错误', err)
+      }
+    })
+  }
+
   getStatus(): ConnectionStatus {
     return this.status
   }
@@ -308,5 +333,5 @@ class SpiritSSEClient {
 
 // 创建单例 (配置通过环境变量)
 export const spiritSSEClient = new SpiritSSEClient({
-  url: process.env.NEXT_PUBLIC_SPIRIT_SSE_URL || 'http://localhost:4003/api/v1/spirit/stream'
+  url: process.env.NEXT_PUBLIC_SPIRIT_SSE_URL || 'http://localhost:4003/api/v1/spirit/stream',
 })

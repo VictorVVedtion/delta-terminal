@@ -6,7 +6,8 @@ import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
 
 import type { SpiritEvent as RealtimeSpiritEvent } from '../lib/spiritRealtime'
-import type { SpiritState } from '../types/spirit'
+import type { SpiritState, SpiritEmotionState, SpiritEmotionVisual } from '../types/spirit'
+import { SPIRIT_EMOTION_VISUALS } from '../types/spirit'
 
 // ============================================
 // Types
@@ -48,39 +49,34 @@ interface SpiritPreferences {
  */
 export type ConnectionStatus = 'connecting' | 'connected' | 'disconnected' | 'reconnecting'
 
-/**
- * 运行时状态 (非持久化)
- */
 interface SpiritRuntimeState {
   currentState: SpiritState
   lastEvent: SpiritEvent | null
   history: SpiritEvent[]
   lastHeartbeat: number
   isConnected: boolean
-  // SSE 连接状态
   connectionStatus: ConnectionStatus
   connectionId: string | null
   reconnectAttempts: number
+  emotion: SpiritEmotionState | null
+  emotionVisual: SpiritEmotionVisual | null
 }
 
-/**
- * Spirit Store 完整状态
- */
 interface SpiritStore extends SpiritRuntimeState, SpiritPreferences {
-  // 运行时状态操作
   setEvent: (event: SpiritEvent) => void
   setDormant: () => void
   checkHeartbeat: () => void
   setConnected: (connected: boolean) => void
   clearHistory: () => void
 
-  // SSE 连接状态操作
   setConnectionStatus: (status: ConnectionStatus) => void
   setConnectionId: (id: string | null) => void
   incrementReconnectAttempts: () => void
   resetReconnectAttempts: () => void
 
-  // 偏好设置操作
+  setEmotion: (emotion: SpiritEmotionState | null, visual?: SpiritEmotionVisual | null) => void
+  clearEmotion: () => void
+
   toggleNotification: (priority: 'p0' | 'p1' | 'p2') => void
   toggleSound: () => void
   setNotifications: (notifications: NotificationPreferences) => void
@@ -112,6 +108,8 @@ const DEFAULT_RUNTIME_STATE: SpiritRuntimeState = {
   connectionStatus: 'disconnected',
   connectionId: null,
   reconnectAttempts: 0,
+  emotion: null,
+  emotionVisual: null,
 }
 
 // ============================================
@@ -188,7 +186,7 @@ export const useSpiritStore = create<SpiritStore>()(
       setConnectionStatus: (status: ConnectionStatus) =>
         set({
           connectionStatus: status,
-          isConnected: status === 'connected'
+          isConnected: status === 'connected',
         }),
 
       setConnectionId: (id: string | null) => set({ connectionId: id }),
@@ -198,7 +196,13 @@ export const useSpiritStore = create<SpiritStore>()(
 
       resetReconnectAttempts: () => set({ reconnectAttempts: 0 }),
 
-      // ========== 偏好设置操作 ==========
+      setEmotion: (emotion: SpiritEmotionState | null, visual?: SpiritEmotionVisual | null) =>
+        set({
+          emotion,
+          emotionVisual: visual ?? (emotion ? SPIRIT_EMOTION_VISUALS[emotion.current] : null),
+        }),
+
+      clearEmotion: () => set({ emotion: null, emotionVisual: null }),
 
       toggleNotification: (priority: 'p0' | 'p1' | 'p2') =>
         set((state) => ({
@@ -213,8 +217,7 @@ export const useSpiritStore = create<SpiritStore>()(
           soundEnabled: !state.soundEnabled,
         })),
 
-      setNotifications: (notifications: NotificationPreferences) =>
-        set({ notifications }),
+      setNotifications: (notifications: NotificationPreferences) => set({ notifications }),
 
       resetPreferences: () =>
         set({
@@ -277,10 +280,11 @@ export const selectNotifications = (state: SpiritStore) => state.notifications
  */
 export const selectSoundEnabled = (state: SpiritStore) => state.soundEnabled
 
-/**
- * 获取事件历史
- */
 export const selectHistory = (state: SpiritStore) => state.history
+
+export const selectEmotion = (state: SpiritStore) => state.emotion
+
+export const selectEmotionVisual = (state: SpiritStore) => state.emotionVisual
 
 // ============================================
 // Backward Compatibility

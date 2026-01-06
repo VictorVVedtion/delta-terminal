@@ -1,7 +1,12 @@
 import { SpiritState } from '@delta/common-types';
+import type { SpiritProfile, SpiritEmotionState, SpiritEmotionVisual } from '@delta/common-types';
 import { FastifyBaseLogger } from 'fastify';
 import { ContextManager, SessionContext } from './context-manager.js';
 import { DialogueManager, DialogueIntent } from './dialogue-manager.js';
+import { SpiritProfileManager } from './profile-manager.js';
+import { LearningAgent } from './agents/learning-agent.js';
+import { EmotionEngine, EmotionTrigger } from './emotion-engine.js';
+import { OutputAdapter, SpiritOutput, ContentType, OutputContext } from './output-adapter.js';
 
 export interface MarketSignal {
   symbol: string;
@@ -46,33 +51,39 @@ export interface MessageRequest {
   metadata?: Record<string, any>;
 }
 
-/**
- * 对话消息处理响应
- */
 export interface MessageResponse {
   sessionId: string;
   response: string;
-  state: string; // DialogueState
+  state: string;
   intent?: DialogueIntent;
   context?: SessionContext;
+  emotion?: SpiritEmotionState;
+  emotionVisual?: SpiritEmotionVisual;
+  output?: SpiritOutput;
 }
 
 export class DecisionEngine {
   private rules: Rule[] = [];
   private contextManager?: ContextManager;
   private dialogueManager?: DialogueManager;
+  private profileManager?: SpiritProfileManager;
+  private learningAgent?: LearningAgent;
+  private emotionEngine?: EmotionEngine;
+  private outputAdapter?: OutputAdapter;
   private logger?: FastifyBaseLogger;
 
   constructor(logger?: FastifyBaseLogger) {
     this.logger = logger;
 
-    // 初始化管理器（如果提供了 logger）
     if (logger) {
       this.contextManager = new ContextManager(logger);
       this.dialogueManager = new DialogueManager(logger);
+      this.profileManager = new SpiritProfileManager(logger);
+      this.learningAgent = new LearningAgent(this.profileManager, logger);
+      this.emotionEngine = new EmotionEngine(logger);
+      this.outputAdapter = new OutputAdapter(logger);
     }
 
-    // Initialize with some basic rules
     this.addDefaultRules();
   }
 
@@ -85,7 +96,7 @@ export class DecisionEngine {
       action: 'buy',
       priority: 10,
       confidence: 0.8,
-      description: 'RSI indicates oversold conditions (< 30)'
+      description: 'RSI indicates oversold conditions (< 30)',
     });
 
     // 2. RSI Overbought (Sell Signal)
@@ -96,7 +107,7 @@ export class DecisionEngine {
       action: 'sell',
       priority: 10,
       confidence: 0.8,
-      description: 'RSI indicates overbought conditions (> 70)'
+      description: 'RSI indicates overbought conditions (> 70)',
     });
 
     // 3. High Volatility Risk (Alert)
@@ -107,7 +118,7 @@ export class DecisionEngine {
       action: 'alert',
       priority: 20,
       confidence: 0.9,
-      description: '24h price change exceeds 10%'
+      description: '24h price change exceeds 10%',
     });
   }
 
@@ -123,7 +134,7 @@ export class DecisionEngine {
             ruleId: rule.id,
             confidence: rule.confidence,
             reason: rule.description,
-            suggestedState: this.mapActionToState(rule.action)
+            suggestedState: this.mapActionToState(rule.action),
           };
         }
       } catch (err) {
@@ -136,7 +147,7 @@ export class DecisionEngine {
       ruleId: 'default',
       confidence: 0,
       reason: 'No rules matched',
-      suggestedState: 'monitoring'
+      suggestedState: 'monitoring',
     };
   }
 
@@ -161,7 +172,9 @@ export class DecisionEngine {
    */
   public async handleMessage(request: MessageRequest): Promise<MessageResponse> {
     if (!this.contextManager || !this.dialogueManager) {
-      throw new Error('Context and Dialogue managers not initialized. Provide a logger in constructor.');
+      throw new Error(
+        'Context and Dialogue managers not initialized. Provide a logger in constructor.'
+      );
     }
 
     const { userId, sessionId: providedSessionId, content, metadata } = request;
@@ -188,12 +201,15 @@ export class DecisionEngine {
     const currentState = await this.dialogueManager.getState(sessionId);
     const currentIntent = await this.dialogueManager.getCurrentIntent(sessionId);
 
-    this.logger?.debug({
-      sessionId,
-      userId,
-      state: currentState,
-      hasIntent: currentIntent !== null,
-    }, 'Processing message');
+    this.logger?.debug(
+      {
+        sessionId,
+        userId,
+        state: currentState,
+        hasIntent: currentIntent !== null,
+      },
+      'Processing message'
+    );
 
     // 3. 更新对话状态为 thinking
     await this.dialogueManager.setState(sessionId, 'thinking');
@@ -207,8 +223,24 @@ export class DecisionEngine {
     // 6. 添加助手消息到上下文
     context = await this.contextManager.addMessage(context, 'assistant', response);
 
-    // 7. 更新对话状态
     await this.dialogueManager.setState(sessionId, 'awaiting_input');
+
+    const profile = await this.profileManager?.getOrCreateProfile(userId);
+    const emotionState = this.emotionEngine?.getCurrentState();
+    const emotionVisual = this.emotionEngine?.getCurrentVisual();
+
+    let output: SpiritOutput | undefined;
+    if (this.outputAdapter && profile && emotionState) {
+      const outputContext: OutputContext = {
+        userId,
+        sessionId,
+        profile,
+        emotion: emotionState,
+        previousMessages: context.messages.length,
+      };
+      const contentType = this.detectContentType(response);
+      output = this.outputAdapter.autoFormat(contentType, { text: response }, outputContext);
+    }
 
     return {
       sessionId,
@@ -216,7 +248,29 @@ export class DecisionEngine {
       state: 'awaiting_input',
       intent: currentIntent || undefined,
       context,
+      emotion: emotionState,
+      emotionVisual,
+      output,
     };
+  }
+
+  private detectContentType(response: string): ContentType {
+    if (response.includes('⚠️') || response.includes('风险') || response.includes('注意')) {
+      return 'warning';
+    }
+    if (response.includes('✅') || response.includes('完成')) {
+      return 'acknowledgment';
+    }
+    if (response.includes('？') && response.includes('您')) {
+      return 'question';
+    }
+    if (response.includes('策略') && response.includes('创建')) {
+      return 'strategy_proposal';
+    }
+    if (response.includes('市场') || response.includes('分析')) {
+      return 'market_analysis';
+    }
+    return 'explanation';
   }
 
   /**
@@ -227,25 +281,26 @@ export class DecisionEngine {
     context: SessionContext,
     intent: DialogueIntent | null
   ): Promise<string> {
-    // 获取最后一条用户消息
-    const lastMessage = context.messages
-      .filter(m => m.role === 'user')
-      .pop();
+    const lastMessage = context.messages.filter((m) => m.role === 'user').pop();
 
     if (!lastMessage) {
+      this.emotionEngine?.trigger('user_greeting', 'new_conversation');
       return '请问有什么可以帮助您？';
     }
 
     const content = lastMessage.content.toLowerCase();
 
-    // 简单的意图识别
     if (content.includes('策略') || content.includes('创建')) {
+      this.emotionEngine?.trigger('strategy_created', 'strategy_intent');
       return this.handleStrategyIntent(context, intent);
     } else if (content.includes('市场') || content.includes('分析')) {
+      this.emotionEngine?.trigger('opportunity_found', 'market_analysis');
       return this.handleMarketIntent(context);
     } else if (content.includes('风险')) {
+      this.emotionEngine?.trigger('risk_detected', 'risk_query');
       return this.handleRiskIntent(context);
     } else {
+      this.emotionEngine?.trigger('user_greeting', 'general_message');
       return `收到您的消息："${lastMessage.content}"。我是 SPIRIT AI 引擎，可以帮助您创建交易策略、分析市场、管理风险。请问需要什么帮助？`;
     }
   }
@@ -264,16 +319,14 @@ export class DecisionEngine {
       const intent = await this.dialogueManager.createIntent(
         context.sessionId,
         '创建交易策略',
-        [
-          '确定交易对和时间周期',
-          '定义入场条件',
-          '设置止盈止损',
-          '配置仓位管理',
-        ],
+        ['确定交易对和时间周期', '定义入场条件', '设置止盈止损', '配置仓位管理'],
         { step: 1 }
       );
 
-      this.logger?.info({ sessionId: context.sessionId, intent: intent.primary }, 'New strategy intent created');
+      this.logger?.info(
+        { sessionId: context.sessionId, intent: intent.primary },
+        'New strategy intent created'
+      );
 
       return `好的，让我们一起创建交易策略！
 
@@ -329,12 +382,11 @@ export class DecisionEngine {
 
 您的决定？`;
     } else {
-      // 完成
       await this.dialogueManager.updateIntentProgress(context.sessionId, 100);
       await this.dialogueManager.completeSubGoal(context.sessionId, '配置仓位管理');
-
-      // 清除意图
       await this.dialogueManager.clearIntent(context.sessionId);
+
+      this.emotionEngine?.trigger('milestone_reached', 'strategy_completed');
 
       return `✅ 策略创建完成！
 
@@ -423,9 +475,51 @@ export class DecisionEngine {
     return await this.dialogueManager.getDialogueStats(sessionId);
   }
 
-  /**
-   * 关闭管理器
-   */
+  public async getSpiritProfile(userId: string): Promise<SpiritProfile | null> {
+    if (!this.profileManager) {
+      throw new Error('Profile manager not initialized');
+    }
+    return this.profileManager.getProfile(userId);
+  }
+
+  public async getOrCreateSpiritProfile(userId: string): Promise<SpiritProfile> {
+    if (!this.profileManager) {
+      throw new Error('Profile manager not initialized');
+    }
+    return this.profileManager.getOrCreateProfile(userId);
+  }
+
+  public recordUserFeedback(userId: string, sentiment: 'positive' | 'negative' | 'neutral'): void {
+    if (this.learningAgent) {
+      this.learningAgent.recordFeedback(userId, sentiment);
+    }
+  }
+
+  public recordAssetMention(userId: string, asset: string): void {
+    if (this.learningAgent) {
+      this.learningAgent.recordAssetMention(userId, asset);
+    }
+  }
+
+  public recordIndicatorUse(userId: string, indicator: string): void {
+    if (this.learningAgent) {
+      this.learningAgent.recordIndicatorUse(userId, indicator);
+    }
+  }
+
+  public async triggerLearning(userId: string): Promise<number> {
+    if (!this.learningAgent) {
+      return 0;
+    }
+
+    const proposals = await this.learningAgent.analyzeAndPropose(userId);
+    if (proposals.length === 0) {
+      return 0;
+    }
+
+    return this.learningAgent.applyProposals(userId, proposals);
+  }
+
   public async close() {
     if (this.contextManager) {
       await this.contextManager.close();
@@ -434,15 +528,30 @@ export class DecisionEngine {
     if (this.dialogueManager) {
       await this.dialogueManager.close();
     }
+
+    if (this.emotionEngine) {
+      this.emotionEngine.stop();
+    }
+  }
+
+  public triggerEmotion(trigger: EmotionTrigger, context?: string): SpiritEmotionState | null {
+    if (!this.emotionEngine) return null;
+    return this.emotionEngine.trigger(trigger, context);
+  }
+
+  public getEmotionState(): SpiritEmotionState | null {
+    return this.emotionEngine?.getCurrentState() ?? null;
+  }
+
+  public getEmotionVisual(): SpiritEmotionVisual | null {
+    return this.emotionEngine?.getCurrentVisual() ?? null;
+  }
+
+  public getEmotionHistory(limit = 10) {
+    return this.emotionEngine?.getEmotionHistory(limit) ?? [];
+  }
+
+  public resetEmotion(): void {
+    this.emotionEngine?.reset();
   }
 }
-
-
-
-
-
-
-
-
-
-

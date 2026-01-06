@@ -10,11 +10,18 @@ const clients = new Set<WebSocket>();
 const eventHistory: SpiritEvent[] = [];
 const MAX_HISTORY = 100;
 
-// Current Spirit state
+interface EmotionStateSnapshot {
+  current: string;
+  intensity: number;
+  triggered_by: string;
+  timestamp: string;
+}
+
 let currentState = {
   status: 'dormant' as string,
   lastHeartbeat: 0,
-  lastEvent: null as SpiritEvent | null
+  lastEvent: null as SpiritEvent | null,
+  emotion: null as EmotionStateSnapshot | null,
 };
 
 export const spiritRoutes: FastifyPluginAsync = async (fastify) => {
@@ -23,7 +30,7 @@ export const spiritRoutes: FastifyPluginAsync = async (fastify) => {
     host: config.redis.host,
     port: config.redis.port,
     password: config.redis.password,
-    db: config.redis.db
+    db: config.redis.db,
   });
 
   sub.subscribe('spirit:events', (err) => {
@@ -42,11 +49,11 @@ export const spiritRoutes: FastifyPluginAsync = async (fastify) => {
       try {
         const event = JSON.parse(message) as SpiritEvent;
 
-        // Update current state
         currentState = {
           status: event.spiritState || currentState.status,
           lastHeartbeat: Date.now(),
-          lastEvent: event
+          lastEvent: event,
+          emotion: currentState.emotion,
         };
 
         // Add to history
@@ -58,11 +65,12 @@ export const spiritRoutes: FastifyPluginAsync = async (fastify) => {
         // Broadcast to all connected WebSocket clients
         const payload = JSON.stringify({
           type: 'spirit_event',
-          data: event
+          data: event,
         });
 
         clients.forEach((client) => {
-          if (client.readyState === 1) { // WebSocket.OPEN
+          if (client.readyState === 1) {
+            // WebSocket.OPEN
             client.send(payload);
           }
         });
@@ -88,17 +96,85 @@ export const spiritRoutes: FastifyPluginAsync = async (fastify) => {
     clients.clear();
   });
 
-  // GET /spirit/status - Get current Spirit status
   fastify.get('/spirit/status', async () => {
     const now = Date.now();
-    const isOnline = now - currentState.lastHeartbeat < 15000; // 15 second timeout
+    const isOnline = now - currentState.lastHeartbeat < 15000;
+
+    const daemon = (fastify as any).spiritDaemon;
+    let emotionState = currentState.emotion;
+    let emotionVisual = null;
+
+    if (daemon) {
+      const engine = daemon.getEngine();
+      emotionState = engine.getEmotionState();
+      emotionVisual = engine.getEmotionVisual();
+    }
 
     return {
       status: isOnline ? currentState.status : 'offline',
       lastHeartbeat: currentState.lastHeartbeat,
       lastEvent: currentState.lastEvent,
       uptime: isOnline ? now - (eventHistory[eventHistory.length - 1]?.timestamp || now) : 0,
-      connectedClients: clients.size
+      connectedClients: clients.size,
+      emotion: emotionState,
+      emotionVisual,
+    };
+  });
+
+  fastify.get('/spirit/emotion', async (_, reply) => {
+    const daemon = (fastify as any).spiritDaemon;
+    if (!daemon) {
+      return reply.code(500).send({
+        success: false,
+        error: 'Spirit daemon not initialized',
+      });
+    }
+
+    const engine = daemon.getEngine();
+    return {
+      success: true,
+      data: {
+        state: engine.getEmotionState(),
+        visual: engine.getEmotionVisual(),
+        history: engine.getEmotionHistory(10),
+      },
+    };
+  });
+
+  fastify.post<{
+    Body: { trigger: string; context?: string };
+  }>('/spirit/emotion/trigger', async (request, reply) => {
+    const { trigger, context } = request.body;
+
+    const daemon = (fastify as any).spiritDaemon;
+    if (!daemon) {
+      return reply.code(500).send({
+        success: false,
+        error: 'Spirit daemon not initialized',
+      });
+    }
+
+    const engine = daemon.getEngine();
+    const newState = engine.triggerEmotion(trigger, context);
+
+    if (emitter && newState) {
+      emitter.broadcastEvent({
+        type: 'emotion_change',
+        spiritState: currentState.status,
+        title: 'Spirit Emotion Changed',
+        description: `Emotion: ${newState.current} (${Math.round(newState.intensity * 100)}%)`,
+        priority: 'p3',
+        timestamp: Date.now(),
+        data: { emotion: newState, visual: engine.getEmotionVisual() },
+      });
+    }
+
+    return {
+      success: true,
+      data: {
+        state: newState,
+        visual: engine.getEmotionVisual(),
+      },
     };
   });
 
@@ -107,7 +183,7 @@ export const spiritRoutes: FastifyPluginAsync = async (fastify) => {
     const { limit = 50 } = request.query as { limit?: number };
     return {
       events: eventHistory.slice(0, Math.min(limit, MAX_HISTORY)),
-      total: eventHistory.length
+      total: eventHistory.length,
     };
   });
 
@@ -117,8 +193,8 @@ export const spiritRoutes: FastifyPluginAsync = async (fastify) => {
     reply.raw.writeHead(200, {
       'Content-Type': 'text/event-stream',
       'Cache-Control': 'no-cache',
-      'Connection': 'keep-alive',
-      'X-Accel-Buffering': 'no' // 禁用 nginx 缓冲
+      Connection: 'keep-alive',
+      'X-Accel-Buffering': 'no', // 禁用 nginx 缓冲
     });
 
     // 获取 emitter 实例

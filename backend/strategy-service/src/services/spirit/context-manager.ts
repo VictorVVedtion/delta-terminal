@@ -1,7 +1,7 @@
 import Redis from 'ioredis';
 import { config } from '../../config/index.js';
 import { FastifyBaseLogger } from 'fastify';
-import crypto from 'crypto';
+import * as crypto from 'crypto';
 
 /**
  * 消息角色
@@ -141,12 +141,15 @@ export class ContextManager {
       const data = JSON.stringify(context);
       await this.redis.setex(key, this.SESSION_TTL, data);
 
-      this.logger.debug({
-        userId: context.userId,
-        sessionId: context.sessionId,
-        messageCount: context.messageCount,
-        tokenEstimate: context.tokenEstimate,
-      }, 'Session saved');
+      this.logger.debug(
+        {
+          userId: context.userId,
+          sessionId: context.sessionId,
+          messageCount: context.messageCount,
+          tokenEstimate: context.tokenEstimate,
+        },
+        'Session saved'
+      );
     } catch (err) {
       this.logger.error({ err, context }, 'Failed to save session');
       throw err;
@@ -237,12 +240,15 @@ export class ContextManager {
       context.summary = summary;
       context.tokenEstimate = this.estimateContextTokens(context);
 
-      this.logger.info({
-        sessionId: context.sessionId,
-        compressedMessages: toCompress.length,
-        keptMessages: toKeep.length,
-        newTokenEstimate: context.tokenEstimate,
-      }, 'Context compressed');
+      this.logger.info(
+        {
+          sessionId: context.sessionId,
+          compressedMessages: toCompress.length,
+          keptMessages: toKeep.length,
+          newTokenEstimate: context.tokenEstimate,
+        },
+        'Context compressed'
+      );
 
       return context;
     } catch (err) {
@@ -255,16 +261,13 @@ export class ContextManager {
   /**
    * 生成消息摘要（模拟 LLM 调用）
    */
-  private async generateSummary(
-    messages: Message[],
-    existingSummary?: string
-  ): Promise<string> {
+  private async generateSummary(messages: Message[], existingSummary?: string): Promise<string> {
     // TODO: 实际应该调用 LLM 生成摘要
     // 这里使用简单的模拟实现
 
     const messageCount = messages.length;
-    const userMessages = messages.filter(m => m.role === 'user').length;
-    const assistantMessages = messages.filter(m => m.role === 'assistant').length;
+    const userMessages = messages.filter((m) => m.role === 'user').length;
+    const assistantMessages = messages.filter((m) => m.role === 'assistant').length;
 
     const summaryParts: string[] = [];
 
@@ -294,8 +297,8 @@ export class ContextManager {
     // 简单的关键词匹配
     const keywords = ['策略', '交易', '风险', '回测', '优化', '市场', '信号', '订单'];
 
-    messages.forEach(msg => {
-      keywords.forEach(keyword => {
+    messages.forEach((msg) => {
+      keywords.forEach((keyword) => {
         if (msg.content.includes(keyword)) {
           topics.add(keyword);
         }
@@ -337,7 +340,7 @@ export class ContextManager {
     let total = 0;
 
     // 消息内容
-    context.messages.forEach(msg => {
+    context.messages.forEach((msg) => {
       total += this.estimateTokens(msg.content);
     });
 
@@ -373,10 +376,7 @@ export class ContextManager {
   /**
    * 更新用户偏好
    */
-  public async updatePreferences(
-    userId: string,
-    prefs: Partial<UserPreferences>
-  ): Promise<void> {
+  public async updatePreferences(userId: string, prefs: Partial<UserPreferences>): Promise<void> {
     const key = this.getPreferencesKey(userId);
 
     try {
@@ -421,7 +421,7 @@ export class ContextManager {
       const keys = await this.redis.keys(pattern);
 
       // 提取 sessionId
-      const sessionIds = keys.map(key => {
+      const sessionIds = keys.map((key) => {
         const parts = key.split(':');
         return parts[parts.length - 1];
       });

@@ -345,6 +345,9 @@ importers:
       '@prisma/client':
         specifier: ^6.1.0
         version: 6.19.1(prisma@6.19.1)(typescript@5.9.3)
+      '@supabase/supabase-js':
+        specifier: ^2.89.0
+        version: 2.89.0
       bullmq:
         specifier: ^5.7.0
         version: 5.66.4

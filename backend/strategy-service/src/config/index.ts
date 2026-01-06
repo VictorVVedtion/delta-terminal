@@ -1,6 +1,6 @@
 // 策略服务配置
 
-import dotenv from 'dotenv';
+import * as dotenv from 'dotenv';
 
 dotenv.config();
 
@@ -71,8 +71,20 @@ export const config = {
     port: parseInt(process.env.REDIS_PORT || '6379', 10),
     password: process.env.REDIS_PASSWORD || '',
     db: parseInt(process.env.REDIS_DB || '0', 10),
-  }
-};
+  },
 
+  // Supabase 配置 (Spirit Profile Storage)
+  supabase: {
+    url: process.env.SUPABASE_URL || '',
+    serviceKey: process.env.SUPABASE_SERVICE_KEY || '',
+  },
+
+  // Qdrant 配置 (Spirit Semantic Memory)
+  qdrant: {
+    host: process.env.QDRANT_HOST || 'localhost',
+    port: parseInt(process.env.QDRANT_PORT || '6333', 10),
+    collection: process.env.QDRANT_SPIRIT_COLLECTION || 'spirit_memories',
+  },
+};
 
 export default config;

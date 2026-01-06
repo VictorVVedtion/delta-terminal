@@ -6,8 +6,8 @@ import React, { useRef } from 'react'
 import * as THREE from 'three'
 
 import { OrbShaderMaterial } from './OrbShader'
-import { useSpiritStore } from '@/store/spiritStore'
-import { SpiritState } from '@/types/spirit'
+import { useSpiritStore, selectEmotionVisual } from '@/store/spiritStore'
+import type { SpiritState, SpiritEmotionVisual, SpiritEmotionAnimation } from '@/types/spirit'
 
 extend({ OrbShaderMaterial })
 
@@ -67,53 +67,90 @@ function OrbMesh({
 // 视觉配置映射
 const visualConfig: Record<SpiritState, OrbProps> = {
   dormant: { primaryColor: '#4a4a4a', secondaryColor: '#2a2a2a', turbulence: 0.1, intensity: 0.5 },
-  monitoring: { primaryColor: '#00ffff', secondaryColor: '#0088ff', turbulence: 0.3, intensity: 1.0 },
-  analyzing: { primaryColor: '#a020f0', secondaryColor: '#00ffff', turbulence: 1.2, intensity: 1.5 },
-  executing: { primaryColor: '#00ff00', secondaryColor: '#ccff00', turbulence: 0.8, intensity: 1.8 },
+  monitoring: {
+    primaryColor: '#00ffff',
+    secondaryColor: '#0088ff',
+    turbulence: 0.3,
+    intensity: 1.0,
+  },
+  analyzing: {
+    primaryColor: '#a020f0',
+    secondaryColor: '#00ffff',
+    turbulence: 1.2,
+    intensity: 1.5,
+  },
+  executing: {
+    primaryColor: '#00ff00',
+    secondaryColor: '#ccff00',
+    turbulence: 0.8,
+    intensity: 1.8,
+  },
   alerting: { primaryColor: '#ffaa00', secondaryColor: '#ff4400', turbulence: 2.0, intensity: 2.0 },
-  error: { primaryColor: '#ff0000', secondaryColor: '#550000', turbulence: 0.1, intensity: 0.8 }
-};
-
-interface SpiritOrbProps {
-  className?: string;
-  // 允许外部覆盖状态和颜色 (用于 ChatInterface 等场景)
-  state?: SpiritState | string;
-  primaryColor?: string;
-  secondaryColor?: string;
-  turbulence?: number;
-  intensity?: number;
+  error: { primaryColor: '#ff0000', secondaryColor: '#550000', turbulence: 0.1, intensity: 0.8 },
 }
 
-export function SpiritOrb({ 
+const animationToTurbulence: Record<SpiritEmotionAnimation, number> = {
+  pulse: 0.3,
+  wave: 0.8,
+  bounce: 1.2,
+  shake: 2.0,
+  glow: 0.5,
+  none: 0.1,
+}
+
+function emotionVisualToOrbProps(visual: SpiritEmotionVisual): OrbProps {
+  return {
+    primaryColor: visual.color_primary,
+    secondaryColor: visual.color_secondary,
+    turbulence: animationToTurbulence[visual.animation] * visual.intensity,
+    intensity: 0.8 + visual.intensity,
+  }
+}
+
+interface SpiritOrbProps {
+  className?: string
+  // 允许外部覆盖状态和颜色 (用于 ChatInterface 等场景)
+  state?: SpiritState | string
+  primaryColor?: string
+  secondaryColor?: string
+  turbulence?: number
+  intensity?: number
+}
+
+export function SpiritOrb({
   className,
   state,
   primaryColor,
   secondaryColor,
   turbulence,
-  intensity
+  intensity,
 }: SpiritOrbProps) {
-  // 从 Store 读取状态，订阅由 SpiritConnectionProvider 管理
-  const storeState = useSpiritStore((s) => s.currentState);
-  
-  // 如果传入了外部 state，使用它；否则使用 store 状态
-  const currentState = (state as SpiritState) || storeState;
-  const baseConfig = visualConfig[currentState] || visualConfig.dormant;
-  
-  // 允许外部覆盖配置
+  const storeState = useSpiritStore((s) => s.currentState)
+  const emotionVisual = useSpiritStore(selectEmotionVisual)
+
+  const currentState = (state as SpiritState) || storeState
+
+  let baseConfig: OrbProps
+  if (emotionVisual && !state) {
+    baseConfig = emotionVisualToOrbProps(emotionVisual)
+  } else {
+    baseConfig = visualConfig[currentState] || visualConfig.dormant
+  }
+
   const config = {
     primaryColor: primaryColor || baseConfig.primaryColor,
     secondaryColor: secondaryColor || baseConfig.secondaryColor,
     turbulence: turbulence ?? baseConfig.turbulence,
     intensity: intensity ?? baseConfig.intensity,
-  };
+  }
 
   return (
     <div className={className}>
       <Canvas camera={{ position: [0, 0, 3], fov: 45 }} gl={{ alpha: true, antialias: true }}>
         {/* eslint-disable-next-line react/no-unknown-property */}
         <ambientLight intensity={0.5} />
-        <OrbMesh 
-          primaryColor={config.primaryColor} 
+        <OrbMesh
+          primaryColor={config.primaryColor}
           secondaryColor={config.secondaryColor}
           turbulence={config.turbulence}
           intensity={config.intensity}

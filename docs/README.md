@@ -65,17 +65,18 @@ UI/UX 设计规范与交互设计：
 
 ---
 
-## 📋 产品 (prd/)
+## 📋 产品 (prd/ & 02-prd/)
 
 产品需求文档：
 
-| 文档                                               | 说明      |
-| -------------------------------------------------- | --------- |
-| [overview.md](./prd/overview.md)                   | PRD 概述  |
-| [features.md](./prd/features.md)                   | 功能需求  |
-| [user-journeys.md](./prd/user-journeys.md)         | 用户旅程  |
-| [a2ui-requirements.md](./prd/a2ui-requirements.md) | A2UI 需求 |
-| [prd-complete.md](./prd/prd-complete.md)           | 完整 PRD  |
+| 文档                                                                  | 说明                |
+| --------------------------------------------------------------------- | ------------------- |
+| [overview.md](./prd/overview.md)                                      | PRD 概述            |
+| [features.md](./prd/features.md)                                      | 功能需求            |
+| [user-journeys.md](./prd/user-journeys.md)                            | 用户旅程            |
+| [a2ui-requirements.md](./prd/a2ui-requirements.md)                    | A2UI 需求           |
+| [prd-complete.md](./prd/prd-complete.md)                              | 完整 PRD            |
+| [spirit-emotion-system-prd.md](./02-prd/spirit-emotion-system-prd.md) | Spirit 情感系统 PRD |
 
 ---
 

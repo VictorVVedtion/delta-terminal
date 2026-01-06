@@ -4,6 +4,8 @@
 
 ## 变更记录 (Changelog)
 
+- **2026-01-05T03:45:00** - Spirit System Phase 0: 创建 Spirit.md
+  Schema 设计文档、TypeScript 类型定义、数据库迁移
 - **2026-01-04T18:30:00** - 架构整合: 修复端口冲突 (api-gateway→4000,
   user-service→3003), 标记 spirit-service 为废弃, 创建服务架构图 (docs/architecture/service-map.md)
 - **2025-12-31T04:35:00** - 架构师全面审视: 修复目录命名问题、清理遗留备份、补充 infra/scripts/supabase 文档、重组 docs 目录结构
@@ -48,6 +50,22 @@ Delta Terminal 采用微服务架构,前后端分离设计:
 3. **事件驱动**: 异步处理交易信号与执行
 4. **安全第一**: API密钥加密存储,多重验证机制
 5. **可观测性**: 完整的日志、监控、追踪体系
+
+### Spirit System (AI 人格系统)
+
+Spirit 是 Delta Terminal 的 AI 伴侣系统，采用 "Vibe Trading" 理念：
+
+**核心哲学**: "AI Proposer, Human Approver" - 用户不是配置工具，而是与伙伴对话
+
+**关键组件**: | 组件 | 位置 | 说明 | |------|------|------| | Spirit.md |
+`shared/common-types/src/spirit-profile.ts` | 人格配置 Schema | | Spirit Core |
+`backend/strategy-service/src/services/spirit/` | 决策引擎、对话管理 | | Spirit Widget |
+`frontend/web-app/src/components/spirit/` | 全局悬浮 UI (QQ 宠物风格) | | A2UI Controls |
+`frontend/web-app/src/components/a2ui/` | 交互式参数控件 | | Memory Tables |
+`supabase/migrations/20260105_*.sql` | 持久化存储 | | Vector DB | Qdrant (docker-compose.yml)
+| 语义记忆 |
+
+**设计文档**: [docs/design/spirit-profile-schema.md](./docs/design/spirit-profile-schema.md)
 
 ---
 
