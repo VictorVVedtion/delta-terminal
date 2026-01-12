@@ -34,7 +34,8 @@
   - 已删除: OrderBook.tsx, OrderForm.tsx, TradeHistory.tsx, TradingView.tsx, TradingViewChart.tsx
 - [x] 8. 删除 `frontend/web-app/src/components/health/` 目录（策略健康分数）
   - 已删除: DecayWarningBanner.tsx, DimensionBar.tsx, HealthScoreRing.tsx, StrategyHealthCard.tsx, index.ts
-- [ ] 9. 删除 `frontend/web-app/src/components/research/` 目录（ResearchProgress、ResearchReport）
+- [x] 9. 删除 `frontend/web-app/src/components/research/` 目录（ResearchProgress、ResearchReport）
+  - 已删除: index.ts, ResearchProgress.tsx, ResearchReport.tsx
 - [ ] 10. 删除 `frontend/web-app/src/components/intervention/` 目录（人工干预面板）
 - [ ] 11. 删除 `frontend/web-app/src/components/deployment/` 目录（ApprovalFlow、ApprovalHistory）
 - [ ] 12. 删除 `frontend/web-app/src/components/exchange/` 目录（交易所连接管理）
