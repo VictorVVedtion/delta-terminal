@@ -30,7 +30,8 @@
 
 - [x] 6. 删除 `frontend/web-app/src/components/dashboard/` 目录
   - 已删除: Overview.tsx, PnLChart.tsx, PortfolioCard.tsx
-- [ ] 7. 删除 `frontend/web-app/src/components/trading/` 目录（OrderBook、OrderForm 等）
+- [x] 7. 删除 `frontend/web-app/src/components/trading/` 目录（OrderBook、OrderForm 等）
+  - 已删除: OrderBook.tsx, OrderForm.tsx, TradeHistory.tsx, TradingView.tsx, TradingViewChart.tsx
 - [ ] 8. 删除 `frontend/web-app/src/components/health/` 目录（策略健康分数）
 - [ ] 9. 删除 `frontend/web-app/src/components/research/` 目录（ResearchProgress、ResearchReport）
 - [ ] 10. 删除 `frontend/web-app/src/components/intervention/` 目录（人工干预面板）
