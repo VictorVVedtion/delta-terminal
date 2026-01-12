@@ -36,7 +36,9 @@
   - 已删除: DecayWarningBanner.tsx, DimensionBar.tsx, HealthScoreRing.tsx, StrategyHealthCard.tsx, index.ts
 - [x] 9. 删除 `frontend/web-app/src/components/research/` 目录（ResearchProgress、ResearchReport）
   - 已删除: index.ts, ResearchProgress.tsx, ResearchReport.tsx
-- [ ] 10. 删除 `frontend/web-app/src/components/intervention/` 目录（人工干预面板）
+- [x] 10. 删除 `frontend/web-app/src/components/intervention/` 目录（人工干预面板）
+  - 已删除: EmergencyActions.tsx, InterventionHistory.tsx, InterventionPanel.tsx, index.ts
+  - 已更新 ChatInterface.tsx: 移除 EmergencyActions 导入和使用，移除 handleEmergencyAction 回调，移除 Emergency Actions 弹窗
 - [ ] 11. 删除 `frontend/web-app/src/components/deployment/` 目录（ApprovalFlow、ApprovalHistory）
 - [ ] 12. 删除 `frontend/web-app/src/components/exchange/` 目录（交易所连接管理）
 - [ ] 13. 删除 `frontend/web-app/src/components/safety/` 目录（熔断机制、风险警报）

@@ -42,7 +42,6 @@ import { MonitorCanvas } from '@/components/canvas/MonitorCanvas'
 import { SensitivityCanvas } from '@/components/canvas/SensitivityCanvas'
 import { VersionHistoryCanvas } from '@/components/canvas/VersionHistoryCanvas'
 import { InsightMessage, ReasoningChainView } from '@/components/insight'
-import { EmergencyActions } from '@/components/intervention/EmergencyActions'
 import { InsightCardLoading, useInsightLoadingState } from '@/components/thinking'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -77,7 +76,6 @@ import type {
   SensitivityInsightData,
 } from '@/types/insight'
 import { isClarificationInsight } from '@/types/insight'
-import type { EmergencyAction } from '@/types/intervention'
 import type { NodeAction } from '@/types/reasoning'
 import type { ResearchReport } from '@/types/research'
 
@@ -547,9 +545,6 @@ export function ChatInterface({
     versionStrategyId,
     versionStrategyName,
     closeVersionHistory,
-    emergencyActionsOpen,
-    emergencyStrategyId,
-    closeEmergencyActions,
   } = useAnalysisStore()
 
   // useDeployment hook for API integration
@@ -1438,20 +1433,6 @@ ${passed ? '✅ 策略通过回测验证，可以进行 Paper 部署。' : '⚠�
     setMonitorAgentId('')
   }, [])
 
-  // ==========================================================================
-  // EPIC-008 & EPIC-009: Analysis Canvas Handlers
-  // (使用全局 store 的 close handlers，open handlers 在 AgentList 中触发)
-  // ==========================================================================
-
-  const handleEmergencyAction = React.useCallback(
-    async (action: EmergencyAction) => {
-      notifyWarning(`紧急操作: ${action}`, { description: '操作已记录，等待执行' })
-      // TODO: Integrate with actual emergency action API
-      closeEmergencyActions()
-    },
-    [closeEmergencyActions]
-  )
-
   /**
    * Check if insight has deploy, backtest, or monitor actions and trigger corresponding canvas
    * EPIC-008: Also auto-trigger analysis canvas based on insight type
@@ -2137,25 +2118,6 @@ ${passed ? '✅ 策略通过回测验证，可以进行 Paper 部署。' : '⚠�
           isOpen={versionHistoryOpen}
           onClose={closeVersionHistory}
         />
-      )}
-
-      {/* EPIC-009: Emergency Actions Panel */}
-      {emergencyActionsOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="w-full max-w-md rounded-lg border bg-background p-4 shadow-xl">
-            <div className="mb-4 flex items-center justify-between">
-              <h3 className="font-semibold">紧急操作</h3>
-              <Button variant="ghost" size="sm" onClick={closeEmergencyActions}>
-                <X className="h-4 w-4" />
-              </Button>
-            </div>
-            <EmergencyActions
-              agentId={emergencyStrategyId}
-              strategyStatus="running"
-              onAction={handleEmergencyAction}
-            />
-          </div>
-        </div>
       )}
 
       {/* AI Config Panel */}
