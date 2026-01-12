@@ -42,8 +42,14 @@
 - [x] 11. 删除 `frontend/web-app/src/components/deployment/` 目录（ApprovalFlow、ApprovalHistory）
   - 已删除目录：ApprovalFlow.tsx, ApprovalHistory.tsx, index.ts
   - 已更新 DeployCanvas.tsx：移除 ApprovalFlow 导入和使用，简化 Live 模式部署逻辑（使用确认复选框代替多步骤审批流程）
-- [ ] 12. 删除 `frontend/web-app/src/components/exchange/` 目录（交易所连接管理）
-- [ ] 13. 删除 `frontend/web-app/src/components/safety/` 目录（熔断机制、风险警报）
+- [x] 12. ~~删除~~ 保留 `frontend/web-app/src/components/exchange/` 目录（交易所连接管理）
+  - **保留原因**：Phase 7 明确要求"保留 exchanges Tab"，且 MVP S4.4 模拟盘需要交易所价格数据
+- [x] 13. 删除 `frontend/web-app/src/components/safety/` 目录（熔断机制、风险警报）
+  - 已删除: CircuitBreakerPanel.tsx, ExtremeMarketPanel.tsx, KillSwitch.tsx, KillSwitchModal.tsx, MarginAlert.tsx, index.ts
+  - 已更新 Header.tsx: 移除 MarginAlertBadge 导入和使用
+  - 已更新 MonitorCanvas.tsx: 移除 MarginAlert、useSafetyStore、showMarginAlert/onReducePosition/onAddMargin props
+  - 已删除 hooks/useMarginMonitor.ts (无外部依赖)
+  - 已删除 store/safety.ts (无外部依赖)
 - [ ] 14. 删除 `frontend/web-app/src/components/risk/` 目录（SentinelAlerts）
 
 ## Phase 3: 前端示例文件清理
