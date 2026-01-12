@@ -1,0 +1,88 @@
+# Task: MVP 代码精简 - 删除非 MVP 功能
+
+根据 MVP PRD（docs/prd/mvp-complete.md），保留以下核心功能：
+- E1: A2UI 对话系统（自然语言策略创建、叙事驱动、意图确认、多轮对话、SSE流式）
+- E2: A2UI 卡片与 Canvas（InsightCard、Proposal/Backtest/Monitor Canvas、参数控件、Paper Trading Card）
+- E3: 回测引擎（历史数据回测、实时参数调整、回测报告）
+- E4: 策略生命周期管理（策略创建配置、列表管理、状态机、模拟盘交易）
+
+---
+
+## Phase 1: 前端页面清理（高优先级）
+
+- [x] 1. 删除 `frontend/web-app/src/app/dashboard/` 目录（已废弃，重定向到 /chat）
+  - 已更新 Header.tsx: logo 链接改为 /chat
+  - 已更新 Sidebar.tsx: 移除仪表盘和交易导航项（非 MVP）
+- [ ] 2. 删除 `frontend/web-app/src/app/demo/` 目录（演示页面）
+- [ ] 3. 删除 `frontend/web-app/src/app/test-error-boundary/` 目录（开发测试）
+- [ ] 4. 删除 `frontend/web-app/src/app/trading/` 目录（现货交易，非 MVP）
+- [ ] 5. 删除 `frontend/web-app/src/app/risk/` 目录（风险管理，非 MVP）
+
+## Phase 2: 前端组件清理
+
+- [ ] 6. 删除 `frontend/web-app/src/components/dashboard/` 目录
+- [ ] 7. 删除 `frontend/web-app/src/components/trading/` 目录（OrderBook、OrderForm 等）
+- [ ] 8. 删除 `frontend/web-app/src/components/health/` 目录（策略健康分数）
+- [ ] 9. 删除 `frontend/web-app/src/components/research/` 目录（ResearchProgress、ResearchReport）
+- [ ] 10. 删除 `frontend/web-app/src/components/intervention/` 目录（人工干预面板）
+- [ ] 11. 删除 `frontend/web-app/src/components/deployment/` 目录（ApprovalFlow、ApprovalHistory）
+- [ ] 12. 删除 `frontend/web-app/src/components/exchange/` 目录（交易所连接管理）
+- [ ] 13. 删除 `frontend/web-app/src/components/safety/` 目录（熔断机制、风险警报）
+- [ ] 14. 删除 `frontend/web-app/src/components/risk/` 目录（SentinelAlerts）
+
+## Phase 3: 前端示例文件清理
+
+- [ ] 15. 删除所有 `.example.tsx` 文件:
+  - `frontend/web-app/src/components/**/*.example.tsx`
+
+## Phase 4: 前端类型文件清理
+
+- [ ] 16. 删除非 MVP 类型文件:
+  - `frontend/web-app/src/types/deployment.ts`
+  - `frontend/web-app/src/types/health.ts`
+  - `frontend/web-app/src/types/intervention.ts`
+  - `frontend/web-app/src/types/notification.ts`
+  - `frontend/web-app/src/types/research.ts`
+  - `frontend/web-app/src/types/safety.ts`
+  - `frontend/web-app/src/types/version.ts`
+
+## Phase 5: 后端备份清理
+
+- [ ] 17. 删除 `app/agent_core.backup.*/` 所有备份目录
+- [ ] 18. 删除 `app/agents.backup.*/` 所有备份目录
+
+## Phase 6: 根目录旧架构清理
+
+- [ ] 19. 删除 `ai-engine/` 目录（旧 NLP 处理）
+- [ ] 20. 删除 `trading-engine/` 目录（旧交易引擎）
+- [ ] 21. 删除 `data-pipeline/` 目录（旧数据管道）
+- [ ] 22. 删除 `app.backup/` 目录
+
+## Phase 7: Settings 页面精简
+
+- [ ] 23. 精简 `frontend/web-app/src/app/settings/page.tsx`:
+  - 保留: exchanges Tab
+  - 删除或隐藏: notifications, security, profile, appearance Tab
+
+## Phase 8: 验证
+
+- [ ] 24. 运行 `cd frontend/web-app && pnpm build` 验证构建通过
+- [ ] 25. 修复所有因删除导致的 import 错误
+- [ ] 26. 运行 `pnpm test` 确保测试通过
+
+---
+
+## Success Criteria
+
+- 所有非 MVP 目录和文件已删除
+- `pnpm build` 构建成功无错误
+- 代码体积减少 30-40%
+- MVP 4 个 Epic 功能完整保留
+
+## Notes
+
+- 删除前检查是否有其他文件依赖
+- 保留 MVP 核心组件：ChatInterface, InsightCard, Canvas 系列, Paper Trading
+- 保留核心 hooks: useRiverBitChat, useDeployment
+- 保留核心 store: agent.ts, riverbit.ts
+

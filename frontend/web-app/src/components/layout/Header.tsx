@@ -17,7 +17,6 @@ import { GlobalAgentStatus } from '@/components/system/GlobalAgentStatus'
 import { Button } from '@/components/ui/button'
 import { ConnectionIndicator } from '@/components/ui/connection-status'
 import { ThemeSwitcher } from '@/components/ui/theme-switcher'
-import { SpiritStatusBar } from '@/components/spirit/SpiritStatusBar'
 import { useHyperliquidPrice } from '@/hooks/useHyperliquidPrice'
 import { usePaperTradingStore } from '@/store/paperTrading'
 
@@ -41,17 +40,12 @@ export function Header() {
         {/* Logo */}
         <div className="flex items-center gap-2 mr-6">
           <TrendingUp className="h-6 w-6 text-primary" />
-          <Link href="/dashboard" className="flex items-center space-x-2">
-            <span className="font-bold text-xl">Delta Terminal</span>
+          <Link href="/chat" className="flex items-center space-x-2">
+            <span className="font-bold text-xl">Riverbit AI</span>
           </Link>
         </div>
 
-        {/* Spirit Status Bar (New Centerpiece) */}
-        <div className="hidden lg:flex flex-1 justify-center">
-          <SpiritStatusBar />
-        </div>
-
-        {/* Search (Hidden on smaller screens if Status Bar is present, or moved) */}
+        {/* Search */}
         <div className="hidden xl:block flex-none w-64 mr-4">
           <div className="relative">
             <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />

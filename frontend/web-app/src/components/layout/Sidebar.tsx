@@ -5,10 +5,8 @@ import {
   BookOpen,
   Bot,
   History,
-  LayoutDashboard,
   LifeBuoy,
   Settings,
-  TrendingUp,
   Wallet,
 } from 'lucide-react'
 import Link from 'next/link'
@@ -18,16 +16,6 @@ import React from 'react'
 import { cn } from '@/lib/utils'
 
 const navigationItems = [
-  {
-    title: '仪表盘',
-    href: '/dashboard',
-    icon: LayoutDashboard,
-  },
-  {
-    title: '交易',
-    href: '/trading',
-    icon: TrendingUp,
-  },
   {
     title: 'AI 策略',
     href: '/strategies',
