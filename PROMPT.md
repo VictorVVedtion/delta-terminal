@@ -50,16 +50,24 @@
   - 已更新 MonitorCanvas.tsx: 移除 MarginAlert、useSafetyStore、showMarginAlert/onReducePosition/onAddMargin props
   - 已删除 hooks/useMarginMonitor.ts (无外部依赖)
   - 已删除 store/safety.ts (无外部依赖)
-- [ ] 14. 删除 `frontend/web-app/src/components/risk/` 目录（SentinelAlerts）
+- [x] 14. 删除 `frontend/web-app/src/components/risk/` 目录（SentinelAlerts）
+  - 已删除: SentinelAlerts.tsx, index.ts（无外部依赖）
 
 ## Phase 3: 前端示例文件清理
 
-- [ ] 15. 删除所有 `.example.tsx` 文件:
-  - `frontend/web-app/src/components/**/*.example.tsx`
+- [x] 15. 删除所有 `.example.tsx` 文件:
+  - 已删除 7 个文件:
+    - `HyperliquidPriceDisplay.example.tsx`
+    - `a2ui/controls/LogicBuilder.example.tsx`
+    - `canvas/BacktestCanvas.example.tsx`
+    - `canvas/DeployCanvas.example.tsx`
+    - `canvas/MonitorCanvas.example.tsx`
+    - `insight/InsightCard.example.tsx`
+    - `paper-trading/PaperTradingPanel.example.tsx`
 
 ## Phase 4: 前端类型文件清理
 
-- [ ] 16. 删除非 MVP 类型文件:
+- [ ] 16. 删除非 MVP 类型文件（需先清理依赖）:
   - `frontend/web-app/src/types/deployment.ts`
   - `frontend/web-app/src/types/health.ts`
   - `frontend/web-app/src/types/intervention.ts`
