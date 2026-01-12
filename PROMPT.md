@@ -19,8 +19,12 @@
   - 已删除测试页面目录
   - 已删除 ErrorBoundaryDemo.tsx 组件（只被测试页面使用）
   - 已更新 components/error/index.ts 移除导出
-- [ ] 4. 删除 `frontend/web-app/src/app/trading/` 目录（现货交易，非 MVP）
-- [ ] 5. 删除 `frontend/web-app/src/app/risk/` 目录（风险管理，非 MVP）
+- [x] 4. 删除 `frontend/web-app/src/app/trading/` 目录（现货交易，非 MVP）
+  - 已删除目录
+  - 已更新 not-found.tsx: 移除 trading 和 dashboard 链接，改为 /chat
+- [x] 5. 删除 `frontend/web-app/src/app/risk/` 目录（风险管理，非 MVP）
+  - 已删除目录
+  - 已更新 MobileBottomNav.tsx: 移除 risk 导航项
 
 ## Phase 2: 前端组件清理
 

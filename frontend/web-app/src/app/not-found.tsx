@@ -35,7 +35,7 @@ export default function NotFoundPage() {
             </Link>
           </Button>
           <Button asChild>
-            <Link href="/dashboard">
+            <Link href="/chat">
               <Home className="w-4 h-4 mr-2" />
               返回首页
             </Link>
@@ -49,17 +49,10 @@ export default function NotFoundPage() {
           </p>
           <div className="flex flex-wrap gap-2 justify-center">
             <Link
-              href="/dashboard"
+              href="/chat"
               className="text-sm text-primary hover:underline"
             >
-              仪表盘
-            </Link>
-            <span className="text-muted-foreground">•</span>
-            <Link
-              href="/trading"
-              className="text-sm text-primary hover:underline"
-            >
-              交易
+              AI 对话
             </Link>
             <span className="text-muted-foreground">•</span>
             <Link
