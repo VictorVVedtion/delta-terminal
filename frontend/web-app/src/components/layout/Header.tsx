@@ -31,7 +31,7 @@ export function Header() {
   const ptStats = activeAccount ? getAccountStats(activeAccount.id) : null
 
   // Hyperliquid 实时价格
-  const { prices: livePrices } = useHyperliquidPrice(['BTC', 'ETH', 'SOL', 'BNB'], {
+  const { prices: livePrices, priceChanges } = useHyperliquidPrice(['BTC', 'ETH', 'SOL', 'BNB'], {
     refreshInterval: 5000,
   })
 
@@ -117,18 +117,26 @@ export function Header() {
                 <MarketTicker
                   symbol="BTC/USDT"
                   price={livePrices.get('BTC')?.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) || '--'}
+                  changePercent={priceChanges.get('BTC')?.changePercent}
+                  isPositive={priceChanges.get('BTC')?.isPositive}
                 />
                 <MarketTicker
                   symbol="ETH/USDT"
                   price={livePrices.get('ETH')?.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) || '--'}
+                  changePercent={priceChanges.get('ETH')?.changePercent}
+                  isPositive={priceChanges.get('ETH')?.isPositive}
                 />
                 <MarketTicker
                   symbol="SOL/USDT"
                   price={livePrices.get('SOL')?.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) || '--'}
+                  changePercent={priceChanges.get('SOL')?.changePercent}
+                  isPositive={priceChanges.get('SOL')?.isPositive}
                 />
                 <MarketTicker
                   symbol="BNB/USDT"
                   price={livePrices.get('BNB')?.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) || '--'}
+                  changePercent={priceChanges.get('BNB')?.changePercent}
+                  isPositive={priceChanges.get('BNB')?.isPositive}
                 />
               </div>
             )}
@@ -163,10 +171,13 @@ export function Header() {
 interface MarketTickerProps {
   symbol: string
   price: string
+  changePercent?: number
+  isPositive?: boolean
 }
 
-function MarketTicker({ symbol, price }: MarketTickerProps) {
+function MarketTicker({ symbol, price, changePercent, isPositive = true }: MarketTickerProps) {
   const isLoading = price === '--'
+  const hasChange = changePercent !== undefined && changePercent !== 0
 
   return (
     <div className="flex items-center gap-2 whitespace-nowrap">
@@ -174,6 +185,16 @@ function MarketTicker({ symbol, price }: MarketTickerProps) {
       <span className={`font-semibold ${isLoading ? 'text-muted-foreground animate-pulse' : ''}`}>
         ${price}
       </span>
+      {hasChange && (
+        <span className={`text-xs font-medium ${isPositive ? 'text-green-500' : 'text-red-500'}`}>
+          {isPositive ? '+' : ''}{changePercent?.toFixed(2)}%
+        </span>
+      )}
+      {!hasChange && !isLoading && (
+        <span className="text-xs font-medium text-muted-foreground">
+          0.00%
+        </span>
+      )}
     </div>
   )
 }

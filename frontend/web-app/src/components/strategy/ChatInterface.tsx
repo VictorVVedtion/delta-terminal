@@ -1676,7 +1676,7 @@ ${passed ? '✅ 策略通过回测验证，可以进行 Paper 部署。' : '⚠�
       )}
     >
       {/* Chat Header */}
-      <header className="relative flex items-center justify-between overflow-hidden border-b border-border bg-background/80 px-4 py-3 backdrop-blur-xl">
+      <header className="relative flex items-center justify-between border-b border-border bg-background/80 px-4 py-3 backdrop-blur-xl">
         <div className="relative z-10 flex items-center gap-3">
           <div className="flex items-center gap-2">
             <div className={cn(

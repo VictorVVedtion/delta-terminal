@@ -52,19 +52,38 @@ const Tabs = React.forwardRef<HTMLDivElement, TabsProps>(
 )
 Tabs.displayName = "Tabs"
 
-const TabsList = React.forwardRef<
-  HTMLDivElement,
-  React.HTMLAttributes<HTMLDivElement>
->(({ className, ...props }, ref) => (
-  <div
-    ref={ref}
-    className={cn(
-      "inline-flex h-10 items-center justify-center rounded-md bg-muted p-1 text-muted-foreground",
-      className
-    )}
-    {...props}
-  />
-))
+interface TabsListProps extends React.HTMLAttributes<HTMLDivElement> {
+  /** Tab 列数，自动适配 grid 布局 */
+  cols?: 2 | 3 | 4
+  /** 是否限制最大宽度 */
+  compact?: boolean
+}
+
+const colsClassMap: Record<number, string> = {
+  2: 'grid-cols-2',
+  3: 'grid-cols-3',
+  4: 'grid-cols-4',
+}
+
+const TabsList = React.forwardRef<HTMLDivElement, TabsListProps>(
+  ({ className, cols, compact = true, ...props }, ref) => {
+    return (
+      <div
+        ref={ref}
+        className={cn(
+          "h-10 items-center justify-center rounded-lg bg-muted p-1 text-muted-foreground",
+          cols ? [
+            'grid w-full',
+            compact && 'max-w-md',
+            colsClassMap[cols],
+          ] : 'inline-flex',
+          className
+        )}
+        {...props}
+      />
+    )
+  }
+)
 TabsList.displayName = "TabsList"
 
 interface TabsTriggerProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {

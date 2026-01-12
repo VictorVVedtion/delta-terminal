@@ -54,11 +54,25 @@ export interface UseHyperliquidPriceOptions {
 }
 
 /**
+ * 价格变化数据
+ */
+export interface PriceChangeData {
+  /** 价格变化值 */
+  change: number;
+  /** 价格变化百分比 */
+  changePercent: number;
+  /** 是否上涨 */
+  isPositive: boolean;
+}
+
+/**
  * Hook 返回值
  */
 export interface UseHyperliquidPriceReturn {
   /** 价格数据映射 */
   prices: Map<string, number>;
+  /** 价格变化数据映射 */
+  priceChanges: Map<string, PriceChangeData>;
   /** 是否正在加载 */
   loading: boolean;
   /** 错误信息 */

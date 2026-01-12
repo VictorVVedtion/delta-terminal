@@ -1,55 +1,23 @@
 'use client'
 
-import {
-  BarChart3,
-  LayoutGrid,
-  Plus,
-  Settings,
-} from 'lucide-react'
+import { Plus } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import React from 'react'
 
+import { getMobileNavItems, LAYOUT } from '@/config/navigation'
 import { cn } from '@/lib/utils'
-import { MODE_CONFIGS,useModeStore } from '@/store/mode'
 
 /**
  * 移动端底部导航组件
  * 基于 PRD 决策: 移动端使用底部 Tab 切换
+ * 导航项从统一配置 @/config/navigation 获取
  */
 
-const navItems = [
-  {
-    id: 'strategies',
-    label: '策略',
-    href: '/strategies',
-    icon: LayoutGrid,
-  },
-  {
-    id: 'backtest',
-    label: '回测',
-    href: '/backtest',
-    icon: BarChart3,
-  },
-  {
-    id: 'chat', // Center item
-    label: '创建',
-    href: '/chat',
-    icon: Plus,
-    isCenter: true,
-  },
-  {
-    id: 'settings',
-    label: '设置',
-    href: '/settings',
-    icon: Settings,
-  },
-]
+const navItems = getMobileNavItems()
 
 export function MobileBottomNav() {
   const pathname = usePathname()
-  const { currentMode } = useModeStore()
-  const _modeConfig = MODE_CONFIGS[currentMode]
 
   // Hide nav on landing page and auth pages
   if (pathname === '/' || pathname.startsWith('/login') || pathname.startsWith('/register')) {
@@ -64,6 +32,7 @@ export function MobileBottomNav() {
         'md:hidden', // 仅移动端显示
         'pb-[env(safe-area-inset-bottom)]' // iOS safe area
       )}
+      style={{ height: LAYOUT.MOBILE_NAV_HEIGHT }}
     >
       {/* 导航项 */}
       <div className="flex items-end justify-around h-16 pb-2 relative">
@@ -71,7 +40,7 @@ export function MobileBottomNav() {
           const Icon = item.icon
           const isActive = pathname === item.href || pathname.startsWith(item.href + '/')
 
-          if (item.isCenter) {
+          if (item.isMobileCenter) {
             return (
               <div key={item.id} className="relative -top-5">
                 <Link
@@ -82,7 +51,7 @@ export function MobileBottomNav() {
                     'transition-transform active:scale-95'
                   )}
                 >
-                  <Icon className="h-6 w-6" />
+                  <Plus className="h-6 w-6" />
                 </Link>
                 <span className="absolute -bottom-5 left-1/2 -translate-x-1/2 text-[10px] font-medium text-muted-foreground whitespace-nowrap">
                   {item.label}

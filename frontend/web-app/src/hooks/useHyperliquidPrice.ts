@@ -10,6 +10,7 @@ import { useCallback, useEffect, useRef,useState } from 'react';
 
 import { getBatchPrices } from '@/lib/hyperliquid';
 import type {
+  PriceChangeData,
   UseHyperliquidPriceOptions,
   UseHyperliquidPriceReturn,
 } from '@/types/hyperliquid';
@@ -53,6 +54,7 @@ export function useHyperliquidPrice(
 
   // 状态管理
   const [prices, setPrices] = useState<Map<string, number>>(new Map());
+  const [priceChanges, setPriceChanges] = useState<Map<string, PriceChangeData>>(new Map());
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<Error | null>(null);
   const [lastUpdate, setLastUpdate] = useState<number | null>(null);
@@ -61,6 +63,7 @@ export function useHyperliquidPrice(
   const symbolsRef = useRef<string[]>(symbols);
   const onErrorRef = useRef(onError);
   const isMountedRef = useRef(true);
+  const previousPricesRef = useRef<Map<string, number>>(new Map());
 
   // 更新 refs
   useEffect(() => {
@@ -93,7 +96,33 @@ export function useHyperliquidPrice(
 
       if (!isMountedRef.current) return;
 
+      // 计算价格变化
+      const newPriceChanges = new Map<string, PriceChangeData>();
+      pricesData.forEach((currentPrice, symbol) => {
+        const previousPrice = previousPricesRef.current.get(symbol);
+        if (previousPrice !== undefined && previousPrice > 0) {
+          const change = currentPrice - previousPrice;
+          const changePercent = (change / previousPrice) * 100;
+          newPriceChanges.set(symbol, {
+            change,
+            changePercent,
+            isPositive: change >= 0,
+          });
+        } else {
+          // 首次加载，默认显示为持平
+          newPriceChanges.set(symbol, {
+            change: 0,
+            changePercent: 0,
+            isPositive: true,
+          });
+        }
+      });
+
+      // 更新上一次价格记录
+      previousPricesRef.current = new Map(pricesData);
+
       setPrices(pricesData);
+      setPriceChanges(newPriceChanges);
       setLastUpdate(Date.now());
       setError(null);
     } catch (err) {
@@ -145,6 +174,7 @@ export function useHyperliquidPrice(
 
   return {
     prices,
+    priceChanges,
     loading,
     error,
     lastUpdate,

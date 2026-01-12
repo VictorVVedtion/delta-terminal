@@ -147,7 +147,7 @@ export default function BacktestPage() {
 
         {/* Tabs */}
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList>
+          <TabsList cols={3}>
             <TabsTrigger value="new" className="gap-2">
               <FlaskConical className="h-4 w-4" />
               新建回测

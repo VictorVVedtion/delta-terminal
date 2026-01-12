@@ -205,7 +205,7 @@ function SettingsContent() {
 
         {/* Tabs - MVP: 仅保留交易所和 AI 配置 */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-2">
+          <TabsList cols={2} compact={false}>
             <TabsTrigger value="exchanges" className="gap-1.5">
               <Link2 className="h-4 w-4 shrink-0" />
               <span>交易所连接</span>

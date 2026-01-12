@@ -69,7 +69,7 @@ function StrategiesContent() {
 
           {/* 标签页切换 */}
           <Tabs defaultValue={tab} className="w-full">
-            <TabsList className="grid w-full max-w-md grid-cols-3">
+            <TabsList cols={3}>
               <TabsTrigger value="active" className="gap-1.5">
                 <Bot className="h-3.5 w-3.5" />
                 活跃 ({agents.length})

@@ -1,187 +1,337 @@
-# Delta Terminal AI交易终端
+# Riverbit AI 智能交易终端
 
-> 无代码AI自动交易平台 - 让AI成为你的交易伙伴
+> AI 驱动的加密货币交易平台 - 无代码智能交易终端
 
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Status](https://img.shields.io/badge/status-in_development-yellow.svg)](https://github.com)
+[![Next.js](https://img.shields.io/badge/Next.js-15.x-black)](https://nextjs.org)
+[![React](https://img.shields.io/badge/React-19.x-blue)](https://react.dev)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.115.x-green)](https://fastapi.tiangolo.com)
+[![Python](https://img.shields.io/badge/Python-3.13+-blue)](https://python.org)
+
+---
 
 ## 项目简介
 
-Delta Terminal 是一个革命性的AI驱动交易平台，通过对话式界面让任何人都能创建、测试和部署专业级别的交易策略。
+Riverbit AI 是一个创新的 AI 驱动交易平台，通过对话式界面让任何人都能创建、测试和部署专业级别的加密货币交易策略。
 
 ### 核心特性
 
-- **AI对话式策略创建**：用自然语言描述你的交易想法，AI自动生成策略代码
-- **多交易所支持**：统一接口连接币安、OKX、FTX等主流交易所
-- **智能风险管理**：内置止损、仓位管理、风险控制系统
-- **实时回测**：基于历史数据快速验证策略有效性
-- **7x24自动执行**：云端部署，全天候自动交易
-- **可视化监控**：实时监控交易表现与资金状况
+- **AI 对话式交互**：自然语言对话，智能市场分析与交易建议
+- **多交易所支持**：Hyperliquid、币安等主流交易所统一接口
+- **智能风险管理**：内置止损、仓位计算、爆仓价格预警
+- **实时回测**：基于历史数据验证策略有效性
+- **Paper Trading**：模拟交易环境，无风险测试策略
+- **A2UI 卡片系统**：结构化 AI 响应，支持交互式操作
+
+---
+
+## 架构概览
+
+Riverbit AI 采用 **BaseAgent + Skills** 统一架构，基于 LangGraph 构建：
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                     Riverbit AI 后端                         │
+├─────────────────────────────────────────────────────────────┤
+│  ┌───────────────┐   ┌───────────────┐   ┌───────────────┐  │
+│  │  BaseAgent    │──▶│   BaseSkill   │◀──│ SkillRegistry │  │
+│  │  (抽象基类)   │   │   (抽象基类)  │   │  (注册管理)   │  │
+│  └───────────────┘   └───────────────┘   └───────────────┘  │
+│         │                   │                               │
+│         ▼                   ▼                               │
+│  ┌───────────────┐   ┌─────────────────────────────────┐   │
+│  │  MarketAgent  │──▶│ MarketSkill │ RiskSkill │ Card  │   │
+│  └───────────────┘   └─────────────────────────────────┘   │
+├─────────────────────────────────────────────────────────────┤
+│  FastAPI + SSE 流式响应  │  PostgreSQL + Redis              │
+└─────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## 技术栈
+
+| 层级 | 技术 | 版本 |
+|------|------|------|
+| **前端** | Next.js + React + TypeScript | 15.x / 19.x |
+| **UI** | TailwindCSS + Shadcn/ui | 4.x |
+| **状态** | Zustand + SSE Client | 5.x |
+| **后端 (Python)** | FastAPI + LangGraph | 0.115.x / 0.3.x |
+| **后端 (Node.js)** | Fastify | 5.2.x |
+| **LLM** | LangChain + OpenRouter | 1.2.x |
+| **交易** | Hyperliquid SDK + CCXT | - |
+| **数据库** | PostgreSQL + Redis | 15+ / 7+ |
+
+---
+
+## 项目结构
+
+```
+riverbit-ai/
+├── frontend/                    # 前端应用
+│   └── web-app/                # Next.js 15 Web 应用
+│       ├── src/
+│       │   ├── app/            # App Router 页面
+│       │   ├── components/     # React 组件
+│       │   ├── hooks/          # 自定义 Hooks
+│       │   ├── lib/            # 工具库
+│       │   ├── store/          # Zustand 状态
+│       │   └── types/          # TypeScript 类型
+│       └── package.json
+│
+├── app/                        # Python AI 后端 (FastAPI)
+│   ├── agent_core/             # Agent 核心框架
+│   │   ├── base.py            # BaseAgent 抽象基类
+│   │   ├── llm.py             # LLM 客户端配置
+│   │   ├── session.py         # 会话管理
+│   │   └── streaming.py       # SSE 流式处理
+│   ├── agents/                 # Agent 实现
+│   │   └── market/            # 市场分析 Agent
+│   ├── skills/                 # Skills 系统
+│   │   ├── market/            # 市场数据 Skill
+│   │   ├── risk/              # 风险计算 Skill
+│   │   └── card/              # A2UI 卡片 Skill
+│   ├── api/                    # API 路由
+│   ├── backtest/               # 回测引擎
+│   └── main.py                 # FastAPI 入口
+│
+├── backend/                    # Node.js 后端服务
+│   ├── api-gateway/           # API 网关 (Fastify 5)
+│   ├── auth-service/          # 认证服务
+│   ├── user-service/          # 用户管理
+│   └── strategy-service/      # 策略管理
+│
+├── shared/                     # 共享模块
+│   ├── common-types/          # 类型定义
+│   ├── utils/                 # 工具函数
+│   └── config/                # 配置管理
+│
+├── docs/                       # 项目文档
+│   └── architecture/          # 架构文档
+│
+├── CLAUDE.md                   # AI 开发指引
+├── Makefile                    # Python 后端命令
+├── pyproject.toml              # Python 依赖配置
+├── package.json                # Node.js 根配置
+└── docker-compose.yml          # Docker 编排
+```
+
+---
 
 ## 快速开始
 
 ### 前置要求
 
-- Node.js >= 18.x
-- Python >= 3.11
-- PostgreSQL >= 15
-- Redis >= 7.0
-- pnpm >= 8.x (推荐)
+```bash
+# Node.js 环境
+node >= 18.x
+pnpm >= 8.x
 
-### 安装
+# Python 环境
+python >= 3.13
+uv >= 0.5.0  # 推荐的 Python 包管理器
+
+# 数据库
+PostgreSQL >= 15
+Redis >= 7.0
+```
+
+### 1. 前端启动
 
 ```bash
-# 1. 克隆项目
-git clone https://github.com/your-org/delta-terminal.git
-cd delta-terminal
-
-# 2. 安装依赖
+# 安装依赖
+cd frontend/web-app
 pnpm install
 
-# 3. 配置环境变量
-cp .env.example .env
-# 编辑 .env 填入必要配置
+# 配置环境变量
+echo "NEXT_PUBLIC_RIVERBIT_URL=http://localhost:8000" > .env.local
 
-# 4. 初始化数据库
-pnpm db:migrate
-
-# 5. 启动开发服务器
+# 启动开发服务器
 pnpm dev
+
+# 访问应用
+open http://localhost:3000
 ```
 
-访问 http://localhost:3000 开始使用
-
-## 项目结构
-
-```
-delta-terminal/
-├── frontend/              # 前端应用
-│   ├── web-app/          # Next.js Web应用
-│   └── mobile-app/       # React Native移动应用
-├── backend/              # 后端服务
-│   ├── api-gateway/      # API网关
-│   ├── auth-service/     # 认证服务
-│   ├── user-service/     # 用户管理
-│   └── strategy-service/ # 策略管理
-├── ai-engine/            # AI引擎
-│   ├── nlp-processor/    # 自然语言处理
-│   ├── strategy-generator/ # 策略生成
-│   └── signal-analyzer/  # 信号分析
-├── trading-engine/       # 交易引擎
-│   ├── order-executor/   # 订单执行
-│   ├── risk-manager/     # 风险管理
-│   └── exchange-connector/ # 交易所连接
-├── data-pipeline/        # 数据管道
-│   ├── market-data-collector/ # 市场数据采集
-│   ├── backtest-engine/  # 回测引擎
-│   └── analytics-service/ # 数据分析
-└── shared/               # 共享模块
-    ├── common-types/     # 类型定义
-    ├── utils/           # 工具函数
-    └── config/          # 配置管理
-```
-
-## 开发指南
-
-详细的开发文档请参阅 [CLAUDE.md](CLAUDE.md)
-
-### 常用命令
+### 2. Python 后端启动 (Riverbit AI)
 
 ```bash
-# 开发模式
-pnpm dev
+# 安装 Python 依赖
+cd /path/to/riverbit-ai
+uv sync
 
-# 构建
-pnpm build
+# 配置环境变量
+cp .env.example .env
+# 编辑 .env 填入：
+# - OPENROUTER_API_KEY
+# - DATABASE_URL
+# - REDIS_URL
 
-# 测试
-pnpm test
+# 启动后端服务
+make dev
+# 或
+uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 
-# 代码格式化
-pnpm format
-
-# 类型检查
-pnpm type-check
-
-# 数据库迁移
-pnpm db:migrate
+# 访问 API 文档
+open http://localhost:8000/docs
 ```
 
-## 技术栈
+### 3. Node.js 后端服务 (可选)
+
+```bash
+# 安装依赖
+pnpm install
+
+# 启动所有服务
+pnpm dev
+```
+
+---
+
+## 页面路由
+
+| 路径 | 功能 | 描述 |
+|------|------|------|
+| `/` | 首页 | 快捷入口 & 市场概览 |
+| `/chat` | AI 对话 | 与 AI 交互获取市场分析 |
+| `/strategies` | 策略管理 | 创建和管理交易策略 |
+| `/paper-trading` | 模拟交易 | 无风险测试交易策略 |
+| `/backtest` | 回测 | 历史数据策略验证 |
+| `/settings` | 设置 | 用户偏好设置 |
+
+---
+
+## API 端点
+
+### AI Agent API
+
+| 端点 | 方法 | 描述 |
+|------|------|------|
+| `/api/v1/agent/chat` | POST | AI 对话（SSE 流式响应） |
+| `/api/v1/agent/insight` | POST | 市场洞察分析 |
+
+### 市场数据 API
+
+| 端点 | 方法 | 描述 |
+|------|------|------|
+| `/api/v1/market/analysis` | GET | 获取市场分析 |
+| `/api/v1/market/orderbook` | GET | 获取订单簿 |
+
+### 回测 API
+
+| 端点 | 方法 | 描述 |
+|------|------|------|
+| `/api/v1/backtest/run` | POST | 执行回测 |
+| `/api/v1/backtest/results` | GET | 获取回测结果 |
+
+---
+
+## 开发命令
 
 ### 前端
-- Next.js 14+ (App Router)
-- TypeScript
-- TailwindCSS
-- Shadcn/ui
 
-### 后端
-- Node.js / Python
-- Express / FastAPI
-- PostgreSQL / Redis
-- RabbitMQ / Kafka
+```bash
+cd frontend/web-app
 
-### AI
-- LangChain
-- Claude API
-- Pinecone (向量数据库)
+pnpm dev          # 启动开发服务器
+pnpm build        # 构建生产版本
+pnpm lint         # 代码检查
+pnpm type-check   # TypeScript 类型检查
+```
 
-### 交易
-- CCXT (统一交易所接口)
-- WebSocket (实时数据)
+### Python 后端
 
-### 基础设施
-- Docker / Kubernetes
-- Prometheus / Grafana
-- GitHub Actions
+```bash
+make dev          # 启动开发服务器
+make test         # 运行测试
+make lint         # 代码检查 (Ruff)
+make format       # 代码格式化 (Black)
+```
 
-## 路线图
+### 全局
 
-### Phase 1: MVP (Q1 2025)
-- [ ] 基础Web界面
-- [ ] AI对话策略创建
-- [ ] 币安交易所集成
-- [ ] 简单回测功能
+```bash
+pnpm dev          # 启动所有服务 (Turbo)
+pnpm build        # 构建所有模块
+pnpm test         # 运行所有测试
+pnpm format       # 格式化代码
+```
 
-### Phase 2: 增强 (Q2 2025)
-- [ ] 移动端应用
-- [ ] 多交易所支持
-- [ ] 高级风险管理
-- [ ] 实时监控面板
+---
 
-### Phase 3: 专业版 (Q3 2025)
-- [ ] 策略市场
-- [ ] 社区分享
-- [ ] 专业回测工具
-- [ ] API接口
+## 环境变量
+
+### 前端 (.env.local)
+
+```env
+NEXT_PUBLIC_RIVERBIT_URL=http://localhost:8000
+NEXT_PUBLIC_APP_ENV=development
+```
+
+### Python 后端 (.env)
+
+```env
+# LLM 配置
+OPENROUTER_API_KEY=your_api_key
+DEFAULT_MODEL=qwen/qwen3-max
+
+# 数据库
+DATABASE_URL=postgresql://user:pass@localhost:5432/riverbit
+REDIS_URL=redis://localhost:6379/0
+
+# 交易所
+HYPERLIQUID_WALLET_ADDRESS=your_wallet
+HYPERLIQUID_PRIVATE_KEY=your_key
+
+# 安全
+JWT_SECRET=your_jwt_secret
+```
+
+---
 
 ## 贡献指南
 
-我们欢迎所有形式的贡献！请参阅 [CONTRIBUTING.md](CONTRIBUTING.md)
+### 提交规范
 
-### 提交流程
+遵循 Conventional Commits：
+
+```
+feat: 新功能
+fix: 修复 bug
+docs: 文档更新
+style: 代码格式调整
+refactor: 重构
+test: 测试相关
+chore: 构建/工具链更新
+```
+
+### 开发流程
 
 1. Fork 本仓库
-2. 创建特性分支 (`git checkout -b feature/AmazingFeature`)
-3. 提交更改 (`git commit -m 'feat: add some amazing feature'`)
-4. 推送到分支 (`git push origin feature/AmazingFeature`)
+2. 创建特性分支 (`git checkout -b feature/amazing-feature`)
+3. 提交更改 (`git commit -m 'feat: add amazing feature'`)
+4. 推送到分支 (`git push origin feature/amazing-feature`)
 5. 创建 Pull Request
+
+---
 
 ## 许可证
 
 本项目采用 MIT 许可证 - 详见 [LICENSE](LICENSE) 文件
 
-## 联系我们
+---
 
-- 官网：https://delta-terminal.com
-- 邮箱：support@delta-terminal.com
-- Discord：https://discord.gg/delta-terminal
-- Twitter：[@DeltaTerminal](https://twitter.com/DeltaTerminal)
+## 相关链接
 
-## 致谢
-
-感谢所有为本项目做出贡献的开发者！
+- **API 文档**：http://localhost:8000/docs (Swagger UI)
+- **ReDoc**：http://localhost:8000/redoc
+- **开发指南**：[CLAUDE.md](CLAUDE.md)
 
 ---
 
-**免责声明**：交易有风险，投资需谨慎。Delta Terminal 仅提供工具，不构成投资建议。
+**免责声明**：加密货币交易有风险，投资需谨慎。Riverbit AI 仅提供工具和分析，不构成投资建议。
+
+---
+
+**最后更新**：2026-01-12
+**维护者**：Riverbit Development Team

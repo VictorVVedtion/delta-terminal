@@ -2,6 +2,7 @@
 
 import React from 'react'
 
+import { LAYOUT } from '@/config/navigation'
 import { cn } from '@/lib/utils'
 
 import { AgentList } from './AgentList'
@@ -38,13 +39,16 @@ export function FunctionalSidebar({ className }: FunctionalSidebarProps) {
   return (
     <aside
       className={cn(
-        // Header 高度: 主导航 64px + 行情 Ticker ~30px = ~94px
-        'fixed left-0 top-[94px] h-[calc(100vh-94px)]',
-        'w-[260px] glass border-l-0 border-y-0 rounded-none',
-        'flex flex-col',
-        'z-30',
+        // 使用 LAYOUT 常量定义定位
+        'fixed left-0 flex flex-col z-30',
+        'glass border-l-0 border-y-0 rounded-none',
         className
       )}
+      style={{
+        top: LAYOUT.HEADER_HEIGHT,
+        height: `calc(100vh - ${LAYOUT.HEADER_HEIGHT}px)`,
+        width: LAYOUT.SIDEBAR_WIDTH,
+      }}
     >
       {/* ① 模式选择器 */}
       <ModeSelector />

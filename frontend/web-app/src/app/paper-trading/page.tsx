@@ -219,7 +219,7 @@ export default function PaperTradingPage() {
           onValueChange={(v) => setMode(v as TradingMode)}
           className="w-full"
         >
-          <TabsList className="grid w-full max-w-md grid-cols-2">
+          <TabsList cols={2}>
             <TabsTrigger value="spot" className="gap-2">
               <Wallet className="h-4 w-4" />
               现货模拟

@@ -10,6 +10,8 @@ import { cn } from '@/lib/utils'
 import { useInsightStore } from '@/store/insight'
 import type { BacktestInsightData, InsightData, InsightParam } from '@/types/insight'
 
+import { LAYOUT } from '@/config/navigation'
+
 import { Header } from './Header'
 import { MobileBottomNav } from './MobileBottomNav'
 
@@ -194,12 +196,15 @@ export function A2UILayout({ children, showSidebar = true }: A2UILayoutProps) {
         {/* Main Content Area - Shared Layout Transition */}
         <motion.main
           className={cn(
-            'flex-1 min-h-[calc(100vh-4rem)]',
-            'pb-[100px] md:pb-0', // 移动端底部导航空间
+            'flex-1',
+            'pb-20 md:pb-0', // 移动端底部导航空间 (80px = LAYOUT.MOBILE_NAV_HEIGHT)
           )}
+          style={{
+            minHeight: `calc(100vh - ${LAYOUT.HEADER_HEIGHT}px)`,
+          }}
           animate={{
-            marginLeft: showSidebar ? 260 : 0,
-            marginRight: canvasOpen ? 480 : 0
+            marginLeft: showSidebar ? LAYOUT.SIDEBAR_WIDTH : 0,
+            marginRight: canvasOpen ? LAYOUT.CANVAS_WIDTH : 0
           }}
           transition={{ type: 'spring', stiffness: 300, damping: 30 }}
         >
