@@ -204,9 +204,22 @@ Route (app)                                 Size  First Load JS
 
 ## 🏁 任务已完成 - 无需进一步操作
 
-**最后验证**: 2026-01-12
-- ✅ 构建验证通过（16 个路由正常生成）
+**最后验证**: 2026-01-12 (再次确认)
+- ✅ 构建验证通过（`npm run build` 成功，16 个页面路由正常生成）
 - ✅ 所有更改已提交 (commit e66facb)
 - ✅ 工作目录干净
+
+**构建输出确认**:
+```
+Route (app)                                 Size  First Load JS
+┌ ○ /                                      152 B         102 kB
+├ ○ /_not-found                            152 B         102 kB
+├ ○ /backtest                              10 kB         294 kB
+├ ○ /chat                                  410 B         442 kB
+├ ○ /paper-trading                       7.96 kB         307 kB
+├ ○ /settings                            8.18 kB         297 kB
+└ ○ /strategies                          12.3 kB         454 kB
++ First Load JS shared by all             102 kB
+```
 
 任务完全完成，可安全关闭。
