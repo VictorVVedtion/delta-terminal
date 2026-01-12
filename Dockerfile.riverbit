@@ -1,0 +1,45 @@
+# ================================================
+# Riverbit AI - FastAPI 服务 (uv 管理依赖)
+# ================================================
+
+# Build stage
+FROM public.ecr.aws/docker/library/python:3.13-slim AS builder
+
+WORKDIR /app
+
+# 安装 uv
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
+
+# 复制依赖文件
+COPY pyproject.toml uv.lock ./
+
+# 安装依赖到虚拟环境
+RUN uv venv && uv sync --frozen --no-dev
+
+# Runtime stage
+FROM public.ecr.aws/docker/library/python:3.13-slim AS runtime
+
+WORKDIR /app
+
+# 环境变量
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PYTHONPATH=/app \
+    PATH="/app/.venv/bin:$PATH" \
+    TZ=Asia/Singapore \
+    IN_DOCKER=true
+
+# 创建非 root 用户
+RUN useradd -m -u 1000 appuser
+
+# 从 builder 复制虚拟环境 (设置正确的所有权)
+COPY --from=builder --chown=appuser:appuser /app/.venv /app/.venv
+
+# 只复制必要的应用代码
+COPY --chown=appuser:appuser app/ ./app/
+
+USER appuser
+
+EXPOSE 8000
+
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--timeout-keep-alive", "5", "--log-level", "info"]

@@ -62,7 +62,7 @@ export function ThinkingIndicator({
             <Brain className="w-4 h-4 text-primary" />
           )}
           <span className="text-sm font-medium">
-            {isLoading ? 'Spirit 正在思考...' : `思考过程 (${steps.length} 步)`}
+            {isLoading ? 'AI 正在思考...' : `思考过程 (${steps.length} 步)`}
           </span>
         </div>
         <span className={cn(

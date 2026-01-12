@@ -1,0 +1,42 @@
+syntax = "proto3";
+
+package energy.v1;
+
+option go_package = "github.com/riverbit/shared/proto/energy";
+
+// EnergyService Energy 服务（内部 RPC）
+service EnergyService {
+    // GetBalance 查询用户 Energy 余额
+    rpc GetBalance(GetBalanceRequest) returns (GetBalanceResponse);
+    
+    // Spend 扣减余额（会检查余额是否充足）
+    rpc Spend(SpendRequest) returns (SpendResponse);
+}
+
+// ==================== 余额查询 ====================
+
+message GetBalanceRequest {
+    string user_address = 1;  // 用户钱包地址
+}
+
+message GetBalanceResponse {
+    string user_address = 1;
+    string energy_balance = 2;    // 当前余额 (decimal string)
+    string total_deposited = 3;   // 累计充值
+    string total_spent = 4;       // 累计消费
+}
+
+// ==================== 余额扣减 ====================
+
+message SpendRequest {
+    string user_address = 1;
+    string amount = 2;       // 扣减金额 (decimal string)
+    string reason = 3;       // 扣减原因
+    string reference = 4;    // 关联业务 ID（如订单号）
+}
+
+message SpendResponse {
+    bool success = 1;              // 是否成功
+    string remaining_balance = 2;  // 扣减后余额
+    string message = 3;            // 错误信息（失败时）
+}

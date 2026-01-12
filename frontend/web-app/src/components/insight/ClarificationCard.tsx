@@ -164,7 +164,7 @@ export function ClarificationCard({
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
-            <span className="font-medium text-sm">Delta AI 追问</span>
+            <span className="font-medium text-sm">Riverbit AI 追问</span>
             <span
               className={cn(
                 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs',

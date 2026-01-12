@@ -219,3 +219,6 @@ export const useUIStore = create<UIState>()(
     )
   )
 )
+
+// Re-export RiverBit store
+export { useRiverBitStore } from './riverbit'

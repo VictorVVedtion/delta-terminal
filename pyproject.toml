@@ -1,0 +1,312 @@
+[project]
+name = "riverbit-ai"
+version = "0.1.0"
+description = "Riverbit AI Trading Agent - 基于 DeepAgents/LangGraph 的智能交易系统"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [
+    { name = "Riverbit Development Team" }
+]
+requires-python = ">=3.13"
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Financial and Insurance Industry",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Office/Business :: Financial :: Investment",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Typing :: Typed",
+]
+keywords = [
+    "trading",
+    "ai",
+    "automation",
+    "cryptocurrency",
+    "fintech",
+    "langchain",
+    "fastapi",
+]
+
+dependencies = [
+    # Web Framework
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "gunicorn>=23.0.0",
+
+    # Data Validation & Settings
+    "pydantic>=2.10.0",
+    "pydantic-settings>=2.6.0",
+
+    # AI/LLM & Agent Framework
+    "deepagents>=0.3.1",
+    "langgraph>=1.0.5",
+    "langchain>=1.2.0",
+    "langchain-core>=0.3.0",
+    "langchain-anthropic>=1.3.1",
+    "langchain-openai>=1.1.6",
+    "langchain-community>=0.4.1",
+    "jinja2>=3.0.0",
+
+    # Database
+    "sqlalchemy[asyncio]>=2.0.36",
+    "asyncpg>=0.30.0",
+    "alembic>=1.14.0",
+
+    # Cache & Message Queue
+    "redis>=5.2.0",
+    "aioredis>=2.0.1",
+
+    # Data Processing
+    "pandas>=2.2.0",
+    "numpy>=2.0.0",
+    "scipy>=1.14.0",
+
+    # Logging & Monitoring
+    "loguru>=0.7.3",
+    "python-json-logger>=2.0.7",
+
+    # HTTP Client & WebSocket
+    "httpx>=0.28.0",
+    "aiohttp>=3.11.0",
+    "websockets>=15.0.1",
+
+    # JWT Authentication
+    "PyJWT>=2.10.1",
+
+    # Utilities
+    "python-dotenv>=1.0.1",
+    "python-multipart>=0.0.17",
+    "orjson>=3.10.0",
+    "tenacity>=9.0.0",
+]
+
+[project.optional-dependencies]
+trading = [
+    # Trading & Exchange Connectivity
+    "ccxt>=4.4.0",
+    "python-binance>=1.0.19",
+    "hyperliquid-python-sdk>=0.19.0",
+    "ta>=0.11.0",  # Technical Analysis
+    "ta-lib>=0.5.1",  # Technical Analysis Library (requires system install)
+    "cryptography>=44.0.0",  # API key encryption
+]
+
+backtest = [
+    # Backtest Engine Dependencies
+    "matplotlib>=3.8.2",
+    "seaborn>=0.13.1",
+    "plotly>=5.18.0",
+    "tables>=3.9.2",
+    "pyarrow>=14.0.2",
+    "openpyxl>=3.1.2",
+    "xlsxwriter>=3.1.9",
+    "python-dateutil>=2.8.2",
+    "pytz>=2023.3",
+    "joblib>=1.3.2",
+    "numba>=0.59.0",
+]
+
+dev = [
+    # Testing
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+    "pytest-cov>=6.0.0",
+    "pytest-mock>=3.14.0",
+    "httpx>=0.28.0",  # For TestClient
+    "faker>=33.0.0",
+    "factory-boy>=3.3.1",
+
+    # Code Quality
+    "ruff>=0.8.0",
+    "mypy>=1.13.0",
+    "black>=24.10.0",
+    "isort>=5.13.0",
+    "pre-commit>=4.0.0",
+
+    # Type Stubs
+    "types-redis>=4.6.0",
+    "pandas-stubs>=2.2.0",
+]
+
+docs = [
+    "mkdocs>=1.6.0",
+    "mkdocs-material>=9.5.0",
+    "mkdocstrings[python]>=0.27.0",
+]
+
+all = [
+    "riverbit-ai[trading,backtest,dev,docs]",
+]
+
+[project.urls]
+Homepage = "https://github.com/delta-terminal/delta-terminal"
+Documentation = "https://delta-terminal.github.io/delta-terminal"
+Repository = "https://github.com/delta-terminal/delta-terminal"
+Issues = "https://github.com/delta-terminal/delta-terminal/issues"
+
+[project.scripts]
+riverbit-ai = "app.main:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["app"]
+
+# Ruff Configuration
+[tool.ruff]
+target-version = "py313"
+line-length = 100
+exclude = [
+    ".git",
+    ".mypy_cache",
+    ".ruff_cache",
+    ".venv",
+    "venv",
+    "__pycache__",
+    "migrations",
+    "alembic",
+]
+
+[tool.ruff.lint]
+select = [
+    "E",      # pycodestyle errors
+    "W",      # pycodestyle warnings
+    "F",      # Pyflakes
+    "I",      # isort
+    "B",      # flake8-bugbear
+    "C4",     # flake8-comprehensions
+    "UP",     # pyupgrade
+    "ARG",    # flake8-unused-arguments
+    "SIM",    # flake8-simplify
+    "TCH",    # flake8-type-checking
+    "PTH",    # flake8-use-pathlib
+    "ERA",    # eradicate
+    "PL",     # pylint
+    "RUF",    # Ruff-specific rules
+]
+ignore = [
+    "E501",   # Line too long (handled by formatter)
+    "B008",   # Do not perform function calls in argument defaults
+    "PLR0913", # Too many arguments
+    "PLR2004", # Magic value comparison
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app"]
+force-single-line = false
+lines-after-imports = 2
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+skip-magic-trailing-comma = false
+line-ending = "auto"
+
+# Black Configuration
+[tool.black]
+line-length = 100
+target-version = ["py313"]
+include = '\.pyi?$'
+exclude = '''
+/(
+    \.git
+    | \.mypy_cache
+    | \.ruff_cache
+    | \.venv
+    | venv
+    | __pycache__
+    | migrations
+    | alembic
+)/
+'''
+
+# isort Configuration
+[tool.isort]
+profile = "black"
+line_length = 100
+known_first_party = ["app"]
+skip = [".git", ".mypy_cache", ".ruff_cache", ".venv", "venv", "__pycache__"]
+
+# MyPy Configuration
+[tool.mypy]
+python_version = "3.13"
+strict = true
+warn_return_any = true
+warn_unused_ignores = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+check_untyped_defs = true
+disallow_untyped_decorators = true
+no_implicit_optional = true
+warn_redundant_casts = true
+warn_unused_configs = true
+show_error_codes = true
+show_column_numbers = true
+pretty = true
+
+[[tool.mypy.overrides]]
+module = [
+    "ccxt.*",
+    "redis.*",
+    "langchain.*",
+    "langchain_core.*",
+    "langchain_anthropic.*",
+    "langchain_openai.*",
+    "langchain_community.*",
+    "langgraph.*",
+    "deepagents.*",
+    "hyperliquid.*",
+    "numba.*",
+    "tables.*",
+]
+ignore_missing_imports = true
+
+# Pytest Configuration
+[tool.pytest.ini_options]
+minversion = "8.0"
+addopts = [
+    "-ra",
+    "-q",
+    "--strict-markers",
+    "--strict-config",
+    "-p", "no:warnings",
+]
+testpaths = ["tests"]
+pythonpath = ["."]
+asyncio_mode = "auto"
+markers = [
+    "slow: marks tests as slow (deselect with '-m \"not slow\"')",
+    "integration: marks integration tests",
+    "e2e: marks end-to-end tests",
+]
+
+# Coverage Configuration
+[tool.coverage.run]
+source = ["app"]
+branch = true
+omit = [
+    "*/tests/*",
+    "*/__pycache__/*",
+    "*/migrations/*",
+]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "raise AssertionError",
+    "raise NotImplementedError",
+    "if __name__ == .__main__.:",
+    "if TYPE_CHECKING:",
+    "if typing.TYPE_CHECKING:",
+    "@abstractmethod",
+    "@abc.abstractmethod",
+]
+show_missing = true
+precision = 2
+fail_under = 80

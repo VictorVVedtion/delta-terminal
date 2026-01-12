@@ -43,14 +43,14 @@ export interface OnboardingState {
 export const ONBOARDING_STEPS: OnboardingStep[] = [
   {
     id: 'welcome',
-    title: '欢迎使用 Delta Terminal',
+    title: '欢迎使用 Riverbit AI',
     description: 'AI 驱动的智能交易终端，让我们用 1 分钟带你了解核心功能',
     target: null, // Full screen modal
   },
   {
     id: 'chat',
     title: 'AI 对话创建策略',
-    description: '在这里与 Delta AI 对话，用自然语言描述你的交易想法，例如："创建一个 RSI 超卖买入策略"',
+    description: '在这里与 Riverbit AI 对话，用自然语言描述你的交易想法，例如："创建一个 RSI 超卖买入策略"',
     target: '.chat-interface', // Spotlight on chat area
   },
   {

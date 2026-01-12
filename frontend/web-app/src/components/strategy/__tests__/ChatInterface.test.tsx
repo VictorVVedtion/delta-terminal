@@ -134,10 +134,6 @@ vi.mock('@/components/canvas/MonitorCanvas', () => ({
   MonitorCanvas: () => <div>Monitor Canvas</div>,
 }))
 
-vi.mock('@/components/spirit/SpiritOrb', () => ({
-  SpiritOrb: () => <div>Spirit Orb</div>,
-}))
-
 // Dynamic imports for mocked modules
 const getUseA2UIInsight = async () => {
   const mod = await import('@/hooks/useA2UIInsight')
@@ -248,13 +244,6 @@ describe('ChatInterface', () => {
       })
     })
 
-    it('应该显示 Spirit Orb', async () => {
-      render(<ChatInterface />)
-
-      await waitFor(() => {
-        expect(screen.getByText('Spirit Orb')).toBeInTheDocument()
-      })
-    })
   })
 
   describe('消息发送', () => {

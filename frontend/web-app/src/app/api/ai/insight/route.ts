@@ -130,7 +130,7 @@ export async function POST(request: NextRequest): Promise<Response> {
     const backendRequest = {
       message: body.message,
       user_id: body.userId || 'anonymous',
-      conversation_id: body.conversationId,
+      conversation_id: body.conversationId || '',
       context: {
         ...body.context,
         // 传递已收集的参数用于多步骤引导

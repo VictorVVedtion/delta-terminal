@@ -1,0 +1,92 @@
+syntax = "proto3";
+
+package create_agent.v1;
+
+option go_package = "github.com/riverbit/shared/proto/create_agent";
+
+// CreateAgentService 创建 Agent 服务（内部 RPC）
+service CreateAgentService {
+    // CreateAgent 创建 Agent
+    rpc CreateAgent(CreateAgentRequest) returns (CreateAgentResponse);
+}
+
+// CreateAgentRequest 创建 Agent 请求
+message CreateAgentRequest {
+    string wallet_address = 1;                   // 用户钱包地址
+    string name = 2;                             // Agent 名称
+    optional string avatar_url = 3;              // 头像 URL
+    optional string description = 4;             // 描述
+    string type = 5;                             // Agent 类型（TRADE/CHAT）
+    string llm_model_id = 6;                     // LLM 模型 ID（雪花算法 ID 字符串）
+    optional string prompt_id = 7;               // Prompt ID（可选）
+    optional string config_id = 8;               // 配置 ID（可选）
+    optional TradeConfigInput trade_config = 9;  // 交易配置（交易类型必填）
+}
+
+// TradeConfigInput 交易配置输入
+message TradeConfigInput {
+    string mode = 1;                     // 交易模式（LIVE/PAPER）
+    string frequency = 2;                // 执行频率（10S/30S/1M/5M/10M/30M/1H）
+    string leverage = 3;                 // 杠杆倍数
+    string max_position_pct = 4;         // 最大仓位占比
+    string confidence_threshold = 5;     // 置信度阈值
+    optional string initial_equity = 6;  // 初始资金
+    repeated string trading_pairs = 7;   // 交易对列表
+    string ta_indicators = 8;            // 技术指标配置（JSON 字符串）
+}
+
+// CreateAgentResponse 创建 Agent 响应
+message CreateAgentResponse {
+    bool success = 1;                            // 是否成功
+    string message = 2;                          // 消息
+    optional AgentInfo agent = 3;                // Agent 信息
+    optional TradeConfigInfo trade_config = 4;   // 交易配置
+    optional VersionInfo version = 5;            // 版本信息
+}
+
+// AgentInfo Agent 信息
+message AgentInfo {
+    string id = 1;                       // Agent ID（字符串）
+    string wallet_address = 2;           // 钱包地址
+    string name = 3;                     // 名称
+    optional string avatar_url = 4;      // 头像
+    optional string description = 5;     // 描述
+    string type = 6;                     // 类型
+    string status = 7;                   // 状态
+    string llm_model_id = 8;             // LLM 模型 ID
+    optional string prompt_id = 9;       // Prompt ID
+    optional string config_id = 10;      // 配置 ID
+    string created_at = 11;              // 创建时间
+    string updated_at = 12;              // 更新时间
+}
+
+// TradeConfigInfo 交易配置信息
+message TradeConfigInfo {
+    string id = 1;                       // 配置 ID
+    string agent_id = 2;                 // Agent ID
+    string mode = 3;                     // 交易模式
+    string frequency = 4;                // 执行频率
+    string leverage = 5;                 // 杠杆倍数
+    string max_position_pct = 6;         // 最大仓位占比
+    string confidence_threshold = 7;     // 置信度阈值
+    optional string initial_equity = 8;  // 初始资金
+    repeated string trading_pairs = 9;   // 交易对列表
+    string ta_indicators = 10;           // 技术指标配置（JSON 字符串）
+    string created_at = 11;              // 创建时间
+    string updated_at = 12;              // 更新时间
+}
+
+// VersionInfo 版本信息
+message VersionInfo {
+    string id = 1;                                 // 版本 ID
+    string agent_id = 2;                           // Agent ID
+    int32 version = 3;                             // 版本号
+    string llm_model_id = 4;                       // LLM 模型 ID
+    optional string prompt_id = 5;                 // Prompt ID
+    optional string config_id = 6;                 // 配置 ID
+    optional string trade_config_snapshot = 7;    // 交易配置快照（JSON 字符串）
+    optional string change_reason = 8;             // 变更原因
+    string created_at = 9;                         // 创建时间
+    optional string created_by = 10;               // 创建者
+}
+

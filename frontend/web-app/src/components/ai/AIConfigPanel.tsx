@@ -205,7 +205,7 @@ function StatusTab({ userStatus, loading, onRefresh }: StatusTabProps) {
       <div className="p-4 rounded-lg bg-blue-500/10 border border-blue-500/20">
         <h4 className="text-sm font-medium mb-2 text-blue-400">💡 关于 AI 服务</h4>
         <p className="text-xs text-muted-foreground">
-          Delta Terminal 使用平台统一的 AI 服务，您无需配置 API Key。
+          Riverbit AI 使用平台统一的 AI 服务，您无需配置 API Key。
           所有 AI 调用费用由平台承担，请放心使用。
         </p>
       </div>

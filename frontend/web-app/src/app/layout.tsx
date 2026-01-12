@@ -9,18 +9,16 @@ import { PageErrorBoundary } from '@/components/error/ErrorBoundary';
 import { AuthProvider } from '@/components/providers/AuthProvider';
 import { ThemeProvider } from '@/components/providers/ThemeProvider';
 import { WebSocketProvider } from '@/components/providers/WebSocketProvider';
-import { SpiritConnectionProvider } from '@/components/providers/SpiritConnectionProvider';
 import { OnboardingTour } from '@/components/system/OnboardingTour';
-import { SpiritToastManager } from '@/components/spirit/SpiritToastManager';
 
 export const metadata: Metadata = {
   title: {
-    default: 'Delta Terminal - AI交易终端',
-    template: '%s | Delta Terminal',
+    default: 'Riverbit AI - 智能交易终端',
+    template: '%s | Riverbit AI',
   },
-  description: '无代码AI自动交易平台 - AI驱动的智能交易终端',
-  keywords: ['交易', 'AI', '自动化', '加密货币', '策略'],
-  authors: [{ name: 'Delta Terminal Team' }],
+  description: 'AI驱动的加密货币交易平台 - 无代码智能交易终端',
+  keywords: ['交易', 'AI', '自动化', '加密货币', '策略', 'DeFi'],
+  authors: [{ name: 'RiverBit Team' }],
   icons: {
     icon: '/favicon.ico',
   },
@@ -63,22 +61,18 @@ export default function RootLayout({
           <AuthProvider>
             <ThemeProvider>
               <WebSocketProvider>
-                <SpiritConnectionProvider>
-                  {children}
-                  {/* Spirit Event Toasts */}
-                  <SpiritToastManager />
-                  {/* Story 5.1: Toast 通知容器 */}
-                  <Toaster
-                    position="top-right"
-                    richColors
-                    closeButton
-                    toastOptions={{
-                      className: 'font-sans',
-                    }}
-                  />
-                  {/* Story 10.1: 新手引导 */}
-                  <OnboardingTour />
-                </SpiritConnectionProvider>
+                {children}
+                {/* Story 5.1: Toast 通知容器 */}
+                <Toaster
+                  position="top-right"
+                  richColors
+                  closeButton
+                  toastOptions={{
+                    className: 'font-sans',
+                  }}
+                />
+                {/* Story 10.1: 新手引导 */}
+                <OnboardingTour />
               </WebSocketProvider>
             </ThemeProvider>
           </AuthProvider>

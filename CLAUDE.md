@@ -1,16 +1,17 @@
-# Delta Terminal AI交易终端
+# Riverbit AI 智能交易终端
 
-> 无代码AI自动交易平台 - AI驱动的智能交易终端
+> AI驱动的加密货币交易平台 - 无代码智能交易终端
 
 ## 变更记录 (Changelog)
 
+- **2026-01-12** - 重构为 Riverbit AI 架构（BaseAgent + Skills 模式）
 - **2025-12-24T01:52:02** - 初始化项目架构文档，定义核心模块与技术栈
 
 ---
 
 ## 项目愿景
 
-Delta Terminal 是一个创新的AI驱动交易平台，旨在为交易者提供：
+Riverbit AI 是一个创新的AI驱动交易平台，旨在为交易者提供：
 
 - **无代码交易策略创建**：通过AI对话式界面设计和部署交易策略
 - **智能市场分析**：实时市场数据分析与AI驱动的交易信号
@@ -23,26 +24,48 @@ Delta Terminal 是一个创新的AI驱动交易平台，旨在为交易者提供
 
 ## 架构总览
 
-Delta Terminal 采用微服务架构，前后端分离设计：
+Riverbit AI 采用 **BaseAgent + Skills** 统一架构，基于 DeepAgents/LangGraph 构建：
 
-### 技术栈建议
+### 核心架构模式
 
-- **前端**：Next.js 15 (App Router), React 19 RC, TypeScript, TailwindCSS, Shadcn/ui, Turbopack
-- **后端**：Node.js/Python (FastAPI), TypeScript/Python
-- **AI层**：LangChain, Claude API, 向量数据库 (Pinecone/Weaviate)
-- **交易引擎**：CCXT (多交易所统一接口), WebSocket实时数据
-- **数据库**：PostgreSQL (关系数据), Redis (缓存), TimescaleDB (时序数据)
-- **消息队列**：RabbitMQ/Kafka (异步任务处理)
-- **监控**：Prometheus + Grafana
-- **容器化**：Docker, Kubernetes
+```
+┌─────────────────────────────────────────────────────────────┐
+│                     Riverbit AI 后端                         │
+├─────────────────────────────────────────────────────────────┤
+│  ┌───────────────┐   ┌───────────────┐   ┌───────────────┐  │
+│  │  BaseAgent    │──▶│   BaseSkill   │◀──│ SkillRegistry │  │
+│  │  (抽象基类)   │   │   (抽象基类)  │   │  (注册管理)   │  │
+│  └───────────────┘   └───────────────┘   └───────────────┘  │
+│         │                   │                               │
+│         ▼                   ▼                               │
+│  ┌───────────────┐   ┌─────────────────────────────────┐   │
+│  │  MarketAgent  │──▶│ MarketSkill │ RiskSkill │ Card  │   │
+│  └───────────────┘   └─────────────────────────────────┘   │
+├─────────────────────────────────────────────────────────────┤
+│  FastAPI + SSE 流式响应  │  PostgreSQL + Redis              │
+└─────────────────────────────────────────────────────────────┘
+```
+
+### 技术栈
+
+| 层级 | 技术 | 版本 |
+|------|------|------|
+| **前端** | Next.js + React + TypeScript | 15.x / 19.x |
+| **UI** | TailwindCSS + Shadcn/ui | 3.4.x |
+| **状态** | Zustand + SSE Client | 4.5.x |
+| **后端** | Python + FastAPI | 3.13+ |
+| **Agent** | DeepAgents + LangGraph | 0.3.x / 1.0.x |
+| **LLM** | LangChain + OpenRouter | 1.2.x |
+| **交易** | Hyperliquid SDK + CCXT | - |
+| **数据库** | PostgreSQL + Redis | 15+ / 7+ |
 
 ### 核心原则
 
-1. **模块化设计**：每个模块独立开发、测试、部署
-2. **API优先**：所有服务通过RESTful/GraphQL API通信
-3. **事件驱动**：异步处理交易信号与执行
-4. **安全第一**：API密钥加密存储，多重验证机制
-5. **可观测性**：完整的日志、监控、追踪体系
+1. **Agent 驱动**：所有 AI 功能通过 BaseAgent 实现
+2. **Skills 复用**：功能模块化为可复用的 Skills
+3. **SSE 流式**：实时流式响应，支持 A2UI 卡片交互
+4. **类型安全**：Pydantic 模型 + TypeScript 类型
+5. **可扩展**：通过 SkillRegistry 动态注册新能力
 
 ---
 
@@ -50,98 +73,112 @@ Delta Terminal 采用微服务架构，前后端分离设计：
 
 ```mermaid
 graph TD
-    A["Delta Terminal (根)"] --> B["frontend"];
-    A --> C["backend"];
-    A --> D["ai-engine"];
-    A --> E["trading-engine"];
-    A --> F["data-pipeline"];
-    A --> G["shared"];
+    A["Riverbit AI (根)"] --> B["frontend"];
+    A --> C["app (Python后端)"];
+    A --> D["backend (Node.js服务)"];
 
     B --> B1["web-app"];
-    B --> B2["mobile-app"];
 
-    C --> C1["api-gateway"];
-    C --> C2["auth-service"];
-    C --> C3["user-service"];
-    C --> C4["strategy-service"];
+    C --> C1["agent_core"];
+    C --> C2["agents"];
+    C --> C3["skills"];
+    C --> C4["api"];
+    C --> C5["backtest"];
+    C --> C6["db"];
 
-    D --> D1["nlp-processor"];
-    D --> D2["strategy-generator"];
-    D --> D3["signal-analyzer"];
+    C1 --> C1a["base.py - BaseAgent"];
+    C1 --> C1b["types.py - 类型定义"];
+    C1 --> C1c["session.py - 会话管理"];
 
-    E --> E1["order-executor"];
-    E --> E2["risk-manager"];
-    E --> E3["exchange-connector"];
+    C2 --> C2a["market/agent.py"];
 
-    F --> F1["market-data-collector"];
-    F --> F2["backtest-engine"];
-    F --> F3["analytics-service"];
+    C3 --> C3a["market/skill.py"];
+    C3 --> C3b["risk/skill.py"];
+    C3 --> C3c["card/skill.py"];
 
-    G --> G1["common-types"];
-    G --> G2["utils"];
-    G --> G3["config"];
+    D --> D1["api-gateway"];
+    D --> D2["auth-service"];
 
-    click B1 "./frontend/web-app/CLAUDE.md" "查看 Web 应用模块"
-    click C1 "./backend/api-gateway/CLAUDE.md" "查看 API 网关模块"
-    click C2 "./backend/auth-service/CLAUDE.md" "查看认证服务模块"
-    click D1 "./ai-engine/nlp-processor/CLAUDE.md" "查看 NLP 处理模块"
-    click D2 "./ai-engine/strategy-generator/CLAUDE.md" "查看策略生成模块"
-    click E1 "./trading-engine/order-executor/CLAUDE.md" "查看订单执行模块"
-    click E2 "./trading-engine/risk-manager/CLAUDE.md" "查看风险管理模块"
-    click F1 "./data-pipeline/market-data-collector/CLAUDE.md" "查看市场数据采集模块"
+    click B1 "./frontend/web-app/CLAUDE.md" "Web应用"
+    click C1 "./app/agent_core/" "Agent核心框架"
+    click C3 "./app/skills/" "Skills系统"
 ```
 
 ---
 
 ## 模块索引
 
-### 前端模块
+### 🎯 核心模块 (app/)
+
+#### Agent 核心框架 (`app/agent_core/`)
+
+| 文件 | 职责 | 状态 |
+|------|------|------|
+| `base.py` | BaseAgent 抽象基类 | ✅ |
+| `types.py` | AgentConfig, SubAgentConfig 类型 | ✅ |
+| `llm.py` | LLM 客户端配置 (OpenRouter) | ✅ |
+| `session.py` | 会话管理 (内存/Redis) | ✅ |
+| `streaming.py` | SSE 流式处理 | ✅ |
+| `response_parser.py` | 响应解析器 | ✅ |
+| `callbacks.py` | 回调处理 | ✅ |
+| `flow_logger.py` | 流程日志 | ✅ |
+| `token_tracker.py` | Token 追踪 | ✅ |
+
+#### Skills 系统 (`app/skills/`)
+
+| 模块 | 职责 | 工具 |
+|------|------|------|
+| `base.py` | BaseSkill 抽象基类 | - |
+| `registry.py` | SkillRegistry 注册表 | `@register_skill` |
+| `market/skill.py` | 市场数据 Skill | `get_market_analysis`, `get_orderbook` |
+| `risk/skill.py` | 风险计算 Skill | `calculate_liquidation`, `suggest_tp_sl` |
+| `card/skill.py` | A2UI 卡片 Skill | 卡片生成 |
+
+#### Agents (`app/agents/`)
+
+| Agent | 职责 | Skills |
+|-------|------|--------|
+| `market/agent.py` | 市场分析 Agent | MarketSkill, RiskSkill |
+
+#### API 层 (`app/api/`)
+
+| 模块 | 职责 |
+|------|------|
+| `agent/trading.py` | 交易 Agent API |
+| `websocket/routes.py` | WebSocket 路由 |
+| `common/routes.py` | 通用路由 |
+
+#### 回测引擎 (`app/backtest/`)
+
+| 模块 | 职责 |
+|------|------|
+| `engine/` | 事件驱动回测执行 |
+| `metrics/` | 性能和风险指标 |
+| `reports/` | 报告生成 |
+
+### 🖥️ 前端模块
 
 | 模块路径 | 职责 | 技术栈 | 状态 |
 |---------|------|--------|------|
-| `frontend/web-app` | 主Web应用界面 | Next.js 15, TypeScript, TailwindCSS | ✅ 已完成 |
-| `frontend/mobile-app` | 移动端应用 | React Native / Flutter | 待创建 |
+| `frontend/web-app` | 主Web应用 | Next.js 15, React 19, TailwindCSS | ✅ |
+| `frontend/web-app/src/hooks/useRiverBitChat.ts` | SSE Chat Hook | TypeScript | ✅ |
+| `frontend/web-app/src/lib/sse-client.ts` | SSE 客户端 | TypeScript | ✅ |
+| `frontend/web-app/src/store/riverbit.ts` | Riverbit 状态 | Zustand | ✅ |
 
-### 后端服务模块
+### 📦 后端服务 (Node.js)
 
-| 模块路径 | 职责 | 技术栈 | 状态 |
-|---------|------|--------|------|
-| `backend/api-gateway` | API网关与路由 | Node.js, Express/Fastify | ✅ 已完成 |
-| `backend/auth-service` | 用户认证与授权 | Node.js, JWT, OAuth2 | ✅ 已完成 |
-| `backend/user-service` | 用户管理服务 | Node.js, PostgreSQL | ✅ 已完成 |
-| `backend/strategy-service` | 策略管理服务 | Node.js, PostgreSQL | ✅ 已完成 |
+| 模块路径 | 职责 | 状态 |
+|---------|------|------|
+| `backend/api-gateway` | API 网关 | ✅ |
+| `backend/auth-service` | 认证服务 | ✅ |
+| `backend/ai-orchestrator` | AI 编排 | ✅ |
 
-### AI引擎模块
+### ⚠️ 旧模块 (待迁移)
 
-| 模块路径 | 职责 | 技术栈 | 状态 |
-|---------|------|--------|------|
-| `ai-engine/nlp-processor` | 自然语言处理 | Python, LangChain, Claude | ✅ 已完成 |
-| `ai-engine/strategy-generator` | AI策略生成器 | Python, LangChain | 待创建 |
-| `ai-engine/signal-analyzer` | 交易信号分析 | Python, ML模型 | ✅ 已完成 |
-
-### 交易引擎模块
-
-| 模块路径 | 职责 | 技术栈 | 状态 |
-|---------|------|--------|------|
-| `trading-engine/order-executor` | 订单执行引擎 | Python, CCXT, FastAPI | ✅ 已完成 |
-| `trading-engine/risk-manager` | 风险管理系统 | Python, Redis, FastAPI | ✅ 已完成 |
-| `trading-engine/exchange-connector` | 交易所连接器 | Python, CCXT, WebSocket | ✅ 已完成 |
-
-### 数据管道模块
-
-| 模块路径 | 职责 | 技术栈 | 状态 |
-|---------|------|--------|------|
-| `data-pipeline/market-data-collector` | 市场数据采集 | Python, WebSocket, Redis | ✅ 已完成 |
-| `data-pipeline/backtest-engine` | 回测引擎 | Python, Pandas, NumPy | ✅ 已完成 |
-| `data-pipeline/analytics-service` | 数据分析服务 | Python, TimescaleDB | 待创建 |
-
-### 共享模块
-
-| 模块路径 | 职责 | 技术栈 | 状态 |
-|---------|------|--------|------|
-| `shared/common-types` | 通用类型定义 | TypeScript, Zod | 待创建 |
-| `shared/utils` | 工具函数库 | TypeScript/Python | 待创建 |
-| `shared/config` | 配置管理 | YAML, dotenv | 待创建 |
+| 模块路径 | 职责 | 状态 |
+|---------|------|------|
+| `ai-engine/nlp-processor` | NLP 处理 | 🔄 待迁移到 Skills |
+| `ai-engine/signal-analyzer` | 信号分析 | 🔄 待迁移到 Skills |
 
 ---
 
@@ -150,68 +187,74 @@ graph TD
 ### 前置要求
 
 ```bash
+# Python 环境
+python >= 3.13
+uv >= 0.5.0  # 推荐的 Python 包管理器
+
 # Node.js 环境
 node >= 18.x
-npm >= 9.x 或 pnpm >= 8.x
-
-# Python 环境
-python >= 3.11
-poetry >= 1.7
+pnpm >= 8.x
 
 # 数据库
 PostgreSQL >= 15
 Redis >= 7.0
-
-# 消息队列
-RabbitMQ >= 3.12 或 Kafka >= 3.5
 ```
 
-### 项目初始化
+### 后端启动 (Riverbit AI)
 
 ```bash
-# 1. 克隆仓库
-git clone <repository-url>
-cd delta-terminal
+# 1. 安装 Python 依赖
+cd /path/to/delta-terminal
+uv sync
 
-# 2. 安装依赖 (建议使用 Monorepo 工具)
-# 使用 pnpm workspaces
+# 2. 配置环境变量
+cp .env.example .env
+# 编辑 .env 填入：
+# - OPENROUTER_API_KEY
+# - DATABASE_URL
+# - REDIS_URL
+# - JWT_SECRET
+
+# 3. 启动后端服务
+make dev
+# 或
+uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+
+# 4. 访问 API 文档
+open http://localhost:8000/docs
+```
+
+### 前端启动
+
+```bash
+# 1. 安装依赖
+cd frontend/web-app
 pnpm install
 
-# 或使用 Turborepo
-npx create-turbo@latest
+# 2. 配置环境变量
+echo "NEXT_PUBLIC_RIVERBIT_URL=http://localhost:8000" > .env.local
 
-# 3. 配置环境变量
-cp .env.example .env
-# 编辑 .env 填入必要配置
-
-# 4. 初始化数据库
-pnpm db:migrate
-
-# 5. 启动开发环境
+# 3. 启动开发服务器
 pnpm dev
+
+# 4. 访问应用
+open http://localhost:3000
 ```
 
-### 开发工作流
+### 开发命令
 
 ```bash
-# 启动所有服务
-pnpm dev
+# === 后端 (Python) ===
+make dev          # 启动开发服务器
+make test         # 运行测试
+make lint         # 代码检查
+make format       # 代码格式化
 
-# 启动特定模块
-pnpm dev --filter=frontend-web-app
-pnpm dev --filter=backend-api-gateway
-
-# 构建生产版本
-pnpm build
-
-# 运行测试
-pnpm test
-
-# 代码格式化
-pnpm format
-
-# 类型检查
-pnpm type-check
+# === 前端 (Node.js) ===
+pnpm dev          # 启动前端
+pnpm build        # 构建生产版本
+pnpm test         # 运行测试
+pnpm lint         # 代码检查
 ```
 
 ---
@@ -338,46 +381,58 @@ chore: 构建/工具链更新
 
 ---
 
-## 下一步行动
+## 关键文件参考
 
-### 立即开始
+### BaseAgent 使用示例
 
-1. **初始化项目结构**
-   ```bash
-   # 创建 monorepo 结构
-   mkdir -p frontend/{web-app,mobile-app}
-   mkdir -p backend/{api-gateway,auth-service,user-service,strategy-service}
-   mkdir -p ai-engine/{nlp-processor,strategy-generator,signal-analyzer}
-   mkdir -p trading-engine/{order-executor,risk-manager,exchange-connector}
-   mkdir -p data-pipeline/{market-data-collector,backtest-engine,analytics-service}
-   mkdir -p shared/{common-types,utils,config}
-   ```
+```python
+from app.agent_core import BaseAgent, AgentConfig
+from app.skills.market import MarketDataSkill
+from app.skills.risk import RiskSkill
 
-2. **设置开发环境**
-   - 初始化 Git 仓库
-   - 配置 pnpm workspace / Turborepo
-   - 设置 ESLint, Prettier, TypeScript 配置
+class TradingAgent(BaseAgent):
+    name = "trading"
+    description = "交易分析 Agent"
 
-3. **核心模块优先级**
-   - Phase 1: `backend/api-gateway` + `backend/auth-service`
-   - Phase 2: `frontend/web-app` (基础UI)
-   - Phase 3: `ai-engine/nlp-processor` (AI对话核心)
-   - Phase 4: `trading-engine/exchange-connector` (交易所连接)
+    def __init__(self):
+        self._market_skill = MarketDataSkill()
+        self._risk_skill = RiskSkill()
 
-4. **AI辅助开发**
-   - 使用AI生成各模块的初始代码结构
-   - 为每个模块创建详细的 `CLAUDE.md`
+    def get_system_prompt(self, **context) -> str:
+        return load_prompt("trading", **context)
+
+    def get_tools(self) -> list:
+        return self._market_skill.get_tools() + self._risk_skill.get_tools()
+```
+
+### Skill 注册示例
+
+```python
+from app.skills.base import BaseSkill
+from app.skills.registry import register_skill
+
+@register_skill
+class MySkill(BaseSkill):
+    name = "my_skill"
+    description = "自定义 Skill"
+
+    def get_tools(self):
+        return [self.my_tool]
+
+    @tool
+    def my_tool(self, param: str) -> dict:
+        """工具描述"""
+        return {"result": param}
+```
 
 ---
 
 ## 相关资源
 
-- **项目仓库**：待设置
-- **文档站点**：待创建
-- **问题追踪**：待设置
-- **CI/CD**：待配置
+- **API 文档**：http://localhost:8000/docs (Swagger UI)
+- **ReDoc**：http://localhost:8000/redoc
 
 ---
 
-**最后更新**：2025-12-24T01:52:02
-**维护者**：Delta Terminal 开发团队
+**最后更新**：2026-01-12
+**维护者**：Riverbit Development Team

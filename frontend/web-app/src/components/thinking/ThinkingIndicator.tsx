@@ -185,7 +185,7 @@ function CurrentToolIndicator({ tool }: { tool: ToolCall }) {
 function getStatusText(status: ThinkingStatus): string {
   const statusTextMap: Record<ThinkingStatus, string> = {
     idle: '空闲',
-    thinking: 'Spirit 正在思考...',
+    thinking: 'AI 正在思考...',
     tool_calling: '调用工具中...',
     generating: '生成回复中...',
     approval_required: '等待确认',

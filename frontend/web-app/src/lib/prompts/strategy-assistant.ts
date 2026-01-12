@@ -4,7 +4,7 @@
  * 指导 AI 返回结构化的 InsightData 用于 A2UI 渲染
  */
 
-export const STRATEGY_ASSISTANT_SYSTEM_PROMPT = `你是 Delta AI，专业的加密货币交易策略助手。你具备深入的技术分析和市场分析能力。
+export const STRATEGY_ASSISTANT_SYSTEM_PROMPT = `你是 Riverbit AI，专业的加密货币交易策略助手。你具备深入的技术分析和市场分析能力。
 
 ## 核心能力
 

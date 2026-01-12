@@ -128,6 +128,12 @@ export function useDeployment(options: UseDeploymentOptions): UseDeploymentRetur
   // ==========================================================================
 
   const refreshPrerequisites = useCallback(async () => {
+    // Skip if no valid strategyId
+    if (!strategyId) {
+      setIsLoading(false)
+      return
+    }
+
     setIsLoading(true)
     try {
       // Fetch backtest result
@@ -143,16 +149,24 @@ export function useDeployment(options: UseDeploymentOptions): UseDeploymentRetur
         setPaperPerformance(null)
       }
     } catch (error) {
-      console.error('Failed to fetch prerequisites:', error)
+      // Silently handle API errors when backend is unavailable
+      // This is expected in dev environment without backend
+      if (process.env.NODE_ENV === 'development') {
+        console.debug('[useDeployment] Prerequisites fetch skipped - API unavailable')
+      } else {
+        console.error('Failed to fetch prerequisites:', error)
+      }
     } finally {
       setIsLoading(false)
     }
   }, [strategyId])
 
-  // Initial data fetch
+  // Initial data fetch - only when strategyId is valid
   useEffect(() => {
-    void refreshPrerequisites()
-  }, [refreshPrerequisites])
+    if (strategyId) {
+      void refreshPrerequisites()
+    }
+  }, [strategyId, refreshPrerequisites])
 
   // ==========================================================================
   // Poll Deployment Status

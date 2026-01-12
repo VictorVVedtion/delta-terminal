@@ -25,9 +25,9 @@ export interface Agent {
   createdAt: number
   updatedAt: number
 
-  // ===== Summoning Ritual Fields (Restored) =====
-  /** Spirit Archetype */
-  archetype?: 'trading_spirit' | 'research_analyst'
+  // ===== AI Agent Configuration =====
+  /** Agent Type */
+  archetype?: 'trading_agent' | 'research_analyst'
   /** Personality Traits (0.0 - 1.0) */
   traits?: Record<string, number>
 

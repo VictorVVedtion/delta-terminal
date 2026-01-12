@@ -456,7 +456,7 @@ export async function POST(request: NextRequest) {
               Authorization: `Bearer ${apiKey}`,
               'Content-Type': 'application/json',
               'HTTP-Referer': 'https://delta-terminal.app',
-              'X-Title': 'Delta Terminal',
+              'X-Title': 'Riverbit AI',
             },
             body: JSON.stringify(requestBody),
           })

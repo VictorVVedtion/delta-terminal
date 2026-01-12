@@ -43,8 +43,6 @@ import { SensitivityCanvas } from '@/components/canvas/SensitivityCanvas'
 import { VersionHistoryCanvas } from '@/components/canvas/VersionHistoryCanvas'
 import { InsightMessage, ReasoningChainView } from '@/components/insight'
 import { EmergencyActions } from '@/components/intervention/EmergencyActions'
-import { SpiritBeam } from '@/components/spirit/SpiritBeam'
-import { SpiritOrb } from '@/components/spirit/SpiritOrb'
 import { InsightCardLoading, useInsightLoadingState } from '@/components/thinking'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -55,7 +53,6 @@ import { useBacktest } from '@/hooks/useBacktest'
 import { useDeployment } from '@/hooks/useDeployment'
 import { useMonitor } from '@/hooks/useMonitor'
 import { useReasoningStream } from '@/hooks/useReasoningStream'
-import { useSpiritController } from '@/hooks/useSpiritController'
 import type { StrategyTemplate } from '@/lib/templates/strategies'
 import { cn } from '@/lib/utils'
 import { useMarketStore } from '@/store'
@@ -107,12 +104,12 @@ const ICON_MAP: Record<string, LucideIcon> = {
 }
 
 // =============================================================================
-// Trading Spirit Persona
+// AI Trading Persona
 // =============================================================================
 
-const SPIRIT_CONFIG = {
-  name: 'Delta',
-  greeting: `我是 **Delta**，帮你把交易想法变成自动执行的规则。
+const AI_PERSONA_CONFIG = {
+  name: 'Riverbit',
+  greeting: `我是 **Riverbit AI**，帮你把交易想法变成自动执行的规则。
 
 告诉我你的想法，比如：
 
@@ -123,8 +120,8 @@ const SPIRIT_CONFIG = {
 
 // Research Mode Persona
 const RESEARCH_CONFIG = {
-  name: 'Delta Research',
-  greeting: `**Delta Research** - 深度分析模式
+  name: 'Riverbit Research',
+  greeting: `**Riverbit Research** - 深度分析模式
 
 在把想法变成规则之前，先搞清楚市场在发生什么。
 
@@ -366,7 +363,7 @@ export function ChatInterface({
   // ==========================================================================
   const { currentMode } = useModeStore()
   const isResearchMode = currentMode === 'research'
-  const persona = isResearchMode ? RESEARCH_CONFIG : SPIRIT_CONFIG
+  const persona = isResearchMode ? RESEARCH_CONFIG : AI_PERSONA_CONFIG
 
   // ==========================================================================
   // Agent Store - 连接 InsightCard 批准 → Agent 创建
@@ -591,18 +588,6 @@ export function ChatInterface({
       onDeployComplete?.({ success: false, message: error.message })
     },
   })
-
-  // Story 1.3: Spirit Neural Link (Reactive Orb)
-  const lastMessageWithInsight = messages
-    .slice()
-    .reverse()
-    .find((m) => m.insight)
-  const {
-    state: orbState,
-    colors: orbColors,
-    turbulence: orbTurbulence,
-    intensity: orbIntensity,
-  } = useSpiritController(lastMessageWithInsight?.insight, isLoading || isThinking, activeAgent)
 
   // ==========================================================================
   // Story 2.3: useBacktest Hook
@@ -1711,20 +1696,15 @@ ${passed ? '✅ 策略通过回测验证，可以进行 Paper 部署。' : '⚠�
     >
       {/* Chat Header */}
       <header className="relative flex items-center justify-between overflow-hidden border-b border-border bg-background/80 px-4 py-3 backdrop-blur-xl">
-        {/* Spirit Beam Effect (Projecting downwards) */}
-        <SpiritBeam isActive={isLoading || isThinking} color={orbColors.primary} />
-
         <div className="relative z-10 flex items-center gap-3">
           <div className="flex items-center gap-2">
-            <SpiritOrb
-              className="pointer-events-none h-8 w-8"
-              state={orbState as any} // Cast to match SpiritOrb specific string literals
-              primaryColor={orbColors.primary}
-              secondaryColor={orbColors.secondary}
-              turbulence={orbTurbulence}
-              intensity={orbIntensity}
-            />
-            <h1 className="font-semibold">Delta AI</h1>
+            <div className={cn(
+              "flex h-8 w-8 items-center justify-center rounded-full",
+              isLoading || isThinking ? "bg-primary/20 animate-pulse" : "bg-primary/10"
+            )}>
+              <Bot className="h-5 w-5 text-primary" />
+            </div>
+            <h1 className="font-semibold">Riverbit AI</h1>
             {/* 模型快速切换下拉菜单 */}
             <div className="relative">
               <Button
@@ -1857,13 +1837,8 @@ ${passed ? '✅ 策略通过回测验证，可以进行 Paper 部署。' : '⚠�
           {(isLoading || isThinking || isStreaming) && (
             <div className="flex gap-3">
               {/* AI Avatar */}
-              <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center">
-                <SpiritOrb
-                  className="h-8 w-8"
-                  state="thinking"
-                  primaryColor="#a855f7"
-                  secondaryColor="#fbbf24"
-                />
+              <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-primary/20 animate-pulse">
+                <Bot className="h-5 w-5 text-primary" />
               </div>
               {/* A2UI 2.0: SSE 流式推理链 + InsightCard 加载 */}
               <div className="max-w-xl flex-1 space-y-3">
@@ -1995,7 +1970,7 @@ ${passed ? '✅ 策略通过回测验证，可以进行 Paper 部署。' : '⚠�
             </motion.div>
           </form>
           <p className="mt-2 text-center text-xs text-muted-foreground">
-            Delta AI 可能会产生错误。请核实重要信息。
+            Riverbit AI 可能会产生错误。请核实重要信息。
           </p>
         </div>
       </div>

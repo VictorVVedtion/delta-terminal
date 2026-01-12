@@ -13,7 +13,8 @@
 - [x] 1. 删除 `frontend/web-app/src/app/dashboard/` 目录（已废弃，重定向到 /chat）
   - 已更新 Header.tsx: logo 链接改为 /chat
   - 已更新 Sidebar.tsx: 移除仪表盘和交易导航项（非 MVP）
-- [ ] 2. 删除 `frontend/web-app/src/app/demo/` 目录（演示页面）
+- [x] 2. 删除 `frontend/web-app/src/app/demo/` 目录（演示页面）
+  - 已删除目录及其中的 reasoning-chain 和 strategy-lifecycle 演示页面
 - [ ] 3. 删除 `frontend/web-app/src/app/test-error-boundary/` 目录（开发测试）
 - [ ] 4. 删除 `frontend/web-app/src/app/trading/` 目录（现货交易，非 MVP）
 - [ ] 5. 删除 `frontend/web-app/src/app/risk/` 目录（风险管理，非 MVP）
