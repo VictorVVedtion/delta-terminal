@@ -15,7 +15,10 @@
   - 已更新 Sidebar.tsx: 移除仪表盘和交易导航项（非 MVP）
 - [x] 2. 删除 `frontend/web-app/src/app/demo/` 目录（演示页面）
   - 已删除目录及其中的 reasoning-chain 和 strategy-lifecycle 演示页面
-- [ ] 3. 删除 `frontend/web-app/src/app/test-error-boundary/` 目录（开发测试）
+- [x] 3. 删除 `frontend/web-app/src/app/test-error-boundary/` 目录（开发测试）
+  - 已删除测试页面目录
+  - 已删除 ErrorBoundaryDemo.tsx 组件（只被测试页面使用）
+  - 已更新 components/error/index.ts 移除导出
 - [ ] 4. 删除 `frontend/web-app/src/app/trading/` 目录（现货交易，非 MVP）
 - [ ] 5. 删除 `frontend/web-app/src/app/risk/` 目录（风险管理，非 MVP）
 
