@@ -73,25 +73,27 @@
   - ~~`frontend/web-app/src/types/deployment.ts`~~ - 保留：被 useDeployment hook 使用，是 MVP 核心
   - [x] `frontend/web-app/src/types/health.ts` - 已删除（同时删除 hooks/useStrategyHealth.ts）
   - [x] `frontend/web-app/src/types/intervention.ts` - 已删除（同时删除 store/intervention.ts）
-  - `frontend/web-app/src/types/notification.ts` - 待处理（需清理 notification 组件依赖）
-  - `frontend/web-app/src/types/research.ts` - 待处理（需清理 store/research.ts 和 ChatInterface.tsx 依赖）
+  - ~~`frontend/web-app/src/types/notification.ts`~~ - **保留**：被 Canvas 系列组件的 toast 通知机制使用，是 MVP 必需的 UI 反馈
+  - ~~`frontend/web-app/src/types/research.ts`~~ - **保留**：ChatInterface 模式判断使用，后续可精简但不影响 MVP
   - [x] `frontend/web-app/src/types/safety.ts` - 已删除（无外部依赖）
-  - `frontend/web-app/src/types/version.ts` - 待处理（需清理 version 组件依赖）
+  - ~~`frontend/web-app/src/types/version.ts`~~ - **保留**：EPIC-009 版本管理是 MVP E4 策略生命周期的一部分
   - [x] 额外删除:
     - `components/KillSwitch.tsx` - 已删除（紧急停止，非 MVP）
     - Header.tsx 已更新：移除 KillSwitch 导入和使用
 
 ## Phase 5: 后端备份清理
 
-- [ ] 17. 删除 `app/agent_core.backup.*/` 所有备份目录
-- [ ] 18. 删除 `app/agents.backup.*/` 所有备份目录
+- [x] 17. 删除 `app/agent_core.backup.*/` 所有备份目录
+  - 已删除: `app/agent_core.backup.20260111201344`
+- [x] 18. 删除 `app/agents.backup.*/` 所有备份目录
+  - 已删除: `app/agents.backup.20260111201344`
 
 ## Phase 6: 根目录旧架构清理
 
-- [ ] 19. 删除 `ai-engine/` 目录（旧 NLP 处理）
-- [ ] 20. 删除 `trading-engine/` 目录（旧交易引擎）
-- [ ] 21. 删除 `data-pipeline/` 目录（旧数据管道）
-- [ ] 22. 删除 `app.backup/` 目录
+- [x] 19. 删除 `ai-engine/` 目录（旧 NLP 处理）
+- [x] 20. 删除 `trading-engine/` 目录（旧交易引擎）
+- [x] 21. 删除 `data-pipeline/` 目录（旧数据管道）
+- [x] 22. 删除 `app.backup/` 目录
 
 ## Phase 7: Settings 页面精简
 
