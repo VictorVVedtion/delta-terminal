@@ -184,8 +184,21 @@ Route (app)                                 Size  First Load JS
 
 ## ✅ 任务完成 - 所有 26 个任务项已完成
 
-**最后验证时间**: 2026-01-11 (再次验证)
+**最后验证时间**: 2026-01-11 (最终验证)
 **构建状态**: ✅ 成功（16 个路由全部正常生成）
+
+### 最终构建输出：
+```
+Route (app)                                 Size  First Load JS
+┌ ○ /                                      152 B         102 kB
+├ ○ /_not-found                            152 B         102 kB
+├ ○ /backtest                              10 kB         294 kB
+├ ○ /chat                                  410 B         441 kB
+├ ○ /paper-trading                       7.96 kB         307 kB
+├ ○ /settings                            8.18 kB         296 kB
+└ ○ /strategies                          12.3 kB         453 kB
++ First Load JS shared by all             102 kB
+```
 
 ---
 
