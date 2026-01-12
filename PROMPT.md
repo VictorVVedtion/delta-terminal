@@ -64,17 +64,22 @@
     - `canvas/MonitorCanvas.example.tsx`
     - `insight/InsightCard.example.tsx`
     - `paper-trading/PaperTradingPanel.example.tsx`
+  - 已删除额外示例文件:
+    - `hooks/__test_example__.tsx` (useAnalysis 使用示例)
 
 ## Phase 4: 前端类型文件清理
 
-- [ ] 16. 删除非 MVP 类型文件（需先清理依赖）:
-  - `frontend/web-app/src/types/deployment.ts`
-  - `frontend/web-app/src/types/health.ts`
-  - `frontend/web-app/src/types/intervention.ts`
-  - `frontend/web-app/src/types/notification.ts`
-  - `frontend/web-app/src/types/research.ts`
-  - `frontend/web-app/src/types/safety.ts`
-  - `frontend/web-app/src/types/version.ts`
+- [x] 16. 删除非 MVP 类型文件（需先清理依赖）:
+  - ~~`frontend/web-app/src/types/deployment.ts`~~ - 保留：被 useDeployment hook 使用，是 MVP 核心
+  - [x] `frontend/web-app/src/types/health.ts` - 已删除（同时删除 hooks/useStrategyHealth.ts）
+  - [x] `frontend/web-app/src/types/intervention.ts` - 已删除（同时删除 store/intervention.ts）
+  - `frontend/web-app/src/types/notification.ts` - 待处理（需清理 notification 组件依赖）
+  - `frontend/web-app/src/types/research.ts` - 待处理（需清理 store/research.ts 和 ChatInterface.tsx 依赖）
+  - [x] `frontend/web-app/src/types/safety.ts` - 已删除（无外部依赖）
+  - `frontend/web-app/src/types/version.ts` - 待处理（需清理 version 组件依赖）
+  - [x] 额外删除:
+    - `components/KillSwitch.tsx` - 已删除（紧急停止，非 MVP）
+    - Header.tsx 已更新：移除 KillSwitch 导入和使用
 
 ## Phase 5: 后端备份清理
 

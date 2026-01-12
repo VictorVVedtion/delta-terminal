@@ -8,7 +8,6 @@ import {
 import Link from 'next/link'
 import React from 'react'
 
-import { KillSwitch } from '@/components/KillSwitch'
 import { NotificationCenter } from '@/components/NotificationCenter'
 import { PaperTradingPanel } from '@/components/paper-trading/PaperTradingPanel'
 import { PaperTradingStatusCard } from '@/components/paper-trading/PaperTradingStatusCard'
@@ -73,12 +72,6 @@ export function Header() {
             <div className="h-3 w-[1px] bg-border/50" />
             <ConnectionIndicator />
           </div>
-
-          {/* 操作按钮组 - 紧急停止突出 */}
-          <KillSwitch />
-
-          {/* 分隔线 */}
-          <div className="hidden md:block h-6 w-[1px] bg-border/50 mx-1" />
 
           {/* 通知 + 主题 */}
           <NotificationCenter />
