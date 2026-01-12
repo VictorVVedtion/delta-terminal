@@ -1,6 +1,8 @@
 'use client'
 
 import {
+  ChevronDown,
+  ChevronUp,
   Menu,
   Search,
   Settings,
@@ -20,6 +22,7 @@ import { usePaperTradingStore } from '@/store/paperTrading'
 
 export function Header() {
   const [showPTPanel, setShowPTPanel] = React.useState(false)
+  const [tickerExpanded, setTickerExpanded] = React.useState(true)
 
   // Paper Trading 状态
   const accounts = usePaperTradingStore((s) => s.accounts)
@@ -94,26 +97,53 @@ export function Header() {
         </div>
       </div>
 
-      {/* Market Ticker - 实时 Hyperliquid 价格 */}
+      {/* Market Ticker - 实时 Hyperliquid 价格 (可折叠) */}
       <div className="border-t border-border/50 bg-muted/30">
-        <div className="container px-4 py-1.5">
-          <div className="flex gap-4 overflow-x-auto scrollbar-thin text-xs">
-            <MarketTicker
-              symbol="BTC/USDT"
-              price={livePrices.get('BTC')?.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) || '--'}
-            />
-            <MarketTicker
-              symbol="ETH/USDT"
-              price={livePrices.get('ETH')?.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) || '--'}
-            />
-            <MarketTicker
-              symbol="SOL/USDT"
-              price={livePrices.get('SOL')?.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) || '--'}
-            />
-            <MarketTicker
-              symbol="BNB/USDT"
-              price={livePrices.get('BNB')?.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) || '--'}
-            />
+        <div className="container px-4">
+          <div className="flex items-center justify-between">
+            {/* 折叠时显示简洁版 */}
+            {!tickerExpanded && (
+              <div className="flex items-center gap-3 py-1 text-xs">
+                <span className="text-muted-foreground">BTC</span>
+                <span className="font-medium">${livePrices.get('BTC')?.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 }) || '--'}</span>
+                <span className="text-muted-foreground/50">|</span>
+                <span className="text-muted-foreground">ETH</span>
+                <span className="font-medium">${livePrices.get('ETH')?.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 }) || '--'}</span>
+              </div>
+            )}
+            {/* 展开时显示完整版 */}
+            {tickerExpanded && (
+              <div className="flex gap-4 overflow-x-auto scrollbar-thin text-xs py-1.5 flex-1">
+                <MarketTicker
+                  symbol="BTC/USDT"
+                  price={livePrices.get('BTC')?.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) || '--'}
+                />
+                <MarketTicker
+                  symbol="ETH/USDT"
+                  price={livePrices.get('ETH')?.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) || '--'}
+                />
+                <MarketTicker
+                  symbol="SOL/USDT"
+                  price={livePrices.get('SOL')?.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) || '--'}
+                />
+                <MarketTicker
+                  symbol="BNB/USDT"
+                  price={livePrices.get('BNB')?.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) || '--'}
+                />
+              </div>
+            )}
+            {/* 折叠/展开按钮 */}
+            <button
+              onClick={() => setTickerExpanded(!tickerExpanded)}
+              className="p-1 hover:bg-muted rounded transition-colors ml-2"
+              title={tickerExpanded ? '折叠行情' : '展开行情'}
+            >
+              {tickerExpanded ? (
+                <ChevronUp className="h-3.5 w-3.5 text-muted-foreground" />
+              ) : (
+                <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
+              )}
+            </button>
           </div>
         </div>
       </div>

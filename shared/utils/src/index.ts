@@ -4,5 +4,5 @@
 
 export * from './logger';
 export * from './validation';
-export * from './formatting';
+export * from './format';
 export * from './date';

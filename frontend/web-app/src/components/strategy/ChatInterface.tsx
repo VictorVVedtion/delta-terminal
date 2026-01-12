@@ -1870,7 +1870,7 @@ ${passed ? '✅ 策略通过回测验证，可以进行 Paper 部署。' : '⚠�
               从模板开始
             </Button>
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="grid grid-cols-2 gap-2">
             {quickPrompts.map((prompt, index) => (
               <Button
                 key={index}
@@ -1879,7 +1879,7 @@ ${passed ? '✅ 策略通过回测验证，可以进行 Paper 部署。' : '⚠�
                 onClick={() => {
                   setInput(prompt)
                 }}
-                className="text-xs hover:border-primary/50 hover:bg-primary/10 hover:text-primary"
+                className="justify-start text-xs hover:border-primary/50 hover:bg-primary/10 hover:text-primary truncate"
               >
                 {prompt}
               </Button>
@@ -1889,14 +1889,14 @@ ${passed ? '✅ 策略通过回测验证，可以进行 Paper 部署。' : '⚠�
       )}
 
       {/* Input Area */}
-      <div className="border-t border-border bg-background">
-        <div className="mx-auto max-w-3xl px-4 py-4">
+      <div className="border-t border-border/50 bg-gradient-to-t from-background via-background to-background/80">
+        <div className="mx-auto max-w-4xl px-4 py-4">
           <form onSubmit={handleSubmit} className="flex gap-3">
             <motion.div
               className="relative flex-1"
               initial={false}
               animate={{
-                scale: input.trim() ? 1.01 : 1,
+                scale: input.trim() ? 1.005 : 1,
               }}
               transition={{ type: 'spring', stiffness: 400, damping: 25 }}
             >
@@ -1905,18 +1905,18 @@ ${passed ? '✅ 策略通过回测验证，可以进行 Paper 部署。' : '⚠�
                 onChange={(e) => {
                   setInput(e.target.value)
                 }}
-                placeholder="描述你想要的交易策略..."
+                placeholder="描述你想要的交易策略，或询问市场行情..."
                 disabled={isLoading || isThinking}
                 maxLength={MAX_MESSAGE_LENGTH}
                 className={cn(
-                  'h-12 w-full rounded-xl px-4 pr-12',
-                  'border border-border bg-card',
-                  'text-sm placeholder:text-muted-foreground',
-                  'focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/50',
+                  'h-14 w-full rounded-2xl px-5 pr-14',
+                  'border-2 border-border/60 bg-card/80 backdrop-blur-sm',
+                  'text-base placeholder:text-muted-foreground/70',
+                  'focus:border-primary/70 focus:outline-none focus:ring-4 focus:ring-primary/20',
                   'disabled:opacity-50',
-                  'transition-all duration-200',
-                  'shadow-sm focus:shadow-lg', // Add shadow on focus
-                  input.length > MAX_MESSAGE_LENGTH * 0.9 && 'border-yellow-500 focus:ring-yellow-500/50'
+                  'transition-all duration-300 ease-out',
+                  'shadow-sm hover:shadow-md focus:shadow-xl',
+                  input.length > MAX_MESSAGE_LENGTH * 0.9 && 'border-yellow-500 focus:ring-yellow-500/30'
                 )}
               />
               {/* 字符计数显示 */}
@@ -1932,7 +1932,7 @@ ${passed ? '✅ 策略通过回测验证，可以进行 Paper 部署。' : '⚠�
                   {input.length} / {MAX_MESSAGE_LENGTH}
                 </div>
               )}
-              <div className="absolute right-2 top-1/2 -translate-y-1/2">
+              <div className="absolute right-3 top-1/2 -translate-y-1/2">
                 <MagneticButton
                   type="submit"
                   size="icon"
@@ -1942,10 +1942,10 @@ ${passed ? '✅ 策略通过回测验证，可以进行 Paper 部署。' : '⚠�
                     !input.trim() ||
                     input.length > MAX_MESSAGE_LENGTH
                   }
-                  className="h-8 w-8 rounded-lg"
+                  className="h-10 w-10 rounded-xl bg-primary text-primary-foreground shadow-md hover:shadow-lg disabled:bg-muted disabled:shadow-none"
                   springConfig={{ stiffness: 200, damping: 10, mass: 0.5 }}
                 >
-                  <Send className="h-4 w-4" />
+                  <Send className="h-5 w-5" />
                 </MagneticButton>
               </div>
             </motion.div>
@@ -2155,6 +2155,51 @@ interface ChatMessageProps {
 
 function ChatMessage({ message }: ChatMessageProps) {
   const isUser = message.role === 'user'
+  const isWelcome = message.id === 'welcome'
+
+  // 欢迎卡片特殊样式
+  if (isWelcome) {
+    return (
+      <div className="mx-auto w-full max-w-2xl">
+        <div className="relative overflow-hidden rounded-2xl border border-border/50 bg-gradient-to-br from-card via-card to-muted/30 p-6 shadow-lg">
+          {/* 背景装饰 */}
+          <div className="absolute -right-8 -top-8 h-32 w-32 rounded-full bg-primary/5 blur-2xl" />
+          <div className="absolute -bottom-4 -left-4 h-24 w-24 rounded-full bg-primary/10 blur-xl" />
+
+          {/* 头部 */}
+          <div className="relative mb-4 flex items-center gap-3">
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 shadow-sm">
+              <Bot className="h-6 w-6 text-primary" />
+            </div>
+            <div>
+              <h3 className="font-semibold text-foreground">欢迎使用 Riverbit AI</h3>
+              <p className="text-xs text-muted-foreground">智能交易助手 · 24/7 在线</p>
+            </div>
+          </div>
+
+          {/* 内容 */}
+          <div className="relative space-y-3 text-sm leading-relaxed text-muted-foreground">
+            <p className="text-foreground">我是 <span className="font-medium text-primary">Riverbit AI</span>，帮你把交易想法变成自动执行的规则。</p>
+            <p>告诉我你的想法，比如：</p>
+            <ul className="space-y-1.5 pl-1">
+              <li className="flex items-start gap-2">
+                <span className="mt-0.5 text-primary">→</span>
+                <span>「BTC 跌到 9 万我想抄底」</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="mt-0.5 text-primary">→</span>
+                <span>「SOL 涨 5% 就卖一半」</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="mt-0.5 text-primary">→</span>
+                <span>「做一个 ETH 网格策略」</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className={cn('flex gap-3', isUser && 'flex-row-reverse')}>
