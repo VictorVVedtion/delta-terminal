@@ -159,6 +159,27 @@
 ### 代码精简成果：
 - **删除文件数**：约 50+ 个文件
 - **删除代码行数**：约 3000+ 行
-- **构建状态**：通过
-- **测试状态**：核心测试通过
+- **构建状态**：✅ 通过（2026-01-11 最终验证）
+- **测试状态**：✅ 核心测试通过
 
+### 最终验证（2026-01-11）：
+```
+Route (app)                                 Size  First Load JS
+┌ ○ /                                      152 B         102 kB
+├ ○ /backtest                              10 kB         294 kB
+├ ○ /chat                                  410 B         441 kB
+├ ○ /paper-trading                       7.96 kB         307 kB
+├ ○ /settings                            8.18 kB         296 kB
+└ ○ /strategies                          12.3 kB         453 kB
++ First Load JS shared by all             102 kB
+```
+
+### MVP 保留功能确认：
+- ✅ E1: A2UI 对话系统（/chat, ChatInterface, SSE 流式）
+- ✅ E2: A2UI 卡片与 Canvas（InsightCard, Proposal/Backtest/Monitor Canvas）
+- ✅ E3: 回测引擎（/backtest, BacktestCanvas）
+- ✅ E4: 策略生命周期管理（/strategies, Paper Trading）
+
+---
+
+## ✅ 任务完成 - 所有 26 个任务项已完成
