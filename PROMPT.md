@@ -39,7 +39,9 @@
 - [x] 10. 删除 `frontend/web-app/src/components/intervention/` 目录（人工干预面板）
   - 已删除: EmergencyActions.tsx, InterventionHistory.tsx, InterventionPanel.tsx, index.ts
   - 已更新 ChatInterface.tsx: 移除 EmergencyActions 导入和使用，移除 handleEmergencyAction 回调，移除 Emergency Actions 弹窗
-- [ ] 11. 删除 `frontend/web-app/src/components/deployment/` 目录（ApprovalFlow、ApprovalHistory）
+- [x] 11. 删除 `frontend/web-app/src/components/deployment/` 目录（ApprovalFlow、ApprovalHistory）
+  - 已删除目录：ApprovalFlow.tsx, ApprovalHistory.tsx, index.ts
+  - 已更新 DeployCanvas.tsx：移除 ApprovalFlow 导入和使用，简化 Live 模式部署逻辑（使用确认复选框代替多步骤审批流程）
 - [ ] 12. 删除 `frontend/web-app/src/components/exchange/` 目录（交易所连接管理）
 - [ ] 13. 删除 `frontend/web-app/src/components/safety/` 目录（熔断机制、风险警报）
 - [ ] 14. 删除 `frontend/web-app/src/components/risk/` 目录（SentinelAlerts）

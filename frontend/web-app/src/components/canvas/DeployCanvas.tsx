@@ -12,7 +12,6 @@ import {
 import React from 'react'
 
 import { ParamSlider } from '@/components/a2ui/controls/ParamSlider'
-import { ApprovalFlow } from '@/components/deployment/ApprovalFlow'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -99,7 +98,6 @@ export function DeployCanvas({
   const [capital, setCapital] = React.useState(() => getDefaultCapital(mode))
   const [confirmed, setConfirmed] = React.useState(false)
   const [riskSettings, setRiskSettings] = React.useState<RiskSettingsType>(DEFAULT_RISK_SETTINGS)
-  const [showApprovalFlow, setShowApprovalFlow] = React.useState(false)
 
   // Paper Trading integration
   const initPaperAccount = usePaperTradingStore((state) => state.initAccount)
@@ -148,14 +146,14 @@ export function DeployCanvas({
     if (!riskValidation.valid) return
 
     if (mode === 'live') {
-      // For Live mode, show approval flow (S31)
-      if (!canDeployLive) return
-      setShowApprovalFlow(true)
+      // For Live mode, check prerequisites and confirmed checkbox
+      if (!canDeployLive || !confirmed) return
+      void handleDeploy()
     } else {
       // For Paper mode, deploy directly
       void handleDeploy()
     }
-  }, [mode, riskValidation.valid, canDeployLive])
+  }, [mode, riskValidation.valid, canDeployLive, confirmed])
 
   // Execute deployment
   const handleDeploy = React.useCallback(async (approvalToken?: string) => {
@@ -194,9 +192,6 @@ export function DeployCanvas({
         description: `${strategyName} 已部署到${mode === 'live' ? '实盘' : '模拟盘'}，初始资金 $${capital.toLocaleString()}`,
         source: 'DeployCanvas',
       })
-
-      // Close approval flow if open
-      setShowApprovalFlow(false)
     } catch (error) {
       // Story 5.3: 部署失败通知
       notify('error', '部署失败', {
@@ -206,16 +201,11 @@ export function DeployCanvas({
     }
   }, [mode, capital, riskSettings, onDeploy, strategyName, strategyId, initPaperAccount, getAccountByAgentId])
 
-  // Handle approval flow completion (S31)
-  const handleApprovalComplete = React.useCallback((token: string) => {
-    void handleDeploy(token)
-  }, [handleDeploy])
-
   // Deploy button disabled state
   const isDeployDisabled =
     isLoading ||
     !riskValidation.valid ||
-    (mode === 'live' && !canDeployLive)
+    (mode === 'live' && (!canDeployLive || !confirmed))
 
   // Conditional rendering to prevent scroll issues with fixed position elements
   if (!isOpen) {
@@ -354,22 +344,6 @@ export function DeployCanvas({
           </Button>
         </footer>
       </aside>
-
-      {/* S31: Approval Flow for Live deployment */}
-      <ApprovalFlow
-        isOpen={showApprovalFlow}
-        onClose={() => { setShowApprovalFlow(false); }}
-        onApprove={handleApprovalComplete}
-        strategyName={strategyName}
-        capital={capital}
-        riskLevel={riskValidation.riskLevel === 'critical' ? 'high' : riskValidation.riskLevel}
-        {...(riskSettings.stopLoss.enabled
-          ? { estimatedLoss: capital * (riskSettings.stopLoss.value / 100) }
-          : {})}
-        {...(riskSettings.takeProfit.enabled
-          ? { estimatedGain: capital * (riskSettings.takeProfit.value / 100) }
-          : {})}
-      />
     </>
   )
 }
