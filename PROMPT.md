@@ -97,9 +97,12 @@
 
 ## Phase 7: Settings 页面精简
 
-- [ ] 23. 精简 `frontend/web-app/src/app/settings/page.tsx`:
-  - 保留: exchanges Tab
-  - 删除或隐藏: notifications, security, profile, appearance Tab
+- [x] 23. 精简 `frontend/web-app/src/app/settings/page.tsx`:
+  - 保留: exchanges Tab, ai Tab
+  - 已删除: notifications, security, profile, appearance Tab
+  - 已删除: Danger Zone（账户删除）部分
+  - 已删除约 480 行非 MVP 代码（NotificationSettingsSection, SecuritySettingsSection, ProfileSettingsSection, AppearanceSettingsSection）
+  - 已移除未使用的导入（AlertTriangle, Bell, HelpCircle, Palette, RotateCcw, Shield, User, Button, CardDescription, CardHeader, CardTitle, useOnboardingStore）
 
 ## Phase 8: 验证
 
